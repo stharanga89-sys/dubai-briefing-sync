@@ -162,16 +162,88 @@ def _dedup_append(target: list[dict[str, Any]], card: dict[str, Any]) -> bool:
     return True
 
 
-def _strip_curated_fields(item: dict[str, Any]) -> dict[str, Any]:
+def _michelin_day_guidance(today: dt.date) -> dict[str, str]:
+    """Return accurate day-of-week Michelin dark-day operational guidance for Dubai concierge desks."""
+    wd = today.weekday()  # 0=Mon, 1=Tue, ..., 6=Sun
+    if wd == 0:  # Monday
+        return {
+            "summary": (
+                "Priority Dining Access (Monday): FZN (3★), Birch (1★), KIGO (1★), and Ossiano are closed Mondays—"
+                "steer tonight's VIP tables to 2★ Orfali Bros (open Mon, closed Tue), 22-seat ISHQ (Raffles), or Kima Izakaya (DIFC)."
+            ),
+            "pitch": (
+                "With FZN (3★), Birch (1★), KIGO (1★), and Ossiano dark on Mondays, proactively steer VIP culinary requests "
+                "to newly promoted 2★ Orfali Bros (open Mondays; allow +15m Al Wasl buffer) or Chef Nimish Bhatia's 22-seat ISHQ tasting room at Raffles Dubai."
+            ),
+            "watch_chip": "Closed Today: FZN / Birch / KIGO",
+            "pitch_title": "2★ Orfali Bros or 22-Seat ISHQ (Raffles) — Monday VIP Pivot",
+            "pitch_chip": "Open Mondays",
+        }
+    if wd == 1:  # Tuesday
+        return {
+            "summary": (
+                "Priority Dining Access (Tuesday): 2★ Orfali Bros and 1★ KIGO are closed Tuesdays—"
+                "FZN (3★), 1★ Birch (DIFC), and Ossiano reopen tonight; leverage early concierge waitlist access."
+            ),
+            "pitch": (
+                "With 2★ Orfali Bros and 1★ KIGO closed Tuesdays, capitalize on tonight's reopening of 3★ FZN by Björn Frantzén, "
+                "1★ Birch (Limestone House, DIFC), and Ossiano (Atlantis, The Palm), or pitch 22-seat ISHQ at Raffles Dubai."
+            ),
+            "watch_chip": "Closed Today: Orfali / KIGO",
+            "pitch_title": "1★ Birch (DIFC), Ossiano & 22-Seat ISHQ — Tuesday VIP Access",
+            "pitch_chip": "Reopen Tuesdays",
+        }
+    if wd == 6:  # Sunday
+        return {
+            "summary": (
+                "Priority Dining Access (Sunday): FZN (3★) and Ossiano are closed Sundays—"
+                "pitch 2★ Orfali Bros (lunch & dinner), 1★ Birch (DIFC), 1★ KIGO (Gate Village 9), or 22-seat ISHQ (Raffles)."
+            ),
+            "pitch": (
+                "With 3★ FZN and Ossiano dark on Sundays, steer fine-dining requests to 2★ Orfali Bros (open Sunday lunch & dinner), "
+                "1★ Birch (DIFC), 1★ KIGO (Gate Village 9), or Chef Nimish Bhatia's 22-seat ISHQ at Raffles Dubai."
+            ),
+            "watch_chip": "Closed Today: FZN / Ossiano",
+            "pitch_title": "2★ Orfali Bros, 1★ Birch & 1★ KIGO — Sunday VIP Access",
+            "pitch_chip": "Open Sundays",
+        }
+    day_name = today.strftime("%A")
+    return {
+        "summary": (
+            f"Priority Dining Access ({day_name}): Full 2026 Michelin slate open tonight (3★ FZN & Trèsind Studio, "
+            f"2★ Orfali Bros, 1★ Birch & KIGO, Ossiano)—confirm waitlists early and pitch 22-seat ISHQ (Raffles) or Kima Izakaya (DIFC)."
+        ),
+        "pitch": (
+            f"All flagship 2026 Michelin rooms operate tonight ({day_name}): confirm waitlists early for 3★ FZN, 3★ Trèsind Studio, "
+            f"2★ Orfali Bros, 1★ Birch, and 1★ KIGO, and keep 22-seat ISHQ (Raffles) and Ossiano ready for high-value requests."
+        ),
+        "watch_chip": "Full Michelin Slate Open",
+        "pitch_title": "Full Michelin Slate & 22-Seat ISHQ — Priority VIP Tables",
+        "pitch_chip": f"Open {day_name}s",
+    }
+
+
+def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) -> dict[str, Any]:
+    michelin = _michelin_day_guidance(today or now_gst().date())
+    raw_title = str(item["title"])
+    raw_desc = str(item["description"]).replace("{michelin_today_pitch}", michelin["pitch"])
+    chips = [safe_plain_text(str(c)) for c in (item.get("chips") or [])[:3]]
+
+    if item.get("id") == "dining-michelin-chef-watch":
+        chips = ["3★ FZN & Trèsind", "2★ Orfali Bros", michelin["watch_chip"]]
+    elif item.get("id") == "pick-michelin-flagship-table":
+        raw_title = michelin["pitch_title"]
+        chips = [michelin["pitch_chip"], "ISHQ AED 799 Tasting", "Dark-Day Checked"]
+
     card: dict[str, Any] = {
         "id": str(item["id"]),
         "category": str(item["category"]),
         "categoryLabel": str(item["categoryLabel"]),
         "badge": safe_plain_text(str(item["badge"])),
         "badgeTone": str(item.get("badgeTone", "neutral")),
-        "title": safe_plain_text(str(item["title"])),
-        "chips": [safe_plain_text(str(c)) for c in (item.get("chips") or [])[:3]],
-        "description": safe_plain_text(str(item["description"])),
+        "title": safe_plain_text(raw_title),
+        "chips": chips,
+        "description": safe_plain_text(raw_desc),
     }
     if item.get("guestImpact"):
         card["guestImpact"] = safe_plain_text(str(item["guestImpact"]))
@@ -204,9 +276,14 @@ def _build_executive_summary(
     picks_cards: list[dict[str, Any]],
 ) -> list[str]:
     """Return Top 5 shift-handover executive takeaways (date-gated override or auto-synthesized)."""
+    michelin = _michelin_day_guidance(today)
     for ov in curated.get("executiveSummaryOverrides") or []:
         if _is_in_window(ov, today):
-            bullets = [safe_plain_text(str(b))[:260] for b in (ov.get("bullets") or []) if safe_plain_text(str(b))]
+            bullets = [
+                safe_plain_text(str(b).replace("{michelin_today_summary}", michelin["summary"]))[:280]
+                for b in (ov.get("bullets") or [])
+                if safe_plain_text(str(b))
+            ]
             if bullets:
                 return bullets[:5]
 
@@ -293,7 +370,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "transit" and _is_in_window(item, today):
             if len(transit_cards) < MAX_TRANSIT_CARDS:
-                _dedup_append(transit_cards, _strip_curated_fields(item))
+                _dedup_append(transit_cards, _strip_curated_fields(item, today))
 
     has_weather_card = any("weather" in c.get("id", "") or "fog" in c.get("id", "") for c in transit_cards)
     if weather_candidates and not has_weather_card and len(transit_cards) < MAX_TRANSIT_CARDS:
@@ -316,7 +393,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "dining" and _is_in_window(item, today):
             if len(dining_cards) < MAX_DINING_CARDS:
-                _dedup_append(dining_cards, _strip_curated_fields(item))
+                _dedup_append(dining_cards, _strip_curated_fields(item, today))
     for cand in live_dining:
         if len(dining_cards) >= MAX_DINING_CARDS:
             break
@@ -328,7 +405,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "lifestyle" and _is_in_window(item, today):
             if len(lifestyle_cards) < MAX_LIFESTYLE_CARDS:
-                _dedup_append(lifestyle_cards, _strip_curated_fields(item))
+                _dedup_append(lifestyle_cards, _strip_curated_fields(item, today))
     for cand in live_lifestyle:
         if len(lifestyle_cards) >= MAX_LIFESTYLE_CARDS:
             break
@@ -339,10 +416,10 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "picks" and _is_in_window(item, today):
             if len(picks_cards) < MAX_PICKS_CARDS:
-                _dedup_append(picks_cards, _strip_curated_fields(item))
+                _dedup_append(picks_cards, _strip_curated_fields(item, today))
 
     # 6. Evergreen Desk Rules (compliance)
-    compliance_cards = [_strip_curated_fields(c) for c in (curated.get("evergreenCompliance") or [])]
+    compliance_cards = [_strip_curated_fields(c, today) for c in (curated.get("evergreenCompliance") or [])]
     if not compliance_cards:
         compliance_cards = [
             a for a in (baseline.get("advisories") or []) if isinstance(a, dict) and a.get("category") == "compliance"
@@ -365,7 +442,7 @@ def compile_briefing(
 
     meta = {
         "dateDisplay": format_dubai_date(gst_now),
-        "statusPill": f"Verified {format_dubai_time(gst_now)} GST • Desk Protocol",
+        "statusPill": f"Verified {format_dubai_time(gst_now)} GST",
         "conciergePhone": base_meta.get("conciergePhone") or def_meta.get("conciergePhone", "+97143149511"),
         "conciergePhoneDisplay": base_meta.get("conciergePhoneDisplay") or def_meta.get("conciergePhoneDisplay", "+971 4 314 9511"),
         "whatsappNumber": base_meta.get("whatsappNumber") or def_meta.get("whatsappNumber", "97143149511"),
@@ -398,18 +475,25 @@ def validate_payload(payload: dict[str, Any]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Dubai Concierge Desk Daily Operational Briefing Sync")
+    parser = argparse.ArgumentParser(description="Dubai Concierge Intelligence Daily Operational Briefing Sync")
     parser.add_argument("--read-url", default=os.environ.get("ADVISORIES_READ_URL", DEFAULT_READ_URL))
     parser.add_argument("--publish-url", default=os.environ.get("ADVISORIES_PUBLISH_URL", DEFAULT_PUBLISH_URL))
     parser.add_argument("--curated-file", default=str(DEFAULT_CURATED_PATH))
     parser.add_argument("--dry-run", action="store_true", default=_env_bool("DRY_RUN", False))
     parser.add_argument("--output-json", default="")
+    parser.add_argument("--date", default="", help="Optional YYYY-MM-DD GST date override for dry-run testing")
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     gst_now = now_gst()
+    if args.date:
+        override = parse_iso_date(args.date)
+        if not override:
+            print(f"Error: invalid --date '{args.date}' (expected YYYY-MM-DD)", file=sys.stderr)
+            return 2
+        gst_now = gst_now.replace(year=override.year, month=override.month, day=override.day)
     today = gst_now.date()
 
     print(f"=== Dubai Concierge Desk Operational Briefing ({format_dubai_date(gst_now)} {format_dubai_time(gst_now)} GST) ===")

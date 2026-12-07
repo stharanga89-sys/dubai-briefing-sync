@@ -1,0 +1,23 @@
+{
+  "name": "dubai-guest-guide",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/data/advisories.json", "/api/*"]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "GUEST_UPDATES",
+      "id": "e18d30a8c7c54a2ba1da971f263671e4"
+    }
+  ]
+}

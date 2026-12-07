@@ -29,11 +29,11 @@
       "startDate": "2026-12-07",
       "endDate": "2026-12-11",
       "bullets": [
-        "Transfer Flash: GITEX Summit is at DWTC today (Dec 7) before moving to Expo City Dubai Dec 8–11; pair with +15–20 min Al Wasl Road diversion buffers and E11/D94 bypasses.",
-        "Overnight Routing & Weather: RTA shifts Al Maktoum Bridge closures (01:00–05:00) to Mon & Fri starting Dec 14; calm 2–3 ft seas today (ideal for yachts), but NCM flags overnight/Tue-AM fog (85% humidity).",
-        "Priority Dining Access: FZN (3★), Birch (1★), KIGO (1★), and Ossiano are closed Mondays—steer tonight's VIP culinary requests to 2★ Orfali Bros (open Mon, closed Tue), ISHQ (22 seats, Raffles), or Kima Izakaya (DIFC).",
+        "Transfer Flash: GITEX Summit opens at DWTC (Dec 7) then moves to Expo City Dubai (Dec 8–11); pair with +15–20 min Al Wasl Road diversion buffers and E11/D94 bypasses.",
+        "Overnight Routing & Weather: RTA shifts Al Maktoum Bridge closures (01:00–05:00) to Mon & Fri starting Dec 14; calm 2–3 ft seas today (green-light yachts), with NCM flagging overnight fog (85% humidity).",
+        "{michelin_today_summary}",
         "On the Radar (Dec Launches): Begin VIP waitlist outreach for 45-seat Atelier Kū (DIFC, Chef Artem Estafev + vinyl bar) and SOBA (Address Downtown, Burj-view terrace).",
-        "Culture & VIP Pitch: Book UAE National Orchestra Winter Concert at Dubai Opera tomorrow (Dec 8, from AED 200), Denis Matsuev (Dec 16), or pair DIFC dinners with the ROOFLINE art installations."
+        "Culture & VIP Pitch: Book UAE National Orchestra Winter Concert at Dubai Opera (Dec 8, from AED 200), Denis Matsuev (Dec 16), or pair DIFC dinners with the ROOFLINE art installations."
       ]
     }
   ],
@@ -193,16 +193,16 @@
       "description": "Capitalize on today's calm Arabian Gulf window (before mid-week rain and winds return) by pitching a 3-hour private yacht charter off Palm Jumeirah, transitioning into sunset cocktails and MICHELIN-recognised sharing plates at Bâoli Dubai (J1 Beach)."
     },
     {
-      "id": "pick-monday-michelin-pivot",
+      "id": "pick-michelin-flagship-table",
       "startDate": "2026-12-07",
       "endDate": "2027-05-31",
       "category": "picks",
       "categoryLabel": "Proactive Desk Picks",
       "badge": "Desk Pitch #2 • VIP Table",
       "badgeTone": "emerald",
-      "title": "2★ Orfali Bros or 22-Seat ISHQ (Raffles) for High-End Culinary Guests",
-      "chips": ["Open Mondays", "ISHQ AED 799 Tasting", "Bypass Dark-Day Friction"],
-      "description": "When FZN, Birch, KIGO, or Ossiano are dark (Mondays) or waitlisted during GITEX week, proactively pitch newly promoted 2★ Orfali Bros (open Mon, closed Tue; allow +15m Al Wasl buffer) or Chef Nimish Bhatia's exclusive 22-seat ISHQ tasting room at Raffles Dubai."
+      "title": "VIP Michelin & Tasting Table Strategy for Tonight",
+      "chips": ["Dark-Day Checked", "ISHQ AED 799 Tasting", "Early Lead-Time"],
+      "description": "{michelin_today_pitch}"
     },
     {
       "id": "pick-opera-winter-concert",

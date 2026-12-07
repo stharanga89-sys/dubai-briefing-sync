@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Concierge Brief" />
+  <meta name="description" content="Verified daily operational intelligence for Dubai hotel concierge desks — guest movement, Michelin & luxury dining, culture, and proactive desk recommendations." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dubai Concierge Intelligence — Daily Operational Briefing" />
+  <meta property="og:description" content="Verified daily operational briefing for Dubai hotel concierge desks: transfer advisories, luxury dining, Michelin watch, culture, and proactive desk picks." />
+  <title>Dubai Concierge Intelligence • Daily Operational Briefing</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231A1A1A'/><rect x='6' y='6' width='88' height='88' rx='17' fill='none' stroke='%23B8955A' stroke-opacity='0.45' stroke-width='2'/><text x='50' y='64' font-size='36' font-weight='700' letter-spacing='2' text-anchor='middle' fill='%23B8955A' font-family='Georgia,serif'>DCI</text></svg>" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE8;
+      --border: #E8E1D6;
+      --border-strong: #D9CEBE;
+      --ink: #1A1917;
+      --ink-body: #35322E;
+      --ink-muted: #625D56;
+      --gold: #A9864B;
+      --gold-soft: #F6F0E4;
+      --emerald: #1B6452;
+      --emerald-soft: #E9F4F0;
+      --emerald-border: #CAE2DA;
+      --amber: #A65A0E;
+      --amber-soft: #FDF4E7;
+      --amber-border: #EED2AB;
+      --radius: 16px;
+      --shadow: 0 2px 14px rgba(26, 25, 23, 0.04);
+      --shadow-hover: 0 6px 22px rgba(26, 25, 23, 0.065);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 15px 20px 13px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+      flex-shrink: 0;
+    }
+
+    .controls {
+      margin-top: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 14px 9px 37px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: #8A847B;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(169, 134, 75, 0.12);
+    }
+
+    .filter-wrap {
+      position: relative;
+    }
+
+    .filter-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 2px;
+      width: 28px;
+      background: linear-gradient(to right, rgba(250, 248, 245, 0), rgba(250, 248, 245, 0.96));
+      pointer-events: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 24px 3px 1px;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-pill:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+    }
+
+    .date-subhead {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .urgent-banner {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+    }
+
+    .urgent-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .urgent-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .urgent-body {
+      font-size: 13px;
+      color: var(--ink-body);
+      margin-top: 5px;
+      line-height: 1.55;
+    }
+
+    .urgent-detour {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #DFBF91;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .exec-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 17px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .exec-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .exec-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .exec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .exec-list li {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 13px;
+      line-height: 1.54;
+      color: var(--ink-body);
+    }
+
+    .exec-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-radius: 6px;
+      text-align: center;
+      padding: 1px 0;
+    }
+
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 2px;
+    }
+
+    .section-divider:first-child {
+      margin-top: 2px;
+    }
+
+    .section-code {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .section-rule {
+      height: 1px;
+      flex: 1;
+      background: var(--border);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px 20px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card.card-amber {
+      border-left: 3px solid var(--amber);
+    }
+
+    .card.card-pick {
+      border-left: 3px solid var(--emerald);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .cat-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .time-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tone-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .tone-amber { background: var(--amber-soft); color: var(--amber); }
+    .tone-neutral { background: var(--surface-muted); color: var(--ink-muted); }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 21.5px;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--ink-body);
+      line-height: 1.6;
+    }
+
+    .ops-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ops-row {
+      font-size: 13px;
+      line-height: 1.54;
+      color: var(--ink-body);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+    }
+
+    .ops-row.ops-action {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #14463A;
+    }
+
+    .ops-label {
+      font-weight: 700;
+      color: var(--ink);
+      margin-right: 5px;
+    }
+
+    .ops-row.ops-action .ops-label {
+      color: var(--emerald);
+    }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .skel-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-muted) 25%, #FAF7F2 50%, var(--surface-muted) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+    }
+
+    .skel-line.w-25 { width: 28%; height: 10px; margin-bottom: 12px; }
+    .skel-line.w-75 { width: 72%; height: 18px; margin-bottom: 12px; }
+    .skel-line.w-100 { width: 100%; margin-bottom: 8px; }
+    .skel-line.w-85 { width: 84%; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .retry-btn {
+      margin-top: 12px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .footer {
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 16px 20px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    @media (min-width: 720px) {
+      .filter-wrap::after { display: none; }
+      .filter-row { padding-right: 1px; }
+    }
+
+    @media (max-width: 480px) {
+      .header-inner { padding: 13px 15px 11px; }
+      .container { padding: 14px 15px 24px; }
+      .brand-title { font-size: 23px; }
+      .card { padding: 15px 16px; }
+      .exec-summary { padding: 15px 16px; }
+      .card-title { font-size: 19.5px; }
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding-bottom: 0;
+      }
+      .header {
+        position: static;
+        background: #FFFFFF;
+        backdrop-filter: none;
+        border-bottom: 1.5px solid #D5CEC2;
+      }
+      .controls,
+      .pulse-dot {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 12px 0;
+      }
+      .card,
+      .exec-summary,
+      .urgent-banner {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .section-divider {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .footer {
+        max-width: 100%;
+        margin-top: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="top-bar">
+        <div>
+          <div class="brand-eyebrow">Daily Operational Briefing • Hotel Concierge Desk</div>
+          <h1 class="brand-title">Dubai Concierge Intelligence</h1>
+        </div>
+        <div class="status-pill" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="statusPill">Verified Daily</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" aria-label="Search briefing" placeholder="Search transfers, Michelin, Dubai Opera, DIFC, dress code..." />
+        </div>
+
+        <div class="filter-wrap">
+          <nav class="filter-row" aria-label="Briefing Sections">
+            <button class="filter-pill active" type="button" data-filter="all" aria-pressed="true">All Briefings</button>
+            <button class="filter-pill" type="button" data-filter="transit" aria-pressed="false">Movement &amp; Transfers</button>
+            <button class="filter-pill" type="button" data-filter="dining" aria-pressed="false">Dining &amp; Culinary</button>
+            <button class="filter-pill" type="button" data-filter="lifestyle" aria-pressed="false">Culture &amp; VIP Access</button>
+            <button class="filter-pill" type="button" data-filter="picks" aria-pressed="false">Proactive Picks</button>
+            <button class="filter-pill" type="button" data-filter="compliance" aria-pressed="false">Desk Rules</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="date-subhead">
+      <span id="dateDisplay">Loading today's briefing...</span>
+      <span id="countDisplay"></span>
+    </div>
+
+    <div id="urgentContainer"></div>
+    <div id="execSummaryContainer"></div>
+    <section id="feed" class="feed" aria-live="polite">
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skel-line w-25"></div>
+        <div class="skel-line w-75"></div>
+        <div class="skel-line w-100"></div>
+        <div class="skel-line w-85"></div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skel-line w-25"></div>
+        <div class="skel-line w-75"></div>
+        <div class="skel-line w-100"></div>
+        <div class="skel-line w-85"></div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skel-line w-25"></div>
+        <div class="skel-line w-75"></div>
+        <div class="skel-line w-100"></div>
+        <div class="skel-line w-85"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Dubai Concierge Intelligence • Updated daily at 07:00 GST • Internal Hotel Concierge Reference
+  </footer>
+
+  <script>
+    const ALLOWED_TONES = new Set(['emerald', 'amber', 'neutral']);
+    const SECTION_META = [
+      { key: 'transit', code: '02', label: 'Guest Movement & Transfer Advisory' },
+      { key: 'dining', code: '03', label: 'Dining & Culinary Intelligence' },
+      { key: 'lifestyle', code: '04', label: 'Luxury Lifestyle, Culture & VIP Access' },
+      { key: 'picks', code: '05', label: 'Proactive Desk Recommendations' },
+      { key: 'compliance', code: 'SOP', label: 'Desk Standards & Venue Rules' }
+    ];
+
+    let state = {
+      meta: {},
+      advisories: [],
+      filter: 'all',
+      query: ''
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderBanner() {
+      const container = document.getElementById('urgentContainer');
+      const b = state.meta.urgentBanner;
+      if (!b || !b.active) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `
+        <section class="urgent-banner" aria-label="Priority Movement Alert">
+          <div class="urgent-tag">● ${escapeHtml(b.label || 'Priority Alert')}</div>
+          <div class="urgent-title">${escapeHtml(b.headline || '')}</div>
+          <div class="urgent-body">${escapeHtml(b.summary || '')}</div>
+          ${b.detourAdvice ? `<div class="urgent-detour">${escapeHtml(b.detourAdvice)}</div>` : ''}
+        </section>
+      `;
+    }
+
+    function renderExecutiveSummary() {
+      const container = document.getElementById('execSummaryContainer');
+      const items = Array.isArray(state.meta.executiveSummary) ? state.meta.executiveSummary : [];
+      if (items.length === 0 || state.filter !== 'all' || state.query.trim()) {
+        container.innerHTML = '';
+        return;
+      }
+      const listHtml = items.map((line, i) => `
+        <li>
+          <span class="exec-num">${String(i + 1).padStart(2, '0')}</span>
+          <span>${escapeHtml(line)}</span>
+        </li>
+      `).join('');
+      container.innerHTML = `
+        <section class="exec-summary" aria-label="Executive Desk Summary">
+          <div class="exec-eyebrow">01 • Shift Handover — Top ${items.length} Takeaways</div>
+          <h2 class="exec-title">Executive Desk Summary</h2>
+          <ol class="exec-list">${listHtml}</ol>
+        </section>
+      `;
+    }
+
+    function renderCard(item) {
+      const rawTone = String(item.badgeTone || 'neutral').toLowerCase();
+      const toneClass = `tone-${ALLOWED_TONES.has(rawTone) ? rawTone : 'neutral'}`;
+      const chips = Array.isArray(item.chips) ? item.chips : [];
+      const chipsHtml = chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join('');
+
+      let accentClass = '';
+      if (rawTone === 'amber' && item.category === 'transit') accentClass = ' card-amber';
+      else if (item.category === 'picks') accentClass = ' card-pick';
+
+      const hasStructuredOps = item.guestImpact || item.deskAction;
+      const bodyHtml = hasStructuredOps
+        ? `<div class="ops-grid">
+            ${item.guestImpact ? `<div class="ops-row"><span class="ops-label">Guest Impact:</span>${escapeHtml(item.guestImpact)}</div>` : ''}
+            ${item.deskAction ? `<div class="ops-row ops-action"><span class="ops-label">Desk Action:</span>${escapeHtml(item.deskAction)}</div>` : ''}
+          </div>`
+        : `<p class="card-desc">${escapeHtml(item.description || '')}</p>`;
+
+      return `
+        <article class="card${accentClass}">
+          <div class="card-meta">
+            <span class="cat-label">${escapeHtml(item.categoryLabel || '')}</span>
+            <span class="time-badge ${toneClass}">${escapeHtml(item.badge || '')}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(item.title || '')}</h3>
+          ${chipsHtml ? `<div class="chip-row">${chipsHtml}</div>` : ''}
+          ${bodyHtml}
+        </article>
+      `;
+    }
+
+    function renderFeed() {
+      renderExecutiveSummary();
+      const feed = document.getElementById('feed');
+      const q = state.query.trim().toLowerCase();
+
+      const filtered = state.advisories.filter(item => {
+        const title = String(item.title || '');
+        const desc = String(item.description || '');
+        const impact = String(item.guestImpact || '');
+        const action = String(item.deskAction || '');
+        const chips = Array.isArray(item.chips) ? item.chips : [];
+        const matchesCat = state.filter === 'all' || item.category === state.filter;
+        const matchesQuery = !q ||
+          title.toLowerCase().includes(q) ||
+          desc.toLowerCase().includes(q) ||
+          impact.toLowerCase().includes(q) ||
+          action.toLowerCase().includes(q) ||
+          chips.some(c => String(c || '').toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById('countDisplay').textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+
+      if (filtered.length === 0) {
+        const safeQuery = escapeHtml(state.query);
+        feed.innerHTML = `<div class="empty-state">No briefings match "<strong>${safeQuery}</strong>". Try clearing your search or switching sections.</div>`;
+        return;
+      }
+
+      if (state.filter === 'all' && !q) {
+        const blocks = [];
+        const renderedIds = new Set();
+        for (const sec of SECTION_META) {
+          const group = filtered.filter(it => it.category === sec.key);
+          if (group.length === 0) continue;
+          blocks.push(`
+            <div class="section-divider">
+              <span class="section-code">${sec.code}</span>
+              <h2 class="section-heading">${sec.label}</h2>
+              <span class="section-rule" aria-hidden="true"></span>
+            </div>
+          `);
+          group.forEach(it => {
+            renderedIds.add(it.id);
+            blocks.push(renderCard(it));
+          });
+        }
+        filtered.filter(it => !renderedIds.has(it.id)).forEach(it => blocks.push(renderCard(it)));
+        feed.innerHTML = blocks.join('');
+        return;
+      }
+
+      feed.innerHTML = filtered.map(renderCard).join('');
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/data/advisories.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.meta = (data && typeof data.meta === 'object' && data.meta) || {};
+        state.advisories = Array.isArray(data?.advisories) ? data.advisories : [];
+
+        document.getElementById('dateDisplay').textContent = state.meta.dateDisplay || '';
+        document.getElementById('statusPill').textContent = state.meta.statusPill || 'Verified Daily';
+
+        renderBanner();
+        renderFeed();
+      } catch (err) {
+        const feed = document.getElementById('feed');
+        feed.innerHTML = `
+          <div class="empty-state">
+            <div>Unable to load today's briefing at the moment.</div>
+            <button type="button" class="retry-btn" id="retryLoadBtn">Try Again</button>
+          </div>
+        `;
+        document.getElementById('retryLoadBtn')?.addEventListener('click', init);
+      }
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        state.filter = btn.dataset.filter;
+        renderFeed();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderFeed();
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    init();
+  </script>
+</body>
+</html>
