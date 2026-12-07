@@ -1,0 +1,42 @@
+name: Daily Dubai Concierge Briefing Sync
+
+on:
+  schedule:
+    # 03:00 UTC = 07:00 AM GST (Asia/Dubai, UTC+4) daily, year-round
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run live scrapers & compile briefing without POSTing to /api/advisories'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-briefing-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Scrape & Publish Daily Concierge Briefing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (zero external dependencies)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run live Dubai briefing scrapers & publish to Cloudflare Worker
+        env:
+          CONCIERGE_TOKEN: ${{ secrets.CONCIERGE_TOKEN }}
+          ADVISORIES_READ_URL: https://dubai-guest-guide.stharanga89.workers.dev/data/advisories.json
+          ADVISORIES_PUBLISH_URL: https://dubai-guest-guide.stharanga89.workers.dev/api/advisories
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: python3 scripts/sync_briefing.py

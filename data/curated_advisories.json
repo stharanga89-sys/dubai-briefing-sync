@@ -1,0 +1,121 @@
+{
+  "defaultMeta": {
+    "conciergePhone": "+97143149511",
+    "conciergePhoneDisplay": "+971 4 314 9511",
+    "whatsappNumber": "97143149511"
+  },
+  "urgentBanners": [
+    {
+      "id": "gitex-al-wasl-banner",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-11",
+      "label": "GITEX & RTA Traffic",
+      "headline": "DWTC Summit, Expo City & Al Wasl Road Diversion",
+      "summary": "Expect peak traffic around Dubai World Trade Centre / Expo City Dubai (GITEX GLOBAL 2026) and +15–20 mins between Jumeirah, City Walk, and Downtown due to Al Wasl Road works.",
+      "detourAdvice": "Use Dubai Metro Red Line (World Trade Centre / Expo 2020 Stations) or bypass Al Wasl via Sheikh Zayed Road (E11) / Jumeirah Beach Road (D94)."
+    },
+    {
+      "id": "al-wasl-diversion-banner",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-31",
+      "label": "RTA Traffic Diversion",
+      "headline": "Al Wasl Road & Al Urouba Street Intersection",
+      "summary": "Allow +15–20 mins between Jumeirah, City Walk, and Downtown due to ongoing tunnel and road-widening works.",
+      "detourAdvice": "Recommended bypass corridors: Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+    }
+  ],
+  "activeAdvisories": [
+    {
+      "id": "gitex-global-2026",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-11",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "7–11 Dec • Peak Traffic",
+      "badgeTone": "amber",
+      "title": "GITEX GLOBAL 2026 — DWTC & Expo City Dubai",
+      "chips": ["200,000+ Visitors", "World Trade Centre Metro", "Expo 2020 Metro"],
+      "description": "GITEX GLOBAL 2026 runs through Dec 11 across Dubai World Trade Centre (Summit) and Dubai Exhibition Centre at Expo City (Dec 8–11). Delegates and guests travelling along Sheikh Zayed Road are strongly advised to use the Dubai Metro Red Line directly to World Trade Centre or Expo 2020 stations."
+    },
+    {
+      "id": "al-wasl-diversion",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-31",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "Ongoing Diversion",
+      "badgeTone": "amber",
+      "title": "Al Wasl Road & Al Urouba Street Traffic Diversion",
+      "chips": ["+15–20 Min Buffer", "Use E11 or D94"],
+      "description": "Ongoing tunnel and widening works at Al Wasl Road and Al Urouba Street are slowing journeys between Jumeirah, City Walk, and Downtown. Chauffeurs and guests should bypass via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+    },
+    {
+      "id": "dsf-drone-shows",
+      "startDate": "2026-12-05",
+      "endDate": "2027-01-17",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "Nightly • 19:30–22:30",
+      "badgeTone": "emerald",
+      "title": "DSF Light & Drone Shows — JBR & Bluewaters",
+      "chips": ["Free Viewing", "20:00 & 22:00 Shows", "Dubai Tram"],
+      "description": "Nightly synchronized drone and laser shows run through Jan 17 over the bay between The Beach JBR and Bluewaters Island. Arrive before 19:00 or take Dubai Tram to avoid evening island bridge queues."
+    },
+    {
+      "id": "festive-winter-highlights",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-31",
+      "category": "dining",
+      "categoryLabel": "Dining & Highlights",
+      "badge": "Festive Season",
+      "badgeTone": "emerald",
+      "title": "Madinat Festive Market & New Winter Openings",
+      "chips": ["Madinat 15:00–Late", "Kima Izakaya DIFC", "ISHQ at Raffles"],
+      "description": "Madinat Jumeirah Festive Market is open daily from 15:00 until late with free entry, abra rides, and a 36ft tree. Notable new dining spots include Kima Izakaya (DIFC), L'Avenue by Costes (Dubai Mall), ISHQ by Chef Nimish Bhatia (Raffles Dubai), and ROKA The Palm."
+    },
+    {
+      "id": "ossiano-reopened",
+      "startDate": "2026-12-05",
+      "endDate": "2027-02-28",
+      "category": "dining",
+      "categoryLabel": "Dining & Highlights",
+      "badge": "Tue–Sat • Reservations Open",
+      "badgeTone": "neutral",
+      "title": "Ossiano Underwater Tasting Experience (Atlantis, The Palm)",
+      "chips": ["AED 1,350 Tasting", "Ages 10+", "Book Ahead"],
+      "description": "Reopened under Chef Rémy Marquignon (Tue–Sat, 18:00–23:00; closed Mondays) featuring a nine-course underwater tasting menu. Advance concierge reservations are strongly recommended."
+    }
+  ],
+  "evergreenCompliance": [
+    {
+      "id": "dress-code-mandates",
+      "category": "compliance",
+      "categoryLabel": "Dress Code & Rules",
+      "badge": "Strictly Enforced",
+      "badgeTone": "neutral",
+      "title": "Evening Dress Code: Smart Elegant & Cocktail",
+      "chips": ["No Shorts / Sandals", "Closed Footwear", "Trousers Mandatory"],
+      "description": "DIFC & Emirates Towers venues (Zuma, LPM, Amazonico, Gymkhana, Gaia, The Guild, Le Piaf) strictly enforce Smart Elegant attire—no shorts, open sandals, sportswear, or caps for gentlemen. Rooftops and fine dining require upscale evening attire from 18:00."
+    },
+    {
+      "id": "curfews-age-limits",
+      "category": "compliance",
+      "categoryLabel": "Dress Code & Rules",
+      "badge": "21+ After 21:00",
+      "badgeTone": "amber",
+      "title": "Evening Lounge Curfews & Family Dining",
+      "chips": ["21+ Municipal Rule", "Seat Families by 18:30"],
+      "description": "Licensed lifestyle restaurants, piano bars, cabarets, and rooftop lounges enforce 21+ admission strictly at 21:00 (and 21+ all evening at cabaret/nightlife venues). Family dinners with minors at dual-concept venues must be seated by 18:30."
+    },
+    {
+      "id": "beach-club-protocols",
+      "category": "compliance",
+      "categoryLabel": "Dress Code & Rules",
+      "badge": "20-Min Hold Rule",
+      "badgeTone": "neutral",
+      "title": "Beach Club Daybed Deposits & Arrival Window",
+      "chips": ["100% Pre-Auth", "LPM-Sur-Mer AED 600+", "20-Min Grace Period"],
+      "description": "Premier beach clubs (LPM-Sur-Mer, KYMA, Gigi Beach, La Plage, SĀN Beach, Drift) require 100% advance card pre-authorization. Held daybeds are strictly released to walk-in waitlists 20 minutes after booked arrival time."
+    }
+  ]
+}
