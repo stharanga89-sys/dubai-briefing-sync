@@ -98,6 +98,14 @@
       margin-top: 2px;
     }
 
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -110,7 +118,39 @@
       font-weight: 600;
       color: var(--ink-muted);
       white-space: nowrap;
-      margin-top: 4px;
+    }
+
+    .wa-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .wa-share-btn:hover {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .wa-share-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .wa-share-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
     .pulse-dot {
@@ -574,7 +614,8 @@
         border-bottom: 1.5px solid #D5CEC2;
       }
       .controls,
-      .pulse-dot {
+      .pulse-dot,
+      .wa-share-btn {
         display: none !important;
       }
       .container {
@@ -608,9 +649,17 @@
           <div class="brand-eyebrow">Daily Operational Briefing • Hotel Concierge Desk</div>
           <h1 class="brand-title">Dubai Concierge Intelligence</h1>
         </div>
-        <div class="status-pill" aria-live="polite">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="statusPill">Verified Daily</span>
+        <div class="header-actions">
+          <div class="status-pill" aria-live="polite">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="statusPill">Verified Daily</span>
+          </div>
+          <a id="waShareBtn" class="wa-share-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Share daily briefing on WhatsApp" title="Share today's Top 5 Takeaways on WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.14-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.81 2.03.96.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/>
+            </svg>
+            <span>Share</span>
+          </a>
         </div>
       </div>
 
@@ -822,7 +871,22 @@
       feed.innerHTML = filtered.map(renderCard).join('');
     }
 
+    function updateWhatsAppShare() {
+      const btn = document.getElementById('waShareBtn');
+      if (!btn) return;
+      const dateStr = state.meta.dateDisplay || 'Today';
+      const summary = Array.isArray(state.meta.executiveSummary) ? state.meta.executiveSummary : [];
+      const lines = [`*Dubai Concierge Intelligence — ${dateStr}*`];
+      if (summary.length > 0) {
+        lines.push('', '*Top 5 Desk Takeaways:*');
+        summary.forEach((item, idx) => lines.push(`${idx + 1}. ${item}`));
+      }
+      lines.push('', `*Full live briefing:* ${window.location.origin}`);
+      btn.href = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
     async function init() {
+      updateWhatsAppShare();
       try {
         const res = await fetch('/data/advisories.json', { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -833,6 +897,7 @@
         document.getElementById('dateDisplay').textContent = state.meta.dateDisplay || '';
         document.getElementById('statusPill').textContent = state.meta.statusPill || 'Verified Daily';
 
+        updateWhatsAppShare();
         renderBanner();
         renderFeed();
       } catch (err) {

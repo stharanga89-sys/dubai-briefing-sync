@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dubai-guest-guide-v4';
+const CACHE_NAME = 'dubai-guest-guide-v5';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
