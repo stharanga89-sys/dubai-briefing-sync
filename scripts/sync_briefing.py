@@ -60,7 +60,7 @@ DEFAULT_READ_URL = "https://dubai-guest-guide.stharanga89.workers.dev/data/advis
 DEFAULT_PUBLISH_URL = "https://dubai-guest-guide.stharanga89.workers.dev/api/advisories"
 DEFAULT_CURATED_PATH = REPO_ROOT / "data" / "curated_advisories.json"
 
-MAX_TRANSIT_CARDS = 6
+MAX_TRANSIT_CARDS = 7
 MAX_DINING_CARDS = 4
 
 
@@ -229,40 +229,40 @@ def compile_briefing(
     # 2. Build Transit & Events cards
     transit_cards: list[dict[str, Any]] = []
 
-    # 2a. Always include live Dubai weather card first or second
     weather_candidates = [c for c in all_candidates if c.id == "dubai-daily-weather"]
     live_transit = [c for c in all_candidates if c.category == "transit" and c.id != "dubai-daily-weather"]
 
-    # 2b. Active date-gated curated transit advisories
+    # 2a. Active date-gated curated transit advisories (leaving 1 slot for DXB buffer)
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "transit" and _is_in_window(item, today):
-            if len(transit_cards) < MAX_TRANSIT_CARDS - 2:
+            if len(transit_cards) < MAX_TRANSIT_CARDS - 1:
                 _dedup_append(transit_cards, _strip_curated_fields(item))
 
-    # 2c. Live weather card (always guaranteed a slot)
-    if weather_candidates:
+    # 2b. Live Open-Meteo weather card (included whenever no active NCM/weather card is already present)
+    has_weather_card = any("weather" in c.get("id", "") or "fog" in c.get("id", "") for c in transit_cards)
+    if weather_candidates and not has_weather_card and len(transit_cards) < MAX_TRANSIT_CARDS - 1:
         _dedup_append(transit_cards, weather_candidates[0].to_card())
 
-    # 2d. Top live RTA / Media Office / Khaleej Times / Day-trip cards (leaving 1 slot for DXB buffer)
+    # 2c. Top live RTA / Media Office / Khaleej Times / Day-trip cards (leaving 1 slot for DXB buffer)
     for cand in live_transit:
         if len(transit_cards) >= MAX_TRANSIT_CARDS - 1:
             break
         _dedup_append(transit_cards, cand.to_card())
 
-    # 2e. Always append DXB Airport & RTA Parking Transfer Guide
+    # 2d. Always append DXB Airport & RTA Parking Transfer Guide
     _dedup_append(transit_cards, _build_airport_card(today, bool(urgent_banner.get("active"))))
 
     # 3. Build Dining & Highlights cards
     dining_cards: list[dict[str, Any]] = []
     live_dining = [c for c in all_candidates if c.category == "dining"]
 
-    # 3a. Active date-gated curated dining highlights (up to 2 slots so live dining always shines too)
+    # 3a. Active date-gated curated concierge dining & venue desk highlights
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "dining" and _is_in_window(item, today):
-            if len(dining_cards) < 2:
+            if len(dining_cards) < MAX_DINING_CARDS:
                 _dedup_append(dining_cards, _strip_curated_fields(item))
 
-    # 3b. Top live What's On / Time Out / Secret Dubai dining & weekly highlights
+    # 3b. Fill remaining slots with live verified Dubai dining & opening highlights
     for cand in live_dining:
         if len(dining_cards) >= MAX_DINING_CARDS:
             break

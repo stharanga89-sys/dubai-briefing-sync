@@ -9,10 +9,10 @@
       "id": "gitex-al-wasl-banner",
       "startDate": "2026-12-07",
       "endDate": "2026-12-11",
-      "label": "GITEX & RTA Traffic",
-      "headline": "DWTC Summit, Expo City & Al Wasl Road Diversion",
-      "summary": "Expect peak traffic around Dubai World Trade Centre / Expo City Dubai (GITEX GLOBAL 2026) and +15–20 mins between Jumeirah, City Walk, and Downtown due to Al Wasl Road works.",
-      "detourAdvice": "Use Dubai Metro Red Line (World Trade Centre / Expo 2020 Stations) or bypass Al Wasl via Sheikh Zayed Road (E11) / Jumeirah Beach Road (D94)."
+      "label": "GITEX & RTA Traffic Flash",
+      "headline": "GITEX Two-Venue Shift (DWTC Today → Expo City Dec 8–11) & Al Wasl Diversion",
+      "summary": "Peak congestion around DWTC today (Dec 7 Summit) shifting to Expo City Dubai tomorrow (Dec 8–11, 200,000+ delegates), alongside +15–20 min delays at the Al Wasl Road / Al Urouba Street works.",
+      "detourAdvice": "Route GITEX delegates via Metro Red Line (World Trade Centre today; Expo 2020 from Dec 8) and bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
     },
     {
       "id": "al-wasl-diversion-banner",
@@ -20,8 +20,8 @@
       "endDate": "2026-12-31",
       "label": "RTA Traffic Diversion",
       "headline": "Al Wasl Road & Al Urouba Street Intersection",
-      "summary": "Allow +15–20 mins between Jumeirah, City Walk, and Downtown due to ongoing tunnel and road-widening works.",
-      "detourAdvice": "Recommended bypass corridors: Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+      "summary": "Allow +15–20 mins between Jumeirah, City Walk, and Downtown due to ongoing tunnel and road-widening works along the 15 km Al Wasl corridor.",
+      "detourAdvice": "Recommended chauffeur bypass corridors: Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
     }
   ],
   "activeAdvisories": [
@@ -31,11 +31,11 @@
       "endDate": "2026-12-11",
       "category": "transit",
       "categoryLabel": "Transit & Events",
-      "badge": "7–11 Dec • Peak Traffic",
+      "badge": "7–11 Dec • Venue Split",
       "badgeTone": "amber",
-      "title": "GITEX GLOBAL 2026 — DWTC & Expo City Dubai",
-      "chips": ["200,000+ Visitors", "World Trade Centre Metro", "Expo 2020 Metro"],
-      "description": "GITEX GLOBAL 2026 runs through Dec 11 across Dubai World Trade Centre (Summit) and Dubai Exhibition Centre at Expo City (Dec 8–11). Delegates and guests travelling along Sheikh Zayed Road are strongly advised to use the Dubai Metro Red Line directly to World Trade Centre or Expo 2020 stations."
+      "title": "GITEX GLOBAL 2026 — DWTC Summit (Dec 7) & Expo City Expo (Dec 8–11)",
+      "chips": ["200,000+ Visitors", "Expo 2020 Metro (Dec 8–11)", "16,000+ Park & Ride"],
+      "description": "Critical chauffeur alert: today's GITEX Summit runs at DWTC, then the main Expo moves for the first time to Dubai Exhibition Centre at Expo City Dubai (Dec 8–11). Advise VIP delegates to take the Metro Red Line to World Trade Centre (today) or Expo 2020 Station (from tomorrow) to avoid highway bottlenecks."
     },
     {
       "id": "al-wasl-diversion",
@@ -45,9 +45,45 @@
       "categoryLabel": "Transit & Events",
       "badge": "Ongoing Diversion",
       "badgeTone": "amber",
-      "title": "Al Wasl Road & Al Urouba Street Traffic Diversion",
-      "chips": ["+15–20 Min Buffer", "Use E11 or D94"],
-      "description": "Ongoing tunnel and widening works at Al Wasl Road and Al Urouba Street are slowing journeys between Jumeirah, City Walk, and Downtown. Chauffeurs and guests should bypass via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+      "title": "Al Wasl Road & Al Urouba Street Corridor Diversion",
+      "chips": ["+15–20 Min Buffer", "Bypass E11 or D94", "15 km Upgrade"],
+      "description": "RTA tunnel and road-widening works at Al Wasl Road and Al Urouba Street are slowing Jumeirah, City Walk, and Downtown transfers. Route chauffeurs via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94) and add a 15–20 minute buffer."
+    },
+    {
+      "id": "al-maktoum-bridge-schedule",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-21",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "RTA Update • From Dec 14",
+      "badgeTone": "amber",
+      "title": "Al Maktoum Bridge Revised Overnight Closure Days (01:00–05:00)",
+      "chips": ["Mon & Fri 01:00–05:00", "Starts Dec 14", "Use Garhoud / Floating"],
+      "description": "RTA announced today that starting Monday, Dec 14, Al Maktoum Bridge overnight marine-traffic closures shift from Sun/Thu to Mondays and Fridays (01:00–05:00; 02:00–06:00 in Ramadan). Reroute overnight DXB, Deira, and Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
+    },
+    {
+      "id": "ncm-winter-fog-sea-advisory",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-10",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "NCM • Fog & Calm Seas",
+      "badgeTone": "amber",
+      "title": "Dubai Weather, Overnight Fog Risk & Calm Seas (27–29°C / 22°C)",
+      "chips": ["85% Night Humidity", "Calm Seas 2–3 ft", "Rain Chance Thru Thu"],
+      "description": "Daytime highs reach 27–29°C with slight Arabian Gulf seas (2–3 ft — ideal for yacht charters today). NCM warns of overnight/early-morning fog (85% humidity), scattered rain chances through Thursday, and a mid-week cold spell dropping desert/inland lows—advise light jackets and +15 min for early airport drives."
+    },
+    {
+      "id": "metro-e100-protocol-status",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-31",
+      "category": "transit",
+      "categoryLabel": "Transit & Events",
+      "badge": "Normal Ops • Paid Parking",
+      "badgeTone": "neutral",
+      "title": "Metro/Tram Hours, Bus E100 Resumed & Protocol Status",
+      "chips": ["Metro 05:00–00:00", "Bus E100 Resumed", "No Protocol Restrictions"],
+      "description": "Standard weekday Dubai Metro (05:00–00:00), Tram (06:00–01:00), and Abu Dhabi intercity Bus E100 from Al Ghubaiba have resumed after the holiday period. Standard RTA paid parking tariffs are active across Dubai, with no official mourning or national flag protocol restrictions in effect."
     },
     {
       "id": "dsf-drone-shows",
@@ -55,35 +91,59 @@
       "endDate": "2027-01-17",
       "category": "transit",
       "categoryLabel": "Transit & Events",
-      "badge": "Nightly • 19:30–22:30",
+      "badge": "Nightly • 20:00 & 22:00",
       "badgeTone": "emerald",
-      "title": "DSF Light & Drone Shows — JBR & Bluewaters",
-      "chips": ["Free Viewing", "20:00 & 22:00 Shows", "Dubai Tram"],
-      "description": "Nightly synchronized drone and laser shows run through Jan 17 over the bay between The Beach JBR and Bluewaters Island. Arrive before 19:00 or take Dubai Tram to avoid evening island bridge queues."
+      "title": "DSF Light & Drone Shows (JBR / Bluewaters) & Global Village",
+      "chips": ["Arrive Pre-19:00", "Use Dubai Tram", "Global Village Fireworks"],
+      "description": "Nightly synchronized drone and laser shows run over the JBR–Bluewaters bay through Jan 17, alongside Global Village's December fireworks, drone show, and festive market. Seat beachfront guests before 19:00 or route via Dubai Tram to avoid Bluewaters bridge congestion."
     },
     {
-      "id": "festive-winter-highlights",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-31",
+      "id": "michelin-guide-dubai-2026",
+      "startDate": "2026-12-01",
+      "endDate": "2027-05-31",
       "category": "dining",
       "categoryLabel": "Dining & Highlights",
-      "badge": "Festive Season",
+      "badge": "5th Edition • 20 Starred",
       "badgeTone": "emerald",
-      "title": "Madinat Festive Market & New Winter Openings",
-      "chips": ["Madinat 15:00–Late", "Kima Izakaya DIFC", "ISHQ at Raffles"],
-      "description": "Madinat Jumeirah Festive Market is open daily from 15:00 until late with free entry, abra rides, and a 36ft tree. Notable new dining spots include Kima Izakaya (DIFC), L'Avenue by Costes (Dubai Mall), ISHQ by Chef Nimish Bhatia (Raffles Dubai), and ROKA The Palm."
+      "title": "MICHELIN Guide Dubai 2026 Starred Desk",
+      "chips": ["3★ FZN & Trèsind", "2★ Orfali Bros", "New 1★ Birch & KIGO"],
+      "description": "Dubai's 5th MICHELIN edition features 20 starred restaurants—led by 3-star FZN by Björn Frantzén (Atlantis, The Palm) and Trèsind Studio, newly promoted 2-star Orfali Bros, and new 1-star winners Birch and KIGO. Secure VIP tables well in advance during peak conference weeks."
     },
     {
-      "id": "ossiano-reopened",
-      "startDate": "2026-12-05",
+      "id": "difc-downtown-new-openings",
+      "startDate": "2026-12-01",
       "endDate": "2027-02-28",
       "category": "dining",
       "categoryLabel": "Dining & Highlights",
-      "badge": "Tue–Sat • Reservations Open",
+      "badge": "Now Open • DIFC & Downtown",
+      "badgeTone": "emerald",
+      "title": "Kima Izakaya (DIFC), L'Avenue by Costes, ISHQ & Tapasake",
+      "chips": ["Kima 12:00–00:00", "ISHQ 22 Seats/Night", "Tapasake 27th Fl"],
+      "description": "Top luxury openings for VIP bookings: Kima Izakaya in DIFC (daily 12:00–00:00), Paris's L'Avenue by Costes (Fashion Avenue, Dubai Mall), Chef Nimish Bhatia's 22-seat ISHQ at Raffles Dubai (13/19-course tasting from AED 799), and reopened Tapasake (One&Only One Za'abeel)."
+    },
+    {
+      "id": "beachfront-resort-festive-desk",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "category": "dining",
+      "categoryLabel": "Dining & Highlights",
+      "badge": "J1 Beach & Resorts",
+      "badgeTone": "emerald",
+      "title": "Bâoli (J1 Beach), JA Sports & Shooting Club & Madinat Market",
+      "chips": ["Bâoli Chef Basiony", "JA AED 300M Club", "Madinat 15:00–Late"],
+      "description": "Pair beachfront sharing lunches at MICHELIN-recognised Bâoli Dubai (J1 Beach, Executive Chef Omar Basiony) or Le Café LPM (Jumeirah) with active leisure at the newly opened AED 300M JA Sports & Shooting Club (JA The Resort) and Madinat Jumeirah Festive Market (free entry, abra rides)."
+    },
+    {
+      "id": "ossiano-celavi-signature-desk",
+      "startDate": "2026-12-01",
+      "endDate": "2027-02-28",
+      "category": "dining",
+      "categoryLabel": "Dining & Highlights",
+      "badge": "Closed Mondays • Book Ahead",
       "badgeTone": "neutral",
-      "title": "Ossiano Underwater Tasting Experience (Atlantis, The Palm)",
-      "chips": ["AED 1,350 Tasting", "Ages 10+", "Book Ahead"],
-      "description": "Reopened under Chef Rémy Marquignon (Tue–Sat, 18:00–23:00; closed Mondays) featuring a nine-course underwater tasting menu. Advance concierge reservations are strongly recommended."
+      "title": "Ossiano (Atlantis, The Palm) & CÉ LA VI Skyline Dining",
+      "chips": ["Ossiano Tue–Sat", "AED 1,350 Tasting", "CÉ LA VI Sky View"],
+      "description": "Note for tonight's bookings: reopened Ossiano under Chef Rémy Marquignon is closed Mondays (operates Tue–Sat, 18:00–23:00; 9-course underwater tasting AED 1,350, ages 10+). For Monday skyline views, recommend MICHELIN-listed CÉ LA VI (Address Sky View) or ROKA The Palm."
     }
   ],
   "evergreenCompliance": [

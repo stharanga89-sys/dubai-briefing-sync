@@ -46,13 +46,15 @@ _CULTURE_WEEKLY_RE = re.compile(
     re.I,
 )
 
-# Filter out sponsored advertorials, gossip, giveaways, public-holiday HR hacks, and non-Dubai emirates
+# Filter out sponsored advertorials, generic listicles, gossip, giveaways, public-holiday HR hacks, and non-Dubai emirates
 _EXCLUDE_RE = re.compile(
     r"(?:\bsponsored\s*:|\b(?:paid\s+partnership|celebrities\s+spotted|free\s+sandwiches|"
     r"giving\s+away|giveaway|competition|win\s+a|leave\s+hacks?|days\s+off\s+in\s+202\d|"
     r"public\s+holiday|residence\s+permit|visa\s+renew|emirates\s+id|formula\s+1|"
     r"grand\s+prix|evanescence|sports\s+bar|voco\s+bonnington|viral\s+desserts|"
-    r"plans\s+for\s+2027|headline\s+act\s+2027)\b)",
+    r"plans\s+for\s+2027|headline\s+act\s+2027|things\s+to\s+do\s+in\s+dubai\s+this\s+week|"
+    r"best\s+new\s+restaurants\s+and\s+bars|seriously\s+underrated|tourist\s+traps?|"
+    r"editor-approved\s+things)\b)",
     re.I,
 )
 
