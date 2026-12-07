@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Daily Dubai Concierge Briefing zero-dependency live scraper & publisher.
+"""Daily Dubai Concierge Desk Operational Briefing live scraper & publisher.
 
-Scrapes 7 live zero-dependency Dubai sources concurrently:
-  - Open-Meteo Dubai Weather API (daily high/low, wind gusts, rain, UV & attire)
-  - RTA Official Newsroom (rta.ae — road improvements, traffic, Metro/marine)
-  - Government of Dubai Media Office (mediaoffice.ae — civic & major event alerts)
-  - Khaleej Times UAE RSS (khaleejtimes.com — breaking Dubai transit/festival alerts)
-  - What's On Dubai RSS (whatson.ae — weekly highlights & restaurant openings)
-  - Time Out Dubai WP-JSON API (timeoutdubai.com — dining & city guides)
-  - Secret Dubai RSS (secretdubai.co — pop-ups, markets & food halls)
+Implements the Dubai Concierge Desk Daily Operational Briefing Protocol:
+  1. Executive Desk Summary (Top 5 Shift-Handover Takeaways)
+  2. Guest Movement & Transfer Advisory (Guest Impact + Desk Action)
+  3. Dining & Culinary Intelligence (Now Open, On the Radar, Michelin & Chef Watch)
+  4. Luxury Lifestyle, Culture & VIP Access
+  5. Proactive Desk Recommendations (3-5 Picks)
+  + Evergreen Desk Rules (Dress Code, Curfews, Beach Club Hold Protocols)
 
-Merges live findings with date-gated active advisories and evergreen concierge
-compliance rules, then POSTs the compiled briefing JSON to:
+Monitors 6 vetted zero-dependency Dubai sources concurrently:
+  - Open-Meteo Dubai Weather API (live temps, wind gusts, rain, fog/UV)
+  - RTA Official Newsroom (rta.ae — road closures, diversions, Metro/marine)
+  - Government of Dubai Media Office (mediaoffice.ae — official civic/event notices)
+  - Khaleej Times UAE RSS (verified civic/transit/airport alerts)
+  - What's On Dubai RSS (filtered strictly to luxury hospitality & Michelin/Opera)
+  - Time Out Dubai WP-JSON API (filtered strictly to luxury dining & VIP culture)
+
+Publishes compiled briefing JSON to:
   https://dubai-guest-guide.stharanga89.workers.dev/api/advisories
 using Authorization: Bearer $CONCIERGE_TOKEN.
 """
@@ -27,7 +33,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Allow running as `python3 scripts/sync_briefing.py` from repo root or scripts/
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
@@ -50,7 +55,6 @@ from sources.common import (
     safe_plain_text,
 )
 from sources.dining_events import (
-    fetch_secret_dubai,
     fetch_timeout_dubai,
     fetch_whatson_dubai,
 )
@@ -60,8 +64,10 @@ DEFAULT_READ_URL = "https://dubai-guest-guide.stharanga89.workers.dev/data/advis
 DEFAULT_PUBLISH_URL = "https://dubai-guest-guide.stharanga89.workers.dev/api/advisories"
 DEFAULT_CURATED_PATH = REPO_ROOT / "data" / "curated_advisories.json"
 
-MAX_TRANSIT_CARDS = 7
+MAX_TRANSIT_CARDS = 6
 MAX_DINING_CARDS = 4
+MAX_LIFESTYLE_CARDS = 3
+MAX_PICKS_CARDS = 4
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -110,46 +116,38 @@ def _fetch_baseline(url: str) -> dict[str, Any]:
 
 
 def _build_airport_card(today: dt.date, has_urgent_traffic: bool) -> dict[str, Any]:
-    is_weekend = today.weekday() in (4, 5, 6)  # Fri–Sun peak travel window
+    is_weekend = today.weekday() in (4, 5, 6)
     if has_urgent_traffic:
-        badge = "Peak Event Traffic"
+        badge = "Peak Event Buffers"
         tone = "amber"
-        desc = (
-            "With major city events and active road works increasing peak-hour congestion, "
-            "allow 3 hours pre-flight for DXB from Downtown/DIFC and 3.5 hours from Palm Jumeirah/JBR. "
-            "Standard RTA paid parking tariffs remain active across Dubai."
-        )
+        impact = "Major city events and active road diversions add congestion along E11 and airport approaches."
+        action = "Dispatch DXB transfers 3h pre-flight from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR; standard RTA paid parking is active."
     elif is_weekend:
-        badge = "Weekend Travel Peak"
+        badge = "Weekend Peak Buffers"
         tone = "neutral"
-        desc = (
-            "Weekend airport departures are busier between 17:00 and 23:00. Allow 3 hours pre-flight "
-            "for DXB from Downtown/DIFC and 3.5 hours from Palm Jumeirah/JBR, or use Dubai Metro Red Line to Terminals 1 & 3."
-        )
+        impact = "Weekend departures peak between 17:00 and 23:00 across DXB Terminals 1 & 3."
+        action = "Allow 3h pre-flight from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR, or advise Dubai Metro Red Line for light-luggage guests."
     else:
         badge = "Daily Transfer Guide"
         tone = "neutral"
-        desc = (
-            "Allow 2.5–3 hours pre-flight for DXB from Downtown/DIFC and 3–3.5 hours from Palm Jumeirah/JBR "
-            "during morning (07:30–09:30) and evening (17:00–20:00) peaks. Standard RTA paid parking tariffs are active."
-        )
+        impact = "Routine peak congestion occurs 07:30–09:30 and 17:00–20:00 on Sheikh Zayed Road and airport corridors."
+        action = "Hold DXB dispatch buffers at 2.5–3h from Downtown/DIFC and 3–3.5h from Palm Jumeirah/JBR; standard RTA paid parking is active."
 
     return {
         "id": "dxb-airport-buffer",
         "category": "transit",
-        "categoryLabel": "Transit & Events",
+        "categoryLabel": "Movement & Transfers",
         "badge": badge,
         "badgeTone": tone,
-        "title": "DXB Airport Transfers & RTA Parking Notice",
+        "title": "DXB / DWC Airport Dispatch Buffers & RTA Parking",
         "chips": ["3h Downtown / DIFC", "3.5h Palm / JBR", "Metro T1 & T3"],
-        "description": desc,
+        "guestImpact": impact,
+        "deskAction": action,
+        "description": f"Guest Impact: {impact} Desk Action: {action}",
     }
 
 
-def _dedup_append(
-    target: list[dict[str, Any]],
-    card: dict[str, Any],
-) -> bool:
+def _dedup_append(target: list[dict[str, Any]], card: dict[str, Any]) -> bool:
     for existing in target:
         if existing.get("id") == card.get("id"):
             return False
@@ -165,7 +163,7 @@ def _dedup_append(
 
 
 def _strip_curated_fields(item: dict[str, Any]) -> dict[str, Any]:
-    return {
+    card: dict[str, Any] = {
         "id": str(item["id"]),
         "category": str(item["category"]),
         "categoryLabel": str(item["categoryLabel"]),
@@ -175,6 +173,71 @@ def _strip_curated_fields(item: dict[str, Any]) -> dict[str, Any]:
         "chips": [safe_plain_text(str(c)) for c in (item.get("chips") or [])[:3]],
         "description": safe_plain_text(str(item["description"])),
     }
+    if item.get("guestImpact"):
+        card["guestImpact"] = safe_plain_text(str(item["guestImpact"]))
+    if item.get("deskAction"):
+        card["deskAction"] = safe_plain_text(str(item["deskAction"]))
+    return card
+
+
+def _enrich_transit_card(card: dict[str, Any]) -> dict[str, Any]:
+    """Ensure live transit cards also expose Guest Impact & Desk Action fields."""
+    if card.get("category") != "transit":
+        return card
+    if not card.get("guestImpact"):
+        card["guestImpact"] = card.get("description", "")
+    if not card.get("deskAction"):
+        card["deskAction"] = (
+            "Brief chauffeurs prior to dispatch, monitor RTA S'hail live routing, and add +15 min buffer where affected."
+        )
+    return card
+
+
+def _build_executive_summary(
+    *,
+    today: dt.date,
+    curated: dict[str, Any],
+    urgent_banner: dict[str, Any],
+    transit_cards: list[dict[str, Any]],
+    dining_cards: list[dict[str, Any]],
+    lifestyle_cards: list[dict[str, Any]],
+    picks_cards: list[dict[str, Any]],
+) -> list[str]:
+    """Return Top 5 shift-handover executive takeaways (date-gated override or auto-synthesized)."""
+    for ov in curated.get("executiveSummaryOverrides") or []:
+        if _is_in_window(ov, today):
+            bullets = [safe_plain_text(str(b))[:260] for b in (ov.get("bullets") or []) if safe_plain_text(str(b))]
+            if bullets:
+                return bullets[:5]
+
+    bullets: list[str] = []
+    if urgent_banner.get("active"):
+        bullets.append(
+            safe_plain_text(f"Transfer Alert: {urgent_banner['headline']} — {urgent_banner.get('detourAdvice', '')}")[:260]
+        )
+    elif transit_cards:
+        t0 = transit_cards[0]
+        bullets.append(safe_plain_text(f"Movement Advisory: {t0['title']} — {t0.get('deskAction', t0['description'])}")[:260])
+
+    for t in transit_cards:
+        if "weather" in t["id"] or "fog" in t["id"]:
+            bullets.append(safe_plain_text(f"Weather & Marine: {t['title']} — {t.get('deskAction', t['description'])}")[:260])
+            break
+
+    if dining_cards:
+        d0 = dining_cards[0]
+        bullets.append(safe_plain_text(f"Priority Dining ({d0['badge']}): {d0['title']}")[:260])
+    if len(dining_cards) > 1:
+        d1 = dining_cards[1]
+        bullets.append(safe_plain_text(f"Dining Watch ({d1['badge']}): {d1['title']}")[:260])
+    if lifestyle_cards:
+        l0 = lifestyle_cards[0]
+        bullets.append(safe_plain_text(f"Culture & VIP Access: {l0['title']}")[:260])
+    elif picks_cards:
+        p0 = picks_cards[0]
+        bullets.append(safe_plain_text(f"Top Desk Pitch: {p0['title']}")[:260])
+
+    return bullets[:5]
 
 
 def compile_briefing(
@@ -184,34 +247,30 @@ def compile_briefing(
     curated: dict[str, Any],
     reports: list[SourceReport],
 ) -> dict[str, Any]:
-    """Compile all live source reports, date-gated curated items, and evergreen compliance into final JSON."""
+    """Compile all 5 Protocol sections + evergreen rules into final worker JSON."""
     today = gst_now.date()
     all_candidates: list[AdvisoryCandidate] = []
     for rep in reports:
         all_candidates.extend(rep.candidates)
 
-    # Sort live candidates by descending score, then recency
     all_candidates.sort(
-        key=lambda c: (
-            c.score,
-            c.pub_date.toordinal() if c.pub_date else 0,
-        ),
+        key=lambda c: (c.score, c.pub_date.toordinal() if c.pub_date else 0),
         reverse=True,
     )
 
-    # 1. Select Urgent Banner (live weather/disruption > active curated banner > inactive)
+    # 1. Urgent Banner (live severe weather/disruption > active curated banner > inactive)
     urgent_banner: dict[str, Any] = {"active": False}
     live_urgent = [c for c in all_candidates if c.is_urgent_banner]
     if live_urgent:
         top_u = live_urgent[0]
         urgent_banner = {
             "active": True,
-            "label": safe_plain_text(top_u.urgent_label or "Dubai Live Advisory"),
+            "label": safe_plain_text(top_u.urgent_label or "Movement & Transfer Alert"),
             "headline": safe_plain_text(top_u.title),
             "summary": safe_plain_text(top_u.description),
             "detourAdvice": safe_plain_text(
                 top_u.urgent_detour
-                or "Check with the Concierge Desk for current routing and chauffeur timings."
+                or "Desk Action: Brief chauffeurs prior to dispatch and allow +15–20 min transfer buffer."
             ),
         }
     else:
@@ -219,82 +278,104 @@ def compile_briefing(
             if _is_in_window(b, today):
                 urgent_banner = {
                     "active": True,
-                    "label": safe_plain_text(b.get("label", "RTA Traffic Advisory")),
+                    "label": safe_plain_text(b.get("label", "Movement & Transfer Alert")),
                     "headline": safe_plain_text(b.get("headline", "")),
                     "summary": safe_plain_text(b.get("summary", "")),
                     "detourAdvice": safe_plain_text(b.get("detourAdvice", "")),
                 }
                 break
 
-    # 2. Build Transit & Events cards
+    # 2. Section 2 — Guest Movement & Transfer Advisory (transit)
     transit_cards: list[dict[str, Any]] = []
-
     weather_candidates = [c for c in all_candidates if c.id == "dubai-daily-weather"]
     live_transit = [c for c in all_candidates if c.category == "transit" and c.id != "dubai-daily-weather"]
 
-    # 2a. Active date-gated curated transit advisories (leaving 1 slot for DXB buffer)
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "transit" and _is_in_window(item, today):
-            if len(transit_cards) < MAX_TRANSIT_CARDS - 1:
+            if len(transit_cards) < MAX_TRANSIT_CARDS:
                 _dedup_append(transit_cards, _strip_curated_fields(item))
 
-    # 2b. Live Open-Meteo weather card (included whenever no active NCM/weather card is already present)
     has_weather_card = any("weather" in c.get("id", "") or "fog" in c.get("id", "") for c in transit_cards)
-    if weather_candidates and not has_weather_card and len(transit_cards) < MAX_TRANSIT_CARDS - 1:
-        _dedup_append(transit_cards, weather_candidates[0].to_card())
+    if weather_candidates and not has_weather_card and len(transit_cards) < MAX_TRANSIT_CARDS:
+        _dedup_append(transit_cards, _enrich_transit_card(weather_candidates[0].to_card()))
 
-    # 2c. Top live RTA / Media Office / Khaleej Times / Day-trip cards (leaving 1 slot for DXB buffer)
     for cand in live_transit:
-        if len(transit_cards) >= MAX_TRANSIT_CARDS - 1:
+        if len(transit_cards) >= MAX_TRANSIT_CARDS:
             break
-        _dedup_append(transit_cards, cand.to_card())
+        card = cand.to_card()
+        card["categoryLabel"] = "Movement & Transfers"
+        _dedup_append(transit_cards, _enrich_transit_card(card))
 
-    # 2d. Always append DXB Airport & RTA Parking Transfer Guide
-    _dedup_append(transit_cards, _build_airport_card(today, bool(urgent_banner.get("active"))))
+    has_airport_card = any("dxb" in c.get("id", "") or "airport" in c.get("id", "") for c in transit_cards)
+    if not has_airport_card:
+        _dedup_append(transit_cards, _build_airport_card(today, bool(urgent_banner.get("active"))))
 
-    # 3. Build Dining & Highlights cards
+    # 3. Section 3 — Dining & Culinary Intelligence (dining)
     dining_cards: list[dict[str, Any]] = []
     live_dining = [c for c in all_candidates if c.category == "dining"]
-
-    # 3a. Active date-gated curated concierge dining & venue desk highlights
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "dining" and _is_in_window(item, today):
             if len(dining_cards) < MAX_DINING_CARDS:
                 _dedup_append(dining_cards, _strip_curated_fields(item))
-
-    # 3b. Fill remaining slots with live verified Dubai dining & opening highlights
     for cand in live_dining:
         if len(dining_cards) >= MAX_DINING_CARDS:
             break
         _dedup_append(dining_cards, cand.to_card())
 
-    # 4. Preserve Evergreen Compliance cards from live baseline (fallback to curated defaults)
-    baseline_compliance = [
-        a for a in (baseline.get("advisories") or []) if isinstance(a, dict) and a.get("category") == "compliance"
-    ]
-    compliance_cards = (
-        baseline_compliance
-        if baseline_compliance
-        else [_strip_curated_fields(c) for c in (curated.get("evergreenCompliance") or [])]
+    # 4. Section 4 — Luxury Lifestyle, Culture & VIP Access (lifestyle)
+    lifestyle_cards: list[dict[str, Any]] = []
+    live_lifestyle = [c for c in all_candidates if c.category == "lifestyle"]
+    for item in curated.get("activeAdvisories") or []:
+        if item.get("category") == "lifestyle" and _is_in_window(item, today):
+            if len(lifestyle_cards) < MAX_LIFESTYLE_CARDS:
+                _dedup_append(lifestyle_cards, _strip_curated_fields(item))
+    for cand in live_lifestyle:
+        if len(lifestyle_cards) >= MAX_LIFESTYLE_CARDS:
+            break
+        _dedup_append(lifestyle_cards, cand.to_card())
+
+    # 5. Section 5 — Proactive Desk Recommendations (picks)
+    picks_cards: list[dict[str, Any]] = []
+    for item in curated.get("activeAdvisories") or []:
+        if item.get("category") == "picks" and _is_in_window(item, today):
+            if len(picks_cards) < MAX_PICKS_CARDS:
+                _dedup_append(picks_cards, _strip_curated_fields(item))
+
+    # 6. Evergreen Desk Rules (compliance)
+    compliance_cards = [_strip_curated_fields(c) for c in (curated.get("evergreenCompliance") or [])]
+    if not compliance_cards:
+        compliance_cards = [
+            a for a in (baseline.get("advisories") or []) if isinstance(a, dict) and a.get("category") == "compliance"
+        ]
+
+    # 7. Section 1 — Executive Desk Summary (Top 5 Shift-Handover Takeaways)
+    executive_summary = _build_executive_summary(
+        today=today,
+        curated=curated,
+        urgent_banner=urgent_banner,
+        transit_cards=transit_cards,
+        dining_cards=dining_cards,
+        lifestyle_cards=lifestyle_cards,
+        picks_cards=picks_cards,
     )
 
-    # 5. Build Meta (preserving concierge contact info from live baseline)
     base_meta = baseline.get("meta") if isinstance(baseline.get("meta"), dict) else {}
     def_meta = curated.get("defaultMeta") if isinstance(curated.get("defaultMeta"), dict) else {}
     sources_ok = sum(1 for r in reports if r.ok)
 
     meta = {
         "dateDisplay": format_dubai_date(gst_now),
-        "statusPill": f"Verified {format_dubai_time(gst_now)} GST • Live Briefing",
+        "statusPill": f"Verified {format_dubai_time(gst_now)} GST • Desk Protocol",
         "conciergePhone": base_meta.get("conciergePhone") or def_meta.get("conciergePhone", "+97143149511"),
         "conciergePhoneDisplay": base_meta.get("conciergePhoneDisplay") or def_meta.get("conciergePhoneDisplay", "+971 4 314 9511"),
         "whatsappNumber": base_meta.get("whatsappNumber") or def_meta.get("whatsappNumber", "97143149511"),
         "urgentBanner": urgent_banner,
+        "executiveSummary": executive_summary,
         "generatedAt": gst_now.isoformat(timespec="seconds"),
         "sourcesOk": f"{sources_ok}/{len(reports)}",
     }
 
-    advisories = transit_cards + dining_cards + compliance_cards
+    advisories = transit_cards + dining_cards + lifestyle_cards + picks_cards + compliance_cards
     return {"meta": meta, "advisories": advisories}
 
 
@@ -306,7 +387,7 @@ def validate_payload(payload: dict[str, Any]) -> None:
     if not isinstance(meta, dict) or not meta.get("dateDisplay"):
         raise ValueError("Payload missing valid meta.dateDisplay")
     if not isinstance(advisories, list) or len(advisories) < 4:
-        raise ValueError(f"Expected at least 4 advisories, got {len(advisories) if isinstance(advisories, list) else 0}")
+        raise ValueError("Expected at least 4 advisories")
     required = ("id", "category", "categoryLabel", "badge", "badgeTone", "title", "chips", "description")
     for idx, card in enumerate(advisories):
         for key in required:
@@ -317,33 +398,12 @@ def validate_payload(payload: dict[str, Any]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Daily Dubai Concierge Briefing live scraper & publisher")
-    parser.add_argument(
-        "--read-url",
-        default=os.environ.get("ADVISORIES_READ_URL", DEFAULT_READ_URL),
-        help="Live GET /data/advisories.json URL used as baseline",
-    )
-    parser.add_argument(
-        "--publish-url",
-        default=os.environ.get("ADVISORIES_PUBLISH_URL", DEFAULT_PUBLISH_URL),
-        help="Target POST /api/advisories endpoint",
-    )
-    parser.add_argument(
-        "--curated-file",
-        default=str(DEFAULT_CURATED_PATH),
-        help="Path to date-gated curated_advisories.json",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        default=_env_bool("DRY_RUN", False),
-        help="Scrape & compile briefing without POSTing to /api/advisories",
-    )
-    parser.add_argument(
-        "--output-json",
-        default="",
-        help="Optional file path to write the compiled advisories JSON",
-    )
+    parser = argparse.ArgumentParser(description="Dubai Concierge Desk Daily Operational Briefing Sync")
+    parser.add_argument("--read-url", default=os.environ.get("ADVISORIES_READ_URL", DEFAULT_READ_URL))
+    parser.add_argument("--publish-url", default=os.environ.get("ADVISORIES_PUBLISH_URL", DEFAULT_PUBLISH_URL))
+    parser.add_argument("--curated-file", default=str(DEFAULT_CURATED_PATH))
+    parser.add_argument("--dry-run", action="store_true", default=_env_bool("DRY_RUN", False))
+    parser.add_argument("--output-json", default="")
     return parser.parse_args()
 
 
@@ -352,7 +412,7 @@ def main() -> int:
     gst_now = now_gst()
     today = gst_now.date()
 
-    print(f"=== Dubai Concierge Daily Briefing Sync ({format_dubai_date(gst_now)} {format_dubai_time(gst_now)} GST) ===")
+    print(f"=== Dubai Concierge Desk Operational Briefing ({format_dubai_date(gst_now)} {format_dubai_time(gst_now)} GST) ===")
 
     baseline = _fetch_baseline(args.read_url)
     curated = _load_curated(Path(args.curated_file))
@@ -364,7 +424,6 @@ def main() -> int:
         ("Khaleej Times UAE", lambda: fetch_khaleej_times_uae(today)),
         ("What's On Dubai", lambda: fetch_whatson_dubai(today)),
         ("Time Out Dubai", lambda: fetch_timeout_dubai(today)),
-        ("Secret Dubai", lambda: fetch_secret_dubai(today)),
     ]
 
     reports: list[SourceReport] = []
@@ -378,15 +437,13 @@ def main() -> int:
                 rep = SourceReport(source=name, url="", ok=False, error=f"{type(exc).__name__}: {exc}")
             reports.append(rep)
 
-    # Sort reports consistently for clean logs
     order = [m[0] for m in monitors]
     reports.sort(key=lambda r: next((i for i, n in enumerate(order) if n.split()[0].lower() in r.source.lower()), 99))
 
-    print("\nSource Health:")
+    print("\nVetted Source Health:")
     for r in reports:
         status_icon = "OK " if r.ok else "ERR"
-        detail = r.note if r.ok else r.error
-        print(f"  [{status_icon}] {r.source:25s} | {detail}")
+        print(f"  [{status_icon}] {r.source:25s} | {r.note if r.ok else r.error}")
 
     payload = compile_briefing(
         gst_now=gst_now,
@@ -404,32 +461,32 @@ def main() -> int:
         print(f"\nWrote compiled briefing JSON to {out_path}")
 
     print(f"\nCompiled Briefing: {payload['meta']['dateDisplay']} ({payload['meta']['statusPill']})")
-    ub = payload["meta"].get("urgentBanner") or {}
-    if ub.get("active"):
-        print(f"  Urgent Banner: [{ub.get('label')}] {ub.get('headline')}")
-    else:
-        print("  Urgent Banner: inactive")
-
+    print(f"Executive Desk Summary ({len(payload['meta']['executiveSummary'])} takeaways):")
+    for idx, bullet in enumerate(payload["meta"]["executiveSummary"], 1):
+        print(f"  {idx}. {bullet}")
+    print(f"\nBriefing Cards ({len(payload['advisories'])}):")
     for card in payload["advisories"]:
         print(f"  - [{card['category']:10s}] ({card['badge']}) {card['title']}")
 
-    # Build GitHub Actions step summary
+    ub = payload["meta"].get("urgentBanner") or {}
     summary_lines = [
-        f"## Dubai Concierge Daily Briefing — {payload['meta']['dateDisplay']}",
+        f"## Dubai Concierge Desk: Daily Operational Briefing — {payload['meta']['dateDisplay']}",
         "",
-        f"- **Status Pill**: `{payload['meta']['statusPill']}`",
-        f"- **Total Advisories**: `{len(payload['advisories'])}`",
-        f"- **Sources Healthy**: `{payload['meta']['sourcesOk']}`",
+        f"- **Status**: `{payload['meta']['statusPill']}`",
+        f"- **Briefing Cards**: `{len(payload['advisories'])}` across 5 Protocol sections + Desk Rules",
+        f"- **Vetted Sources Healthy**: `{payload['meta']['sourcesOk']}`",
         f"- **Urgent Banner**: `{ub.get('headline') if ub.get('active') else 'None active'}`",
         "",
-        "### Source Health",
-        "| Source | Status | Details |",
-        "|---|---|---|",
+        "### 1. Executive Desk Summary (Top 5 Takeaways)",
     ]
+    for bullet in payload["meta"]["executiveSummary"]:
+        summary_lines.append(f"- {bullet}")
+
+    summary_lines.extend(["", "### Vetted Source Health", "| Source | Status | Details |", "|---|---|---|"])
     for r in reports:
         summary_lines.append(f"| {r.source} | {'OK' if r.ok else 'ERROR'} | {r.note if r.ok else r.error} |")
 
-    summary_lines.extend(["", "### Published Advisories", "| Category | Badge | Title |", "|---|---|---|"])
+    summary_lines.extend(["", "### Published Briefing Cards", "| Section | Badge | Title |", "|---|---|---|"])
     for card in payload["advisories"]:
         summary_lines.append(f"| {card['categoryLabel']} | {card['badge']} | {card['title']} |")
 
@@ -447,7 +504,7 @@ def main() -> int:
         _write_step_summary("\n".join(summary_lines))
         return 1
 
-    print(f"\nPOSTing {len(payload['advisories'])} advisories to {args.publish_url} ...")
+    print(f"\nPOSTing {len(payload['advisories'])} cards to {args.publish_url} ...")
     status, resp_body = post_json(
         args.publish_url,
         payload,

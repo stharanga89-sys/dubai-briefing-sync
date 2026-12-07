@@ -9,19 +9,32 @@
       "id": "gitex-al-wasl-banner",
       "startDate": "2026-12-07",
       "endDate": "2026-12-11",
-      "label": "GITEX & RTA Traffic Flash",
-      "headline": "GITEX Two-Venue Shift (DWTC Today → Expo City Dec 8–11) & Al Wasl Diversion",
-      "summary": "Peak congestion around DWTC today (Dec 7 Summit) shifting to Expo City Dubai tomorrow (Dec 8–11, 200,000+ delegates), alongside +15–20 min delays at the Al Wasl Road / Al Urouba Street works.",
-      "detourAdvice": "Route GITEX delegates via Metro Red Line (World Trade Centre today; Expo 2020 from Dec 8) and bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+      "label": "Movement & Transfer Alert",
+      "headline": "GITEX Venue Shift (DWTC Today → Expo City Dec 8–11) & Al Wasl Diversion",
+      "summary": "Peak congestion surrounds DWTC today (Dec 7 Summit) before shifting to Expo City Dubai tomorrow (Dec 8–11, 200,000+ delegates), alongside +15–20 min delays at Al Wasl Road / Al Urouba Street works.",
+      "detourAdvice": "Desk Action: Dispatch GITEX delegates via Metro Red Line (World Trade Centre today; Expo 2020 from Dec 8) and bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
     },
     {
       "id": "al-wasl-diversion-banner",
       "startDate": "2026-12-12",
       "endDate": "2026-12-31",
-      "label": "RTA Traffic Diversion",
-      "headline": "Al Wasl Road & Al Urouba Street Intersection",
-      "summary": "Allow +15–20 mins between Jumeirah, City Walk, and Downtown due to ongoing tunnel and road-widening works along the 15 km Al Wasl corridor.",
-      "detourAdvice": "Recommended chauffeur bypass corridors: Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+      "label": "Movement & Transfer Alert",
+      "headline": "Al Wasl Road & Al Urouba Street Corridor Diversion",
+      "summary": "RTA tunnel and widening works add +15–20 mins between Jumeirah, City Walk, and Downtown.",
+      "detourAdvice": "Desk Action: Route chauffeurs via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94) and add a 15–20 min dispatch buffer."
+    }
+  ],
+  "executiveSummaryOverrides": [
+    {
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-11",
+      "bullets": [
+        "Transfer Flash: GITEX Summit is at DWTC today (Dec 7) before moving to Expo City Dubai Dec 8–11; pair with +15–20 min Al Wasl Road diversion buffers and E11/D94 bypasses.",
+        "Overnight Routing & Weather: RTA shifts Al Maktoum Bridge closures (01:00–05:00) to Mon & Fri starting Dec 14; calm 2–3 ft seas today (ideal for yachts), but NCM flags overnight/Tue-AM fog (85% humidity).",
+        "Priority Dining Access: FZN (3★), Birch (1★), KIGO (1★), and Ossiano are closed Mondays—steer tonight's VIP culinary requests to 2★ Orfali Bros (open Mon, closed Tue), ISHQ (22 seats, Raffles), or Kima Izakaya (DIFC).",
+        "On the Radar (Dec Launches): Begin VIP waitlist outreach for 45-seat Atelier Kū (DIFC, Chef Artem Estafev + vinyl bar) and SOBA (Address Downtown, Burj-view terrace).",
+        "Culture & VIP Pitch: Book UAE National Orchestra Winter Concert at Dubai Opera tomorrow (Dec 8, from AED 200), Denis Matsuev (Dec 16), or pair DIFC dinners with the ROOFLINE art installations."
+      ]
     }
   ],
   "activeAdvisories": [
@@ -30,137 +43,207 @@
       "startDate": "2026-12-07",
       "endDate": "2026-12-11",
       "category": "transit",
-      "categoryLabel": "Transit & Events",
+      "categoryLabel": "Movement & Transfers",
       "badge": "7–11 Dec • Venue Split",
       "badgeTone": "amber",
-      "title": "GITEX GLOBAL 2026 — DWTC Summit (Dec 7) & Expo City Expo (Dec 8–11)",
-      "chips": ["200,000+ Visitors", "Expo 2020 Metro (Dec 8–11)", "16,000+ Park & Ride"],
-      "description": "Critical chauffeur alert: today's GITEX Summit runs at DWTC, then the main Expo moves for the first time to Dubai Exhibition Centre at Expo City Dubai (Dec 8–11). Advise VIP delegates to take the Metro Red Line to World Trade Centre (today) or Expo 2020 Station (from tomorrow) to avoid highway bottlenecks."
+      "title": "GITEX GLOBAL 2026 — DWTC (Today) → Expo City Dubai (Dec 8–11)",
+      "chips": ["200,000+ Delegates", "Expo 2020 Metro", "16,000+ Park & Ride"],
+      "guestImpact": "Heavy congestion along Sheikh Zayed Road around DWTC today (Dec 7 Summit), shifting to Expo Road and Dubai Exhibition Centre at Expo City Dubai from Dec 8–11.",
+      "deskAction": "Confirm each delegate's venue before dispatch (Expo City from tomorrow, not DWTC). Recommend Metro Red Line (World Trade Centre today; Expo 2020 Dec 8–11) and add +20–30 min chauffeur buffers.",
+      "description": "Guest Impact: Heavy congestion around DWTC today (Dec 7 Summit), shifting to Expo City Dubai Dec 8–11. Desk Action: Confirm venue before dispatch (Expo City from tomorrow), advise Metro Red Line to Expo 2020 Station, and add +20–30 min buffers."
     },
     {
       "id": "al-wasl-diversion",
       "startDate": "2026-12-05",
       "endDate": "2026-12-31",
       "category": "transit",
-      "categoryLabel": "Transit & Events",
-      "badge": "Ongoing Diversion",
+      "categoryLabel": "Movement & Transfers",
+      "badge": "Active RTA Diversion",
       "badgeTone": "amber",
-      "title": "Al Wasl Road & Al Urouba Street Corridor Diversion",
-      "chips": ["+15–20 Min Buffer", "Bypass E11 or D94", "15 km Upgrade"],
-      "description": "RTA tunnel and road-widening works at Al Wasl Road and Al Urouba Street are slowing Jumeirah, City Walk, and Downtown transfers. Route chauffeurs via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94) and add a 15–20 minute buffer."
+      "title": "Al Wasl Road & Al Urouba Street Corridor Bottleneck",
+      "chips": ["+15–20 Min Buffer", "Bypass E11 or D94", "Jumeirah ↔ Downtown"],
+      "guestImpact": "Ongoing RTA tunnel and 15 km road-widening works slow transfers between Jumeirah, City Walk, Wasl 51, and Downtown by 15–20 minutes.",
+      "deskAction": "Instruct chauffeurs to bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94), and dispatch Wasl 51 / Jumeirah dining cars 15–20 minutes early.",
+      "description": "Guest Impact: Ongoing RTA tunnel and widening works slow Jumeirah, City Walk, and Downtown transfers by 15–20 minutes. Desk Action: Bypass via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94) with a +15–20 min dispatch buffer."
     },
     {
       "id": "al-maktoum-bridge-schedule",
       "startDate": "2026-12-07",
       "endDate": "2026-12-21",
       "category": "transit",
-      "categoryLabel": "Transit & Events",
-      "badge": "RTA Update • From Dec 14",
+      "categoryLabel": "Movement & Transfers",
+      "badge": "RTA Notice • From Dec 14",
       "badgeTone": "amber",
-      "title": "Al Maktoum Bridge Revised Overnight Closure Days (01:00–05:00)",
-      "chips": ["Mon & Fri 01:00–05:00", "Starts Dec 14", "Use Garhoud / Floating"],
-      "description": "RTA announced today that starting Monday, Dec 14, Al Maktoum Bridge overnight marine-traffic closures shift from Sun/Thu to Mondays and Fridays (01:00–05:00; 02:00–06:00 in Ramadan). Reroute overnight DXB, Deira, and Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
+      "title": "Al Maktoum Bridge Revised Overnight Closures (01:00–05:00)",
+      "chips": ["Mon & Fri 01:00–05:00", "Starts Dec 14", "Use Garhoud Crossing"],
+      "guestImpact": "Starting Monday, Dec 14, RTA shifts overnight Dubai Creek marine-traffic bridge raises from Sun/Thu to Mondays & Fridays (01:00–05:00; 02:00–06:00 in Ramadan).",
+      "deskAction": "Update overnight DXB red-eye and Deira/Creek chauffeur dispatch plans to route via Al Garhoud Bridge or Business Bay Crossing on Monday and Friday mornings.",
+      "description": "Guest Impact: From Dec 14, overnight bridge raises shift from Sun/Thu to Mon & Fri (01:00–05:00). Desk Action: Reroute overnight DXB and Deira/Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
     },
     {
       "id": "ncm-winter-fog-sea-advisory",
       "startDate": "2026-12-07",
       "endDate": "2026-12-10",
       "category": "transit",
-      "categoryLabel": "Transit & Events",
-      "badge": "NCM • Fog & Calm Seas",
+      "categoryLabel": "Movement & Transfers",
+      "badge": "NCM Fog & Marine",
       "badgeTone": "amber",
-      "title": "Dubai Weather, Overnight Fog Risk & Calm Seas (27–29°C / 22°C)",
-      "chips": ["85% Night Humidity", "Calm Seas 2–3 ft", "Rain Chance Thru Thu"],
-      "description": "Daytime highs reach 27–29°C with slight Arabian Gulf seas (2–3 ft — ideal for yacht charters today). NCM warns of overnight/early-morning fog (85% humidity), scattered rain chances through Thursday, and a mid-week cold spell dropping desert/inland lows—advise light jackets and +15 min for early airport drives."
+      "title": "Overnight Fog Risk, Mid-Week Rain Chance & Calm Seas (27–29°C)",
+      "chips": ["85% Night Humidity", "Calm Seas 2–3 ft", "Early DXB +15m"],
+      "guestImpact": "Arabian Gulf seas are calm today (2–3 ft waves), but NCM forecasts 85% night humidity with fog/mist overnight into Tuesday morning, plus scattered rain chances through Thursday.",
+      "deskAction": "Green-light daytime yacht charters today; add +15 min for pre-08:00 DXB/DWC and Abu Dhabi transfers due to fog visibility, and advise light jackets for outdoor terraces and desert safaris.",
+      "description": "Guest Impact: Calm 2–3 ft seas today, but NCM flags overnight/Tue-AM fog (85% humidity) and scattered rain through Thu. Desk Action: Green-light daytime yachts today, add +15 min for early DXB/highway drives, and advise evening jackets."
     },
     {
-      "id": "metro-e100-protocol-status",
+      "id": "metro-e100-dxb-status",
       "startDate": "2026-12-07",
       "endDate": "2026-12-31",
       "category": "transit",
-      "categoryLabel": "Transit & Events",
-      "badge": "Normal Ops • Paid Parking",
+      "categoryLabel": "Movement & Transfers",
+      "badge": "Standard Ops Active",
       "badgeTone": "neutral",
-      "title": "Metro/Tram Hours, Bus E100 Resumed & Protocol Status",
-      "chips": ["Metro 05:00–00:00", "Bus E100 Resumed", "No Protocol Restrictions"],
-      "description": "Standard weekday Dubai Metro (05:00–00:00), Tram (06:00–01:00), and Abu Dhabi intercity Bus E100 from Al Ghubaiba have resumed after the holiday period. Standard RTA paid parking tariffs are active across Dubai, with no official mourning or national flag protocol restrictions in effect."
+      "title": "DXB Buffers, Standard Metro/Tram Hours & Bus E100 Resumption",
+      "chips": ["DXB 3h DIFC / 3.5h Palm", "Metro 05:00–00:00", "Bus E100 Resumed"],
+      "guestImpact": "Standard weekday Dubai Metro (05:00–00:00), Tram (06:00–01:00), Bus E100 (Al Ghubaiba → Abu Dhabi), and standard RTA paid parking are active; no national protocol restrictions.",
+      "deskAction": "Hold airport dispatch buffers at 3h from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR during GITEX peak; verify S'hail app before intercity transfers.",
+      "description": "Guest Impact: Standard Metro (05:00–00:00), Tram (06:00–01:00), Bus E100, and paid RTA parking are active with no protocol restrictions. Desk Action: Dispatch DXB cars 3h pre-flight (Downtown/DIFC) and 3.5h (Palm/JBR)."
     },
     {
-      "id": "dsf-drone-shows",
-      "startDate": "2026-12-05",
-      "endDate": "2027-01-17",
-      "category": "transit",
-      "categoryLabel": "Transit & Events",
-      "badge": "Nightly • 20:00 & 22:00",
+      "id": "dining-now-open-booking",
+      "startDate": "2026-12-01",
+      "endDate": "2027-02-28",
+      "category": "dining",
+      "categoryLabel": "Dining & Culinary",
+      "badge": "Now Open & Booking",
       "badgeTone": "emerald",
-      "title": "DSF Light & Drone Shows (JBR / Bluewaters) & Global Village",
-      "chips": ["Arrive Pre-19:00", "Use Dubai Tram", "Global Village Fireworks"],
-      "description": "Nightly synchronized drone and laser shows run over the JBR–Bluewaters bay through Jan 17, alongside Global Village's December fireworks, drone show, and festive market. Seat beachfront guests before 19:00 or route via Dubai Tram to avoid Bluewaters bridge congestion."
+      "title": "Kima Izakaya (DIFC), ISHQ (Raffles), L'Avenue by Costes & Tapasake",
+      "chips": ["ISHQ 22 Seats/Night", "Kima 12:00–00:00", "Carbone Royal"],
+      "description": "Officially accepting reservations: Kima Izakaya in DIFC (contemporary Japanese, 12:00–00:00), Chef Nimish Bhatia's intimate 22-seat ISHQ at Raffles Dubai (13/19-course Indian tasting from AED 799), Paris's L'Avenue by Costes (Fashion Avenue, Dubai Mall), reopened Tapasake (27th floor, One&Only One Za'abeel), Le Café LPM (Jumeirah), and Carbone Dubai (Atlantis The Royal)."
     },
     {
-      "id": "michelin-guide-dubai-2026",
+      "id": "dining-on-the-radar-dec2026",
+      "startDate": "2026-12-01",
+      "endDate": "2027-01-15",
+      "category": "dining",
+      "categoryLabel": "Dining & Culinary",
+      "badge": "On the Radar • Dec 2026",
+      "badgeTone": "amber",
+      "title": "Upcoming Luxury Launches: Atelier Kū (DIFC) & SOBA (Address Downtown)",
+      "chips": ["Atelier Kū • 45 Seats", "SOBA • Burj Terrace", "Very High Demand"],
+      "description": "Atelier Kū (Dec 2026, 15th floor Emirates Financial Towers, DIFC): 45-seat haute cuisine by Ducasse-trained Chef Artem Estafev (12-course tasting + grand piano) and high-fidelity vinyl cocktail bar — anticipate Very High booking difficulty. SOBA (Dec 2026, Address Downtown): Turkish-Japanese concept with a 160-seat Burj Khalifa terrace — High demand for prime festive terrace tables."
+    },
+    {
+      "id": "dining-michelin-chef-watch",
       "startDate": "2026-12-01",
       "endDate": "2027-05-31",
       "category": "dining",
-      "categoryLabel": "Dining & Highlights",
-      "badge": "5th Edition • 20 Starred",
+      "categoryLabel": "Dining & Culinary",
+      "badge": "Michelin & Chef Watch",
       "badgeTone": "emerald",
-      "title": "MICHELIN Guide Dubai 2026 Starred Desk",
-      "chips": ["3★ FZN & Trèsind", "2★ Orfali Bros", "New 1★ Birch & KIGO"],
-      "description": "Dubai's 5th MICHELIN edition features 20 starred restaurants—led by 3-star FZN by Björn Frantzén (Atlantis, The Palm) and Trèsind Studio, newly promoted 2-star Orfali Bros, and new 1-star winners Birch and KIGO. Secure VIP tables well in advance during peak conference weeks."
+      "title": "MICHELIN 2026 Starred Rooms & Dark-Day Lead-Time Matrix",
+      "chips": ["3★ FZN & Trèsind", "2★ Orfali (Open Mon)", "Closed Mon: FZN/Birch/KIGO"],
+      "description": "2026 5th Edition (20 starred): 3★ FZN by Björn Frantzén (closed Sun–Mon; book 3–6 weeks out) & Trèsind Studio (2–4 weeks); newly promoted 2★ Orfali Bros (open Mondays, closed Tuesdays; 1–2 weeks); new 1★ Birch (DIFC, closed Mon) & KIGO (DIFC, closed Mon–Tue); reopened Ossiano under Chef Rémy Marquignon (closed Mon; Tue–Sat, AED 1,350, ages 10+)."
     },
     {
-      "id": "difc-downtown-new-openings",
-      "startDate": "2026-12-01",
-      "endDate": "2027-02-28",
-      "category": "dining",
-      "categoryLabel": "Dining & Highlights",
-      "badge": "Now Open • DIFC & Downtown",
+      "id": "lifestyle-dubai-opera-dec2026",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-18",
+      "category": "lifestyle",
+      "categoryLabel": "Culture & VIP Access",
+      "badge": "Dubai Opera • Official",
       "badgeTone": "emerald",
-      "title": "Kima Izakaya (DIFC), L'Avenue by Costes, ISHQ & Tapasake",
-      "chips": ["Kima 12:00–00:00", "ISHQ 22 Seats/Night", "Tapasake 27th Fl"],
-      "description": "Top luxury openings for VIP bookings: Kima Izakaya in DIFC (daily 12:00–00:00), Paris's L'Avenue by Costes (Fashion Avenue, Dubai Mall), Chef Nimish Bhatia's 22-seat ISHQ at Raffles Dubai (13/19-course tasting from AED 799), and reopened Tapasake (One&Only One Za'abeel)."
+      "title": "Dubai Opera December Highlights: UAE National Orchestra & Denis Matsuev",
+      "chips": ["Dec 8 • From AED 200", "Dec 10 • Macias/Manoukian", "Dec 16 • Denis Matsuev"],
+      "description": "Book VIP box or stalls access via Dubai Opera: UAE National Orchestra Winter Concert tomorrow (Tue Dec 8, Main Auditorium, from AED 200), Enrico Macias / Guy Manoukian (Thu Dec 10, from AED 330), and acclaimed pianist Denis Matsuev's Classics & Jazz gala with guest soloists (Wed Dec 16). Pair with pre-theatre Downtown dining."
     },
     {
-      "id": "beachfront-resort-festive-desk",
-      "startDate": "2026-12-01",
-      "endDate": "2026-12-31",
-      "category": "dining",
-      "categoryLabel": "Dining & Highlights",
-      "badge": "J1 Beach & Resorts",
-      "badgeTone": "emerald",
-      "title": "Bâoli (J1 Beach), JA Sports & Shooting Club & Madinat Market",
-      "chips": ["Bâoli Chef Basiony", "JA AED 300M Club", "Madinat 15:00–Late"],
-      "description": "Pair beachfront sharing lunches at MICHELIN-recognised Bâoli Dubai (J1 Beach, Executive Chef Omar Basiony) or Le Café LPM (Jumeirah) with active leisure at the newly opened AED 300M JA Sports & Shooting Club (JA The Resort) and Madinat Jumeirah Festive Market (free entry, abra rides)."
-    },
-    {
-      "id": "ossiano-celavi-signature-desk",
-      "startDate": "2026-12-01",
-      "endDate": "2027-02-28",
-      "category": "dining",
-      "categoryLabel": "Dining & Highlights",
-      "badge": "Closed Mondays • Book Ahead",
+      "id": "lifestyle-difc-roofline-art",
+      "startDate": "2026-12-05",
+      "endDate": "2027-04-30",
+      "category": "lifestyle",
+      "categoryLabel": "Culture & VIP Access",
+      "badge": "Exhibition • Thru Apr 30",
       "badgeTone": "neutral",
-      "title": "Ossiano (Atlantis, The Palm) & CÉ LA VI Skyline Dining",
-      "chips": ["Ossiano Tue–Sat", "AED 1,350 Tasting", "CÉ LA VI Sky View"],
-      "description": "Note for tonight's bookings: reopened Ossiano under Chef Rémy Marquignon is closed Mondays (operates Tue–Sat, 18:00–23:00; 9-course underwater tasting AED 1,350, ages 10+). For Monday skyline views, recommend MICHELIN-listed CÉ LA VI (Address Sky View) or ROKA The Palm."
+      "title": "ROOFLINE by DIFC (2nd Edition) & Gate Village Gallery Walk",
+      "chips": ["Complimentary Access", "DIFC Gate Avenue", "Pre-Dinner Pairing"],
+      "description": "DIFC's second edition of ROOFLINE showcases curated Emirati and contemporary sculptural installations through April 30, 2027, alongside monthly homegrown design pop-ups ('The Off Market'). Ideal 30-minute private cultural stroll before DIFC dinner reservations."
+    },
+    {
+      "id": "lifestyle-dsf-festive-vip",
+      "startDate": "2026-12-05",
+      "endDate": "2027-01-17",
+      "category": "lifestyle",
+      "categoryLabel": "Culture & VIP Access",
+      "badge": "Seasonal • Family & VIP",
+      "badgeTone": "emerald",
+      "title": "DSF Drone Shows (JBR / Bluewaters), Madinat Market & JA Shooting Club",
+      "chips": ["Drones 20:00 & 22:00", "Madinat 15:00–Late", "JA AED 300M Club"],
+      "description": "Elevated seasonal & family options: book waterfront terrace tables at Bluewaters/JBR before 19:00 for nightly DSF drone shows (20:00 & 22:00, thru Jan 17), arrange private abras at Madinat Jumeirah Festive Market (daily 15:00–late), or book sporting itineraries at the newly opened AED 300M JA Sports & Shooting Club (JA The Resort)."
+    },
+    {
+      "id": "pick-calm-sea-yacht-baoli",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-10",
+      "category": "picks",
+      "categoryLabel": "Proactive Desk Picks",
+      "badge": "Desk Pitch #1 • Today",
+      "badgeTone": "emerald",
+      "title": "Calm-Sea Afternoon Yacht Charter → Bâoli Dubai (J1 Beach) Sunset",
+      "chips": ["2–3 ft Calm Seas", "J1 Beach • Chef Basiony", "Book Before Thu Rain"],
+      "description": "Capitalize on today's calm Arabian Gulf window (before mid-week rain and winds return) by pitching a 3-hour private yacht charter off Palm Jumeirah, transitioning into sunset cocktails and MICHELIN-recognised sharing plates at Bâoli Dubai (J1 Beach)."
+    },
+    {
+      "id": "pick-monday-michelin-pivot",
+      "startDate": "2026-12-07",
+      "endDate": "2027-05-31",
+      "category": "picks",
+      "categoryLabel": "Proactive Desk Picks",
+      "badge": "Desk Pitch #2 • VIP Table",
+      "badgeTone": "emerald",
+      "title": "2★ Orfali Bros or 22-Seat ISHQ (Raffles) for High-End Culinary Guests",
+      "chips": ["Open Mondays", "ISHQ AED 799 Tasting", "Bypass Dark-Day Friction"],
+      "description": "When FZN, Birch, KIGO, or Ossiano are dark (Mondays) or waitlisted during GITEX week, proactively pitch newly promoted 2★ Orfali Bros (open Mon, closed Tue; allow +15m Al Wasl buffer) or Chef Nimish Bhatia's exclusive 22-seat ISHQ tasting room at Raffles Dubai."
+    },
+    {
+      "id": "pick-opera-winter-concert",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-16",
+      "category": "picks",
+      "categoryLabel": "Proactive Desk Picks",
+      "badge": "Desk Pitch #3 • Culture",
+      "badgeTone": "emerald",
+      "title": "Dubai Opera Concert + CÉ LA VI or L'Avenue by Costes Pairing",
+      "chips": ["Dec 8 Orchestra", "Dec 16 Matsuev", "Downtown Chauffeur"],
+      "description": "Proactively offer executive and leisure guests tickets to tomorrow's UAE National Orchestra Winter Concert (Dec 8) or Denis Matsuev (Dec 16) at Dubai Opera, paired with pre-show skyline dining at CÉ LA VI (Address Sky View) or Parisian brasserie classics at L'Avenue by Costes."
+    },
+    {
+      "id": "pick-tapasake-difc-evening",
+      "startDate": "2026-12-01",
+      "endDate": "2027-02-28",
+      "category": "picks",
+      "categoryLabel": "Proactive Desk Picks",
+      "badge": "Desk Pitch #4 • Evening",
+      "badgeTone": "neutral",
+      "title": "Reopened Tapasake (One Za'abeel) or Kima Izakaya + ROOFLINE Walk",
+      "chips": ["27th Fl Cantilever", "DIFC Executive Dinner", "Smart Elegant"],
+      "description": "Ideal for GITEX executives staying near DWTC/DIFC: pitch sunset Nikkei dining at newly reopened Tapasake (27th floor, One&Only One Za'abeel — minutes from DWTC) or contemporary Japanese at Kima Izakaya paired with DIFC's ROOFLINE art installations."
     }
   ],
   "evergreenCompliance": [
     {
       "id": "dress-code-mandates",
       "category": "compliance",
-      "categoryLabel": "Dress Code & Rules",
+      "categoryLabel": "Desk Rules",
       "badge": "Strictly Enforced",
       "badgeTone": "neutral",
       "title": "Evening Dress Code: Smart Elegant & Cocktail",
       "chips": ["No Shorts / Sandals", "Closed Footwear", "Trousers Mandatory"],
-      "description": "DIFC & Emirates Towers venues (Zuma, LPM, Amazonico, Gymkhana, Gaia, The Guild, Le Piaf) strictly enforce Smart Elegant attire—no shorts, open sandals, sportswear, or caps for gentlemen. Rooftops and fine dining require upscale evening attire from 18:00."
+      "description": "DIFC & Emirates Towers venues (Zuma, LPM, Amazonico, Gymkhana, Gaia, The Guild, Kima, Le Piaf) strictly enforce Smart Elegant attire—no shorts, open sandals, sportswear, or caps for gentlemen. Rooftops and fine dining require upscale evening attire from 18:00."
     },
     {
       "id": "curfews-age-limits",
       "category": "compliance",
-      "categoryLabel": "Dress Code & Rules",
+      "categoryLabel": "Desk Rules",
       "badge": "21+ After 21:00",
       "badgeTone": "amber",
       "title": "Evening Lounge Curfews & Family Dining",
@@ -170,12 +253,12 @@
     {
       "id": "beach-club-protocols",
       "category": "compliance",
-      "categoryLabel": "Dress Code & Rules",
+      "categoryLabel": "Desk Rules",
       "badge": "20-Min Hold Rule",
       "badgeTone": "neutral",
       "title": "Beach Club Daybed Deposits & Arrival Window",
       "chips": ["100% Pre-Auth", "LPM-Sur-Mer AED 600+", "20-Min Grace Period"],
-      "description": "Premier beach clubs (LPM-Sur-Mer, KYMA, Gigi Beach, La Plage, SĀN Beach, Drift) require 100% advance card pre-authorization. Held daybeds are strictly released to walk-in waitlists 20 minutes after booked arrival time."
+      "description": "Premier beach clubs (LPM-Sur-Mer, KYMA, Gigi Beach, Bâoli, La Plage, SĀN Beach, Drift) require 100% advance card pre-authorization. Held daybeds are strictly released to walk-in waitlists 20 minutes after booked arrival time."
     }
   ]
 }

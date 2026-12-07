@@ -100,37 +100,40 @@ def _infer_dining_chips(title: str, desc: str, source_tag: str) -> list[str]:
     return chips[:3]
 
 
+_LUXURY_SIGNAL_RE = re.compile(
+    r"\b(?:michelin|fine\s+dining|tasting\s+menu|chef\b|residency|difc|j1\s+beach|"
+    r"atlantis|one&only|one\s+za'abeel|burj\s+al\s+arab|four\s+seasons|bulgari|"
+    r"mandarin\s+oriental|raffles|address\s+downtown|address\s+sky\s+view|"
+    r"jumeirah\s+al\s+naseem|madinat\s+jumeirah|dubai\s+opera|alserkal|art\s+dubai|"
+    r"palm\s+jumeirah|private\s+yacht|beach\s+club|rooftop)\b",
+    re.I,
+)
+
+
 def _classify_item(title: str, desc: str) -> tuple[str, str, str, str, int] | None:
-    """Return (category, category_label, badge, badge_tone, score) or None if irrelevant."""
+    """Apply the Desk Golden Rule: only verified luxury dining, culture, or VIP experiences."""
     blob = ascii_fold(f"{title} {desc}")
     if _EXCLUDE_RE.search(blob):
         return None
-    if _OTHER_EMIRATE_RE.search(blob) and "dubai" not in blob and not _DAY_TRIP_OK_RE.search(blob):
+    if _OTHER_EMIRATE_RE.search(blob) and "dubai" not in blob:
         return None
-    if "dubai" not in blob and not _DAY_TRIP_OK_RE.search(blob):
+    if "dubai" not in blob:
+        return None
+    if not _LUXURY_SIGNAL_RE.search(blob):
         return None
 
-    # Special day-trip reopening (e.g. Jebel Jais) goes to Transit & Events
-    if _DAY_TRIP_OK_RE.search(blob):
-        return ("transit", "Transit & Events", "Day Trip Update", "emerald", 74)
-
-    is_dining = bool(_DINING_RE.search(blob))
-    is_weekly = bool(re.search(r"\bthings\s+to\s+do\s+in\s+dubai\s+this\s+week\b", blob))
-    is_culture = bool(_CULTURE_WEEKLY_RE.search(blob))
-
-    if is_weekly:
-        return ("dining", "Dining & Highlights", "This Week in Dubai", "emerald", 82)
-    if is_dining:
-        is_new = any(k in blob for k in ("new restaurant", "best new", "officially opened", "brings", "michelin", "chef", "rooftop"))
-        return (
-            "dining",
-            "Dining & Highlights",
-            "New Opening" if is_new else "Dining Highlight",
-            "emerald" if is_new else "neutral",
-            80 if is_new else 72,
-        )
+    is_culture = any(k in blob for k in ("dubai opera", "exhibition", "gallery", "art dubai", "alserkal", "orchestra", "ballet", "concert"))
     if is_culture:
-        return ("dining", "Dining & Highlights", "City Highlight", "neutral", 66)
+        return ("lifestyle", "Culture & VIP Access", "Culture & VIP", "emerald", 78)
+
+    if _DINING_RE.search(blob):
+        is_michelin = "michelin" in blob or "residency" in blob or "tasting menu" in blob
+        is_upcoming = any(k in blob for k in ("opening soon", "coming soon", "set to open", "slated to debut", "opening in "))
+        if is_michelin:
+            return ("dining", "Dining & Culinary", "Michelin & Chef Watch", "emerald", 84)
+        if is_upcoming:
+            return ("dining", "Dining & Culinary", "On the Radar", "amber", 80)
+        return ("dining", "Dining & Culinary", "Now Open & Booking", "emerald", 76)
     return None
 
 
