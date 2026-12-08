@@ -2,8 +2,11 @@ name: Daily Dubai Concierge Briefing Sync
 
 on:
   schedule:
-    # 03:00 UTC = 07:00 AM GST (Asia/Dubai, UTC+4) daily, year-round
-    - cron: '0 3 * * *'
+    # Off-peak UTC minutes avoid GitHub Actions :00 top-of-hour cron drops:
+    # 02:52 UTC = 06:52 AM GST (ready before 07:00 AM shift handover)
+    # 03:17 UTC = 07:17 AM GST (automatic idempotent safety backup)
+    - cron: '52 2 * * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

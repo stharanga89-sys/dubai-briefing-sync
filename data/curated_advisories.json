@@ -6,13 +6,13 @@
   },
   "urgentBanners": [
     {
-      "id": "gitex-al-wasl-banner",
-      "startDate": "2026-12-07",
+      "id": "gitex-expo-city-banner",
+      "startDate": "2026-12-08",
       "endDate": "2026-12-11",
       "label": "Movement & Transfer Alert",
-      "headline": "GITEX Venue Shift (DWTC Today → Expo City Dec 8–11) & Al Wasl Diversion",
-      "summary": "Peak congestion surrounds DWTC today (Dec 7 Summit) before shifting to Expo City Dubai tomorrow (Dec 8–11, 200,000+ delegates), alongside +15–20 min delays at Al Wasl Road / Al Urouba Street works.",
-      "detourAdvice": "Desk Action: Dispatch GITEX delegates via Metro Red Line (World Trade Centre today; Expo 2020 from Dec 8) and bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
+      "headline": "GITEX Expo Now at Expo City Dubai (Dec 8–11) & Al Wasl Diversion",
+      "summary": "GITEX GLOBAL's main exhibition (200,000+ visitors, 10:00–17:00) is now live at Dubai Exhibition Centre, Expo City Dubai — NOT DWTC — alongside +15–20 min delays at Al Wasl Road / Al Urouba Street works.",
+      "detourAdvice": "Desk Action: Dispatch GITEX delegates to Expo City (Metro Red Line Expo 2020 branch — check platform screens) and bypass Al Wasl via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94)."
     },
     {
       "id": "al-wasl-diversion-banner",
@@ -26,31 +26,31 @@
   ],
   "executiveSummaryOverrides": [
     {
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-08",
       "endDate": "2026-12-11",
       "bullets": [
-        "Transfer Flash: GITEX Summit opens at DWTC (Dec 7) then moves to Expo City Dubai (Dec 8–11); pair with +15–20 min Al Wasl Road diversion buffers and E11/D94 bypasses.",
-        "Overnight Routing & Weather: RTA shifts Al Maktoum Bridge closures (01:00–05:00) to Mon & Fri starting Dec 14; calm 2–3 ft seas today (green-light yachts), with NCM flagging overnight fog (85% humidity).",
+        "GITEX Expo City Alert (Dec 8–11): Main exhibition (10:00–17:00) is live at Dubai Exhibition Centre, Expo City — confirm chauffeurs do NOT head to DWTC; pair with +15–20 min Al Wasl diversion buffers (bypass E11/D94).",
+        "NCM Weather & Sea Escalation: Coastal rain risk and winds to 40 km/h today, intensifying Wed–Thu to 45–60 km/h with rough-to-very-rough Arabian Gulf seas and falling temps — advise yacht/desert guests early.",
         "{michelin_today_summary}",
-        "On the Radar (Dec Launches): Begin VIP waitlist outreach for 45-seat Atelier Kū (DIFC, Chef Artem Estafev + vinyl bar) and SOBA (Address Downtown, Burj-view terrace).",
-        "Culture & VIP Pitch: Book UAE National Orchestra Winter Concert at Dubai Opera (Dec 8, from AED 200), Denis Matsuev (Dec 16), or pair DIFC dinners with the ROOFLINE art installations."
+        "On the Radar (Dec Launches): Initiate VIP waitlist outreach for 45-seat Atelier Kū (DIFC, Chef Artem Estafev + vinyl bar) and SOBA (Address Downtown, Burj-view terrace).",
+        "Culture & VIP Access: Dubai Opera hosts UAE National Orchestra Winter Concert (Dec 8, from AED 200), Enrico Macias / Guy Manoukian (Dec 10), and Denis Matsuev (Dec 16); pair DIFC dinners with ROOFLINE art."
       ]
     }
   ],
   "activeAdvisories": [
     {
       "id": "gitex-global-2026",
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-08",
       "endDate": "2026-12-11",
       "category": "transit",
       "categoryLabel": "Movement & Transfers",
-      "badge": "7–11 Dec • Venue Split",
+      "badge": "Live • Dec 8–11 (10:00–17:00)",
       "badgeTone": "amber",
-      "title": "GITEX GLOBAL 2026 — DWTC (Today) → Expo City Dubai (Dec 8–11)",
-      "chips": ["200,000+ Delegates", "Expo 2020 Metro", "16,000+ Park & Ride"],
-      "guestImpact": "Heavy congestion along Sheikh Zayed Road around DWTC today (Dec 7 Summit), shifting to Expo Road and Dubai Exhibition Centre at Expo City Dubai from Dec 8–11.",
-      "deskAction": "Confirm each delegate's venue before dispatch (Expo City from tomorrow, not DWTC). Recommend Metro Red Line (World Trade Centre today; Expo 2020 Dec 8–11) and add +20–30 min chauffeur buffers.",
-      "description": "Guest Impact: Heavy congestion around DWTC today (Dec 7 Summit), shifting to Expo City Dubai Dec 8–11. Desk Action: Confirm venue before dispatch (Expo City from tomorrow), advise Metro Red Line to Expo 2020 Station, and add +20–30 min buffers."
+      "title": "GITEX GLOBAL Expo — Now at Expo City Dubai (Not DWTC)",
+      "chips": ["Expo 2020 Metro Branch", "200,000+ Visitors", "16,000+ Park & Ride"],
+      "guestImpact": "GITEX GLOBAL's main exhibition (Dec 8–11, 10:00–17:00) is hosted for the first time at Dubai Exhibition Centre (DEC), Expo City Dubai — heavy congestion along Expo Road and southbound E11/E311 during morning arrivals and 17:00 egress.",
+      "deskAction": "Verify chauffeurs dispatch to Expo City Dubai (NOT DWTC). For Metro users, advise Red Line trains signed specifically for 'Expo 2020' (5–10 min walk to DEC) and add +25–30 min road buffers.",
+      "description": "Guest Impact: GITEX Expo (Dec 8–11, 10:00–17:00) is live at Expo City Dubai (DEC), creating Expo Road & E11 congestion. Desk Action: Dispatch chauffeurs to Expo City (not DWTC) or advise Metro Red Line Expo 2020 branch."
     },
     {
       "id": "al-wasl-diversion",
@@ -67,6 +67,20 @@
       "description": "Guest Impact: Ongoing RTA tunnel and widening works slow Jumeirah, City Walk, and Downtown transfers by 15–20 minutes. Desk Action: Bypass via Sheikh Zayed Road (E11) or Jumeirah Beach Road (D94) with a +15–20 min dispatch buffer."
     },
     {
+      "id": "ncm-winter-rain-wind-advisory",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-10",
+      "category": "transit",
+      "categoryLabel": "Movement & Transfers",
+      "badge": "NCM • Rain & 40–60 km/h Winds",
+      "badgeTone": "amber",
+      "title": "NCM Weather Alert: Coastal Rain Risk, Winds to 60 km/h & Rough Seas (Wed–Thu)",
+      "chips": ["Gusts 40–60 km/h", "Rough Seas Wed–Thu", "Temp Drop Mid-Week"],
+      "guestImpact": "NCM forecasts partly cloudy skies with coastal rain chances and winds up to 40 km/h today (~29–30°C), escalating Wed–Thu to 45–60 km/h northwesterly winds, blowing inland dust, falling temperatures, and rough-to-very-rough Arabian Gulf seas.",
+      "deskAction": "Review and reconfirm Wed–Thu private yacht charters and desert safaris proactively; advise outdoor dining guests to carry jackets and allow +15 min for wet/dusty highway visibility.",
+      "description": "Guest Impact: Coastal rain chance and 40 km/h winds today, escalating Wed–Thu to 45–60 km/h winds, inland dust, cooler temps, and rough seas. Desk Action: Reconfirm Wed–Thu yacht/desert bookings and add +15 min highway buffers."
+    },
+    {
       "id": "al-maktoum-bridge-schedule",
       "startDate": "2026-12-07",
       "endDate": "2026-12-21",
@@ -81,20 +95,6 @@
       "description": "Guest Impact: From Dec 14, overnight bridge raises shift from Sun/Thu to Mon & Fri (01:00–05:00). Desk Action: Reroute overnight DXB and Deira/Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
     },
     {
-      "id": "ncm-winter-fog-sea-advisory",
-      "startDate": "2026-12-07",
-      "endDate": "2026-12-10",
-      "category": "transit",
-      "categoryLabel": "Movement & Transfers",
-      "badge": "NCM Fog & Marine",
-      "badgeTone": "amber",
-      "title": "Overnight Fog Risk, Mid-Week Rain Chance & Calm Seas (27–29°C)",
-      "chips": ["85% Night Humidity", "Calm Seas 2–3 ft", "Early DXB +15m"],
-      "guestImpact": "Arabian Gulf seas are calm today (2–3 ft waves), but NCM forecasts 85% night humidity with fog/mist overnight into Tuesday morning, plus scattered rain chances through Thursday.",
-      "deskAction": "Green-light daytime yacht charters today; add +15 min for pre-08:00 DXB/DWC and Abu Dhabi transfers due to fog visibility, and advise light jackets for outdoor terraces and desert safaris.",
-      "description": "Guest Impact: Calm 2–3 ft seas today, but NCM flags overnight/Tue-AM fog (85% humidity) and scattered rain through Thu. Desk Action: Green-light daytime yachts today, add +15 min for early DXB/highway drives, and advise evening jackets."
-    },
-    {
       "id": "metro-e100-dxb-status",
       "startDate": "2026-12-07",
       "endDate": "2026-12-31",
@@ -102,8 +102,8 @@
       "categoryLabel": "Movement & Transfers",
       "badge": "Standard Ops Active",
       "badgeTone": "neutral",
-      "title": "DXB Buffers, Standard Metro/Tram Hours & Bus E100 Resumption",
-      "chips": ["DXB 3h DIFC / 3.5h Palm", "Metro 05:00–00:00", "Bus E100 Resumed"],
+      "title": "DXB Buffers, Standard Metro/Tram Hours & Bus E100 Service",
+      "chips": ["DXB 3h DIFC / 3.5h Palm", "Metro 05:00–00:00", "Bus E100 Active"],
       "guestImpact": "Standard weekday Dubai Metro (05:00–00:00), Tram (06:00–01:00), Bus E100 (Al Ghubaiba → Abu Dhabi), and standard RTA paid parking are active; no national protocol restrictions.",
       "deskAction": "Hold airport dispatch buffers at 3h from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR during GITEX peak; verify S'hail app before intercity transfers.",
       "description": "Guest Impact: Standard Metro (05:00–00:00), Tram (06:00–01:00), Bus E100, and paid RTA parking are active with no protocol restrictions. Desk Action: Dispatch DXB cars 3h pre-flight (Downtown/DIFC) and 3.5h (Palm/JBR)."
@@ -141,8 +141,8 @@
       "badge": "Michelin & Chef Watch",
       "badgeTone": "emerald",
       "title": "MICHELIN 2026 Starred Rooms & Dark-Day Lead-Time Matrix",
-      "chips": ["3★ FZN & Trèsind", "2★ Orfali (Open Mon)", "Closed Mon: FZN/Birch/KIGO"],
-      "description": "2026 5th Edition (20 starred): 3★ FZN by Björn Frantzén (closed Sun–Mon; book 3–6 weeks out) & Trèsind Studio (2–4 weeks); newly promoted 2★ Orfali Bros (open Mondays, closed Tuesdays; 1–2 weeks); new 1★ Birch (DIFC, closed Mon) & KIGO (DIFC, closed Mon–Tue); reopened Ossiano under Chef Rémy Marquignon (closed Mon; Tue–Sat, AED 1,350, ages 10+)."
+      "chips": ["3★ FZN & Trèsind", "2★ Orfali Bros", "Dark-Day Checked"],
+      "description": "2026 5th Edition (20 starred): 3★ FZN by Björn Frantzén (closed Sun–Mon; book 3–6 weeks out) & Trèsind Studio (2–4 weeks); newly promoted 2★ Orfali Bros (closed Tuesdays; 1–2 weeks); new 1★ Birch (DIFC, closed Mon) & KIGO (DIFC, closed Mon–Tue); reopened Ossiano under Chef Rémy Marquignon (closed Sun–Mon; Tue–Sat, AED 1,350, ages 10+)."
     },
     {
       "id": "lifestyle-dubai-opera-dec2026",
@@ -154,7 +154,7 @@
       "badgeTone": "emerald",
       "title": "Dubai Opera December Highlights: UAE National Orchestra & Denis Matsuev",
       "chips": ["Dec 8 • From AED 200", "Dec 10 • Macias/Manoukian", "Dec 16 • Denis Matsuev"],
-      "description": "Book VIP box or stalls access via Dubai Opera: UAE National Orchestra Winter Concert tomorrow (Tue Dec 8, Main Auditorium, from AED 200), Enrico Macias / Guy Manoukian (Thu Dec 10, from AED 330), and acclaimed pianist Denis Matsuev's Classics & Jazz gala with guest soloists (Wed Dec 16). Pair with pre-theatre Downtown dining."
+      "description": "Book VIP box or stalls access via Dubai Opera: UAE National Orchestra Winter Concert (Tue Dec 8, Main Auditorium, from AED 200), Enrico Macias / Guy Manoukian (Thu Dec 10, from AED 330), and acclaimed pianist Denis Matsuev's Classics & Jazz gala with guest soloists (Wed Dec 16). Pair with pre-theatre Downtown dining."
     },
     {
       "id": "lifestyle-difc-roofline-art",
@@ -181,16 +181,16 @@
       "description": "Elevated seasonal & family options: book waterfront terrace tables at Bluewaters/JBR before 19:00 for nightly DSF drone shows (20:00 & 22:00, thru Jan 17), arrange private abras at Madinat Jumeirah Festive Market (daily 15:00–late), or book sporting itineraries at the newly opened AED 300M JA Sports & Shooting Club (JA The Resort)."
     },
     {
-      "id": "pick-calm-sea-yacht-baoli",
-      "startDate": "2026-12-07",
+      "id": "pick-pre-storm-baoli-yacht",
+      "startDate": "2026-12-08",
       "endDate": "2026-12-10",
       "category": "picks",
       "categoryLabel": "Proactive Desk Picks",
-      "badge": "Desk Pitch #1 • Today",
+      "badge": "Desk Pitch #1 • Timely",
       "badgeTone": "emerald",
-      "title": "Calm-Sea Afternoon Yacht Charter → Bâoli Dubai (J1 Beach) Sunset",
-      "chips": ["2–3 ft Calm Seas", "J1 Beach • Chef Basiony", "Book Before Thu Rain"],
-      "description": "Capitalize on today's calm Arabian Gulf window (before mid-week rain and winds return) by pitching a 3-hour private yacht charter off Palm Jumeirah, transitioning into sunset cocktails and MICHELIN-recognised sharing plates at Bâoli Dubai (J1 Beach)."
+      "title": "Bâoli Dubai (J1 Beach) Sunset & Sheltered Dining Ahead of Wed–Thu Winds",
+      "chips": ["J1 Beach • Chef Basiony", "Rough Seas Wed–Thu", "Indoor-Outdoor Option"],
+      "description": "With NCM forecasting rough seas and 45–60 km/h winds Wed–Thu, proactively steer beach-and-yacht guests to today's final calmer coastal window or transition mid-week bookings into sheltered beachfront luxury at MICHELIN-recognised Bâoli Dubai (J1 Beach) or Le Café LPM."
     },
     {
       "id": "pick-michelin-flagship-table",
@@ -214,7 +214,7 @@
       "badgeTone": "emerald",
       "title": "Dubai Opera Concert + CÉ LA VI or L'Avenue by Costes Pairing",
       "chips": ["Dec 8 Orchestra", "Dec 16 Matsuev", "Downtown Chauffeur"],
-      "description": "Proactively offer executive and leisure guests tickets to tomorrow's UAE National Orchestra Winter Concert (Dec 8) or Denis Matsuev (Dec 16) at Dubai Opera, paired with pre-show skyline dining at CÉ LA VI (Address Sky View) or Parisian brasserie classics at L'Avenue by Costes."
+      "description": "Proactively offer executive and leisure guests tickets to UAE National Orchestra Winter Concert (Dec 8), Enrico Macias / Guy Manoukian (Dec 10), or Denis Matsuev (Dec 16) at Dubai Opera, paired with skyline dining at CÉ LA VI (Address Sky View) or Parisian classics at L'Avenue by Costes."
     },
     {
       "id": "pick-tapasake-difc-evening",
@@ -226,7 +226,7 @@
       "badgeTone": "neutral",
       "title": "Reopened Tapasake (One Za'abeel) or Kima Izakaya + ROOFLINE Walk",
       "chips": ["27th Fl Cantilever", "DIFC Executive Dinner", "Smart Elegant"],
-      "description": "Ideal for GITEX executives staying near DWTC/DIFC: pitch sunset Nikkei dining at newly reopened Tapasake (27th floor, One&Only One Za'abeel — minutes from DWTC) or contemporary Japanese at Kima Izakaya paired with DIFC's ROOFLINE art installations."
+      "description": "Ideal for GITEX executives returning from Expo City: pitch Nikkei dining at newly reopened Tapasake (27th floor, One&Only One Za'abeel) or contemporary Japanese at Kima Izakaya paired with DIFC's ROOFLINE art installations."
     }
   ],
   "evergreenCompliance": [

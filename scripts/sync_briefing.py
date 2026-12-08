@@ -372,7 +372,9 @@ def compile_briefing(
             if len(transit_cards) < MAX_TRANSIT_CARDS:
                 _dedup_append(transit_cards, _strip_curated_fields(item, today))
 
-    has_weather_card = any("weather" in c.get("id", "") or "fog" in c.get("id", "") for c in transit_cards)
+    has_weather_card = any(
+        k in c.get("id", "") for c in transit_cards for k in ("weather", "fog", "ncm", "rain")
+    )
     if weather_candidates and not has_weather_card and len(transit_cards) < MAX_TRANSIT_CARDS:
         _dedup_append(transit_cards, _enrich_transit_card(weather_candidates[0].to_card()))
 

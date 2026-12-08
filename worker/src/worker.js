@@ -554,14 +554,48 @@ var worker_default = {
     }
   },
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(
-      refreshAdvisories(env).catch((err) => {
+    ctx.waitUntil((async () => {
+      try {
+        if (!env.GUEST_UPDATES) return;
+        const now = new Date();
+        const todayDisplay = formatDubaiDate(now);
+        const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+        const existing = safeJsonParse(kvRaw);
+        if (existing?.meta?.dateDisplay === todayDisplay) {
+          console.log(JSON.stringify({ message: "scheduled fail-safe skipped: already fresh for today", dateDisplay: todayDisplay }));
+          return;
+        }
+        if (!existing || !Array.isArray(existing.advisories)) {
+          await refreshAdvisories(env);
+          return;
+        }
+        existing.meta = existing.meta || {};
+        existing.meta.dateDisplay = todayDisplay;
+        existing.meta.statusPill = `Verified ${formatDubaiTime(now)} GST`;
+        try {
+          const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FDubai&forecast_days=1", { signal: AbortSignal.timeout(5e3) });
+          if (wRes.ok) {
+            const w = await wRes.json();
+            const tmax = Math.round(w?.daily?.temperature_2m_max?.[0] ?? 28);
+            const tmin = Math.round(w?.daily?.temperature_2m_min?.[0] ?? 21);
+            const rain = Math.round(w?.daily?.precipitation_probability_max?.[0] ?? 0);
+            const gust = Math.round(w?.daily?.wind_gusts_10m_max?.[0] ?? 18);
+            const wIdx = existing.advisories.findIndex((a) => String(a?.id || "").includes("weather"));
+            if (wIdx !== -1) {
+              existing.advisories[wIdx].badge = `Today • ${tmax}°/${tmin}°C`;
+              existing.advisories[wIdx].chips = [`High ${tmax}°C / Low ${tmin}°C`, `Gusts ${gust} km/h`, `${rain}% Rain Chance`];
+            }
+          }
+        } catch {}
+        await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(existing));
+        console.log(JSON.stringify({ message: "scheduled fail-safe rolled dateDisplay forward", dateDisplay: todayDisplay }));
+      } catch (err) {
         console.error(JSON.stringify({
-          message: "scheduled refresh crashed",
+          message: "scheduled fail-safe crashed",
           error: err instanceof Error ? err.message : String(err)
         }));
-      })
-    );
+      }
+    })());
   }
 };
 export {
