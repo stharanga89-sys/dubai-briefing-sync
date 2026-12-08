@@ -65,7 +65,7 @@ DEFAULT_PUBLISH_URL = "https://dubai-guest-guide.stharanga89.workers.dev/api/adv
 DEFAULT_CURATED_PATH = REPO_ROOT / "data" / "curated_advisories.json"
 
 MAX_TRANSIT_CARDS = 6
-MAX_DINING_CARDS = 4
+MAX_DINING_CARDS = 5
 MAX_LIFESTYLE_CARDS = 3
 MAX_PICKS_CARDS = 4
 
@@ -229,18 +229,51 @@ def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) ->
     raw_desc = str(item["description"]).replace("{michelin_today_pitch}", michelin["pitch"])
     chips = [safe_plain_text(str(c)) for c in (item.get("chips") or [])[:3]]
 
+    raw_badge = str(item["badge"])
+    raw_tone = str(item.get("badgeTone", "neutral"))
+    raw_booking = str(item.get("bookingPrompt") or "")
+
     if item.get("id") == "dining-michelin-chef-watch":
         chips = ["3★ FZN & Trèsind", "2★ Orfali Bros", michelin["watch_chip"]]
     elif item.get("id") == "pick-michelin-flagship-table":
         raw_title = michelin["pitch_title"]
         chips = [michelin["pitch_chip"], "ISHQ AED 799 Tasting", "Dark-Day Checked"]
+    elif item.get("id") == "tuesday-michelin-dark-day":
+        wd = (today or now_gst().date()).weekday()
+        if wd == 0:  # Monday
+            raw_badge, raw_tone = "Closed Mondays", "amber"
+            raw_title = "Monday Michelin Dark-Day Alert: FZN (3★), Birch (1★) & KIGO (1★)"
+            chips = ["Palm & DIFC", "Reopen Tue 17:00 / 19:00", "Peers: Orfali Bros (2★) / Kima"]
+            raw_desc = (
+                "3-star FZN by Björn Frantzén, 1-star Birch, 1-star KIGO, and Ossiano are closed today (Mondays). "
+                "For equivalent tonight-open luxury tables, pivot guests to 2-star Orfali Bros (Wasl 51, 17:45–23:30) or Kima Izakaya (DIFC, 12:00–00:00)."
+            )
+            raw_booking = "Hello Concierge (+971 4 314 9511), since FZN, Birch, and KIGO are closed today, could you please book an equivalent table at Orfali Bros or Kima Izakaya for tonight?"
+        elif wd == 6:  # Sunday
+            raw_badge, raw_tone = "Closed Sundays", "amber"
+            raw_title = "Sunday Michelin Dark-Day Alert: FZN (3★) & Ossiano"
+            chips = ["Atlantis, The Palm", "Reopen Tue 18:00 / 19:00", "Peers: Orfali (2★) / Birch (1★)"]
+            raw_desc = (
+                "3-star FZN by Björn Frantzén and Ossiano at Atlantis, The Palm are closed today (Sundays). "
+                "Steer fine-dining guests to 2-star Orfali Bros (Wasl 51, 13:30–16:00 & 17:45–23:30), 1-star Birch (DIFC), or 1-star KIGO (Gate Village 9, 18:00–00:00)."
+            )
+            raw_booking = "Hello Concierge (+971 4 314 9511), since FZN and Ossiano are closed today, could you please reserve an equivalent table at Orfali Bros, Birch, or KIGO for tonight?"
+        elif wd in (2, 3, 4, 5):  # Wed-Sat
+            raw_badge, raw_tone = "Full Slate Open", "emerald"
+            raw_title = "MICHELIN 2026 Full Starred Slate Open Tonight"
+            chips = ["DIFC, Wasl 51 & Palm", "2★ Orfali / 1★ Birch & KIGO", "Book 1–4 Weeks Ahead"]
+            raw_desc = (
+                "All flagship 2026 MICHELIN rooms operate tonight: 2-star Orfali Bros (Wasl 51, 17:45–23:30), "
+                "new 1-star Birch (Limestone House, DIFC, 17:00–00:00), and new 1-star KIGO (Gate Village 9, DIFC, 18:00–00:00). Confirm waitlists early."
+            )
+            raw_booking = "Hello Concierge (+971 4 314 9511), could you please check tonight's availability at Orfali Bros, Birch, or KIGO in DIFC?"
 
     card: dict[str, Any] = {
         "id": str(item["id"]),
         "category": str(item["category"]),
         "categoryLabel": str(item["categoryLabel"]),
-        "badge": safe_plain_text(str(item["badge"])),
-        "badgeTone": str(item.get("badgeTone", "neutral")),
+        "badge": safe_plain_text(raw_badge),
+        "badgeTone": raw_tone,
         "title": safe_plain_text(raw_title),
         "chips": chips,
         "description": safe_plain_text(raw_desc),
@@ -249,6 +282,8 @@ def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) ->
         card["guestImpact"] = safe_plain_text(str(item["guestImpact"]))
     if item.get("deskAction"):
         card["deskAction"] = safe_plain_text(str(item["deskAction"]))
+    if raw_booking:
+        card["bookingPrompt"] = safe_plain_text(raw_booking)[:300]
     return card
 
 
