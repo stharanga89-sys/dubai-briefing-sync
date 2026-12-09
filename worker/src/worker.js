@@ -15,6 +15,7 @@ var PUBLIC_FEEDS = [
 ];
 var MAX_FEED_BYTES = 512 * 1024;
 var MAX_UPSTREAM_BYTES = 1024 * 1024;
+var ADVISORIES_KV_TTL_SECONDS = 86400;
 var CATEGORY_LABELS = {
   transit: "Movement & Transfers",
   dining: "Dining & Culinary",
@@ -197,192 +198,77 @@ function safeJsonParse(raw) {
 __name(safeJsonParse, "safeJsonParse");
 __name2(safeJsonParse, "safeJsonParse");
 __name22(safeJsonParse, "safeJsonParse");
-function mapTopicToCategory(rawTopic, rawCategory) {
-  const cat = String(rawCategory || "").trim().toLowerCase();
-  if (cat && cat in CATEGORY_LABELS) return cat;
-  const t = String(rawTopic || "").trim().toLowerCase();
-  if (/\b(?:dining|culinary|restaurant|michelin|nightlife|food|brunch)\b/.test(t)) return "dining";
-  if (/\b(?:culture|lifestyle|vip|opera|art|exhibition|festival|family)\b/.test(t)) return "lifestyle";
-  if (/\b(?:pick|recommend|pitch)\b/.test(t)) return "picks";
-  if (/\b(?:rule|dress|compliance|curfew|sop|protocol|policy)\b/.test(t)) return "compliance";
-  return "transit";
-}
-function mapImportance(rawImportance, rawSeverity, rawTone) {
-  const imp = String(rawImportance || rawSeverity || "").trim().toLowerCase();
-  const explicitTone = String(rawTone || "").trim().toLowerCase();
-  if (imp === "critical" || imp === "urgent" || imp === "high") {
-    return {
-      importance: String(rawImportance || "critical").trim(),
-      severity: "critical",
-      badgeTone: ALLOWED_BADGE_TONES.has(explicitTone) ? explicitTone : "amber",
-      defaultBadge: "Critical Alert"
-    };
-  }
-  if (imp === "advisory" || imp === "warning" || imp === "medium" || imp === "amber") {
-    return {
-      importance: String(rawImportance || "advisory").trim(),
-      severity: "advisory",
-      badgeTone: ALLOWED_BADGE_TONES.has(explicitTone) ? explicitTone : "amber",
-      defaultBadge: "Advisory"
-    };
-  }
-  if (imp === "highlight" || imp === "positive" || imp === "emerald" || imp === "open") {
-    return {
-      importance: String(rawImportance || "highlight").trim(),
-      severity: "info",
-      badgeTone: ALLOWED_BADGE_TONES.has(explicitTone) ? explicitTone : "emerald",
-      defaultBadge: "Highlight"
-    };
-  }
-  return {
-    importance: String(rawImportance || "info").trim(),
-    severity: "info",
-    badgeTone: ALLOWED_BADGE_TONES.has(explicitTone) ? explicitTone : "neutral",
-    defaultBadge: "Update"
-  };
-}
-function sanitizeSourceUrl(rawUrl) {
-  const s = String(rawUrl || "").trim();
-  if (!s) return "";
-  try {
-    const parsed = new URL(s);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.toString().slice(0, 500);
-    }
-  } catch {}
-  return "";
-}
 function validateAndNormalizePayload(raw, options = {}) {
   const { requireNonEmpty = true, defaults = DEFAULT_CONCIERGE_META } = options;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, error: "Payload must be a JSON object" };
   }
   if (!Array.isArray(raw.advisories)) {
-    return { ok: false, error: "Expected { advisories: [...] }" };
+    return { ok: false, error: "Expected { meta, advisories: [...] }" };
   }
   const normalizedAdvisories = [];
-  let hasSheetSchema = false;
-  let firstUpdatedAt = "";
-  let firstCritical = null;
   for (let i = 0; i < raw.advisories.length; i++) {
     const item = raw.advisories[i];
     if (!item || typeof item !== "object") continue;
-    if (Object.prototype.hasOwnProperty.call(item, "active")) {
-      hasSheetSchema = true;
-      if (item.active !== true) continue;
-    }
     const title = String(item.title || "").trim();
-    const whatGuestsShouldKnow = String(item.whatGuestsShouldKnow ?? item.userImpact ?? "").trim();
-    const helpfulTip = String(item.helpfulTip ?? item.workaround ?? "").trim();
-    const isSheetItem = Boolean(
-      Object.prototype.hasOwnProperty.call(item, "whatGuestsShouldKnow") ||
-      Object.prototype.hasOwnProperty.call(item, "helpfulTip") ||
-      Object.prototype.hasOwnProperty.call(item, "topic") ||
-      Object.prototype.hasOwnProperty.call(item, "importance") ||
-      Object.prototype.hasOwnProperty.call(item, "userImpact") ||
-      Object.prototype.hasOwnProperty.call(item, "workaround")
-    );
-    if (isSheetItem) hasSheetSchema = true;
-    const rawDesc = String(item.description || "").trim();
-    const description = rawDesc || [whatGuestsShouldKnow, helpfulTip].filter(Boolean).join(" ");
+    const description = String(item.description || "").trim();
     if (!title || !description) continue;
-    const topic = String(item.topic || "").trim();
-    const category = mapTopicToCategory(topic, item.category);
-    const categoryLabel = String(item.categoryLabel || topic || "").trim() || CATEGORY_LABELS[category];
-    const imp = mapImportance(item.importance, item.severity, item.badgeTone);
-    const updatedAt = String(item.updatedAt || "").trim().slice(0, 40);
-    const nextCheck = String(item.nextCheck || item.nextUpdate || "").trim().slice(0, 40);
-    const sourceUrl = sanitizeSourceUrl(item.sourceUrl);
-    if (updatedAt && !firstUpdatedAt) firstUpdatedAt = updatedAt;
-    let chips = Array.isArray(item.chips) ? item.chips.map((c) => String(c || "").trim()).filter(Boolean).slice(0, 4) : [];
-    if (chips.length === 0 && isSheetItem) {
-      chips = [
-        topic,
-        updatedAt ? `Updated ${updatedAt}` : "",
-        nextCheck ? `Next ${nextCheck}` : ""
-      ].filter(Boolean).slice(0, 3);
-    }
-    const badge = String(item.badge || (updatedAt ? `${imp.defaultBadge} • ${updatedAt}` : imp.defaultBadge)).trim().slice(0, 60);
+    const rawCategory = String(item.category || "").trim().toLowerCase();
+    const category = rawCategory in CATEGORY_LABELS ? rawCategory : "transit";
+    const categoryLabel = String(item.categoryLabel || "").trim() || CATEGORY_LABELS[category];
+    const rawTone = String(item.badgeTone || "").trim().toLowerCase();
+    const badgeTone = ALLOWED_BADGE_TONES.has(rawTone) ? rawTone : "neutral";
+    const chips = Array.isArray(item.chips) ? item.chips.map((c) => String(c || "").trim()).filter(Boolean).slice(0, 4) : [];
     const normalizedItem = {
       id: slugify(item.id || title, i),
       category,
       categoryLabel,
-      badge,
-      badgeTone: imp.badgeTone,
+      badge: String(item.badge || "Advisory").trim().slice(0, 60),
+      badgeTone,
       title: title.slice(0, 160),
       chips,
       description: description.slice(0, 600)
     };
-    const guestImpact = String(item.guestImpact || whatGuestsShouldKnow || "").trim();
-    const deskAction = String(item.deskAction || helpfulTip || "").trim();
-    if (guestImpact) {
-      normalizedItem.guestImpact = guestImpact.slice(0, 400);
+    if (typeof item.guestImpact === "string" && item.guestImpact.trim()) {
+      normalizedItem.guestImpact = item.guestImpact.trim().slice(0, 400);
     }
-    if (deskAction) {
-      normalizedItem.deskAction = deskAction.slice(0, 400);
+    if (typeof item.deskAction === "string" && item.deskAction.trim()) {
+      normalizedItem.deskAction = item.deskAction.trim().slice(0, 400);
     }
     if (typeof item.bookingPrompt === "string" && item.bookingPrompt.trim()) {
       normalizedItem.bookingPrompt = item.bookingPrompt.trim().slice(0, 300);
     }
-    if (isSheetItem) {
-      normalizedItem.topic = topic || categoryLabel;
-      normalizedItem.importance = imp.importance;
-      normalizedItem.severity = imp.severity;
-      normalizedItem.whatGuestsShouldKnow = whatGuestsShouldKnow.slice(0, 400);
-      normalizedItem.helpfulTip = helpfulTip.slice(0, 400);
-      normalizedItem.userImpact = whatGuestsShouldKnow.slice(0, 400);
-      normalizedItem.workaround = helpfulTip.slice(0, 400);
-      normalizedItem.updatedAt = updatedAt;
-      normalizedItem.nextCheck = nextCheck;
-      normalizedItem.active = true;
-      if (sourceUrl) normalizedItem.sourceUrl = sourceUrl;
-    } else if (sourceUrl) {
-      normalizedItem.sourceUrl = sourceUrl;
-    }
-    if (!firstCritical && imp.severity === "critical") {
-      firstCritical = normalizedItem;
-    }
     normalizedAdvisories.push(normalizedItem);
   }
-  if (requireNonEmpty && !hasSheetSchema && normalizedAdvisories.length === 0) {
+  if (requireNonEmpty && normalizedAdvisories.length === 0) {
     return { ok: false, error: "Payload contains no valid advisories" };
   }
-  const now = /* @__PURE__ */ new Date();
   const rawMeta = raw.meta && typeof raw.meta === "object" && !Array.isArray(raw.meta) ? raw.meta : {};
   const rawBanner = rawMeta.urgentBanner && typeof rawMeta.urgentBanner === "object" && !Array.isArray(rawMeta.urgentBanner) ? rawMeta.urgentBanner : null;
-  let urgentBanner;
-  if (rawBanner) {
-    urgentBanner = {
-      active: Boolean(rawBanner.active && String(rawBanner.headline || "").trim()),
-      label: String(rawBanner.label || "Advisory").trim().slice(0, 60),
-      headline: String(rawBanner.headline || "").trim().slice(0, 140),
-      summary: String(rawBanner.summary || "").trim().slice(0, 300),
-      detourAdvice: String(rawBanner.detourAdvice || "").trim().slice(0, 300)
-    };
-  } else if (firstCritical) {
-    urgentBanner = {
-      active: true,
-      label: String(firstCritical.topic || firstCritical.categoryLabel || "Priority Alert").slice(0, 60),
-      headline: firstCritical.title.slice(0, 140),
-      summary: String(firstCritical.whatGuestsShouldKnow || firstCritical.description || "").slice(0, 300),
-      detourAdvice: String(firstCritical.helpfulTip || firstCritical.deskAction || "").slice(0, 300)
-    };
-  } else {
-    urgentBanner = { active: false, label: "", headline: "", summary: "", detourAdvice: "" };
-  }
+  const urgentBanner = rawBanner ? {
+    active: Boolean(rawBanner.active && String(rawBanner.headline || "").trim()),
+    label: String(rawBanner.label || "Advisory").trim().slice(0, 60),
+    headline: String(rawBanner.headline || "").trim().slice(0, 140),
+    summary: String(rawBanner.summary || "").trim().slice(0, 300),
+    detourAdvice: String(rawBanner.detourAdvice || "").trim().slice(0, 300)
+  } : { active: false, label: "", headline: "", summary: "", detourAdvice: "" };
   const executiveSummary = Array.isArray(rawMeta.executiveSummary) ? rawMeta.executiveSummary.map((b) => String(b || "").trim().slice(0, 300)).filter(Boolean).slice(0, 5) : [];
-  const defaultStatusPill = firstUpdatedAt
-    ? `Verified ${firstUpdatedAt}${firstUpdatedAt.toUpperCase().includes("GST") ? "" : " GST"}`
-    : `Verified ${formatDubaiTime(now)} GST`;
   const meta = {
-    dateDisplay: String(rawMeta.dateDisplay || formatDubaiDate(now)).trim(),
-    statusPill: String(rawMeta.statusPill || defaultStatusPill).trim(),
+    dateDisplay: String(rawMeta.dateDisplay || "").trim(),
+    statusPill: String(rawMeta.statusPill || "").trim(),
     conciergePhone: String(rawMeta.conciergePhone || defaults.conciergePhone).trim(),
     conciergePhoneDisplay: String(rawMeta.conciergePhoneDisplay || defaults.conciergePhoneDisplay).trim(),
     whatsappNumber: String(rawMeta.whatsappNumber || defaults.whatsappNumber).trim(),
     urgentBanner,
-    executiveSummary
+    executiveSummary,
+    ttlSeconds: ADVISORIES_KV_TTL_SECONDS
   };
+  if (typeof rawMeta.updatedAt === "string" && rawMeta.updatedAt.trim()) {
+    meta.updatedAt = rawMeta.updatedAt.trim();
+  }
+  if (typeof rawMeta.expiresAt === "string" && rawMeta.expiresAt.trim()) {
+    meta.expiresAt = rawMeta.expiresAt.trim();
+  }
   return { ok: true, payload: { meta, advisories: normalizedAdvisories } };
 }
 __name(validateAndNormalizePayload, "validateAndNormalizePayload");
@@ -582,12 +468,14 @@ async function refreshAdvisories(env) {
     payload.meta.dateDisplay = payload.meta.dateDisplay || dateDisplay;
     payload.meta.statusPill = `Cached \u2022 Checked ${timeDisplay} GST`;
   }
-  await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(payload));
+  const ttlInfo = await putAdvisoriesWithTtl(env, payload);
   const summary = {
     updated: true,
     source,
     dateDisplay: payload.meta.dateDisplay,
     count: payload.advisories.length,
+    ttlSeconds: ttlInfo.ttlSeconds,
+    expiresAt: ttlInfo.expiresAt,
     warnings
   };
   console.log(JSON.stringify({ message: "advisories refresh completed", ...summary }));
@@ -596,6 +484,18 @@ async function refreshAdvisories(env) {
 __name(refreshAdvisories, "refreshAdvisories");
 __name2(refreshAdvisories, "refreshAdvisories");
 __name22(refreshAdvisories, "refreshAdvisories");
+async function putAdvisoriesWithTtl(env, payload) {
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + ADVISORIES_KV_TTL_SECONDS * 1e3).toISOString();
+  payload.meta = payload.meta || {};
+  payload.meta.updatedAt = now.toISOString();
+  payload.meta.expiresAt = expiresAt;
+  payload.meta.ttlSeconds = ADVISORIES_KV_TTL_SECONDS;
+  await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(payload), {
+    expirationTtl: ADVISORIES_KV_TTL_SECONDS
+  });
+  return { ttlSeconds: ADVISORIES_KV_TTL_SECONDS, expiresAt };
+}
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
   headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -620,11 +520,16 @@ var worker_default = {
           const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
           const parsed = safeJsonParse(kvRaw);
           if (parsed && Array.isArray(parsed.advisories)) {
+            const respHeaders = {
+              "content-type": "application/json; charset=utf-8",
+              "cache-control": "no-store",
+              "x-briefing-ttl": String(parsed?.meta?.ttlSeconds || ADVISORIES_KV_TTL_SECONDS)
+            };
+            if (parsed?.meta?.expiresAt) {
+              respHeaders["x-briefing-expires-at"] = String(parsed.meta.expiresAt);
+            }
             return withSecurityHeaders(new Response(request.method === "HEAD" ? null : kvRaw, {
-              headers: {
-                "content-type": "application/json; charset=utf-8",
-                "cache-control": "no-store"
-              }
+              headers: respHeaders
             }));
           }
           if (kvRaw) {
@@ -650,12 +555,17 @@ var worker_default = {
           return withSecurityHeaders(Response.json({ error: "Invalid JSON request body" }, { status: 400 }));
         }
         const defaults = await getBaselineDefaults(env);
-        const validated = validateAndNormalizePayload(body, { requireNonEmpty: false, defaults });
+        const validated = validateAndNormalizePayload(body, { requireNonEmpty: true, defaults });
         if (!validated.ok) {
           return withSecurityHeaders(Response.json({ error: validated.error }, { status: 400 }));
         }
-        await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(validated.payload));
-        return withSecurityHeaders(Response.json({ ok: true, count: validated.payload.advisories.length }));
+        const ttlInfo = await putAdvisoriesWithTtl(env, validated.payload);
+        return withSecurityHeaders(Response.json({
+          ok: true,
+          count: validated.payload.advisories.length,
+          ttlSeconds: ttlInfo.ttlSeconds,
+          expiresAt: ttlInfo.expiresAt
+        }));
       }
       if (url.pathname === "/api/refresh") {
         if (request.method !== "POST") {
@@ -709,8 +619,8 @@ var worker_default = {
             }
           }
         } catch {}
-        await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(existing));
-        console.log(JSON.stringify({ message: "scheduled fail-safe rolled dateDisplay forward", dateDisplay: todayDisplay }));
+        const ttlInfo = await putAdvisoriesWithTtl(env, existing);
+        console.log(JSON.stringify({ message: "scheduled fail-safe rolled dateDisplay forward", dateDisplay: todayDisplay, ...ttlInfo }));
       } catch (err) {
         console.error(JSON.stringify({
           message: "scheduled fail-safe crashed",

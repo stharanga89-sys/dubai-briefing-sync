@@ -477,6 +477,7 @@ def compile_briefing(
     def_meta = curated.get("defaultMeta") if isinstance(curated.get("defaultMeta"), dict) else {}
     sources_ok = sum(1 for r in reports if r.ok)
 
+    expires_gst = gst_now + dt.timedelta(hours=24)
     meta = {
         "dateDisplay": format_dubai_date(gst_now),
         "statusPill": f"Verified {format_dubai_time(gst_now)} GST",
@@ -486,6 +487,9 @@ def compile_briefing(
         "urgentBanner": urgent_banner,
         "executiveSummary": executive_summary,
         "generatedAt": gst_now.isoformat(timespec="seconds"),
+        "updatedAt": gst_now.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
+        "expiresAt": expires_gst.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
+        "ttlSeconds": 86400,
         "sourcesOk": f"{sources_ok}/{len(reports)}",
     }
 
