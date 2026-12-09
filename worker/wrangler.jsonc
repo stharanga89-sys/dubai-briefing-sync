@@ -15,7 +15,7 @@
     "binding": "AI"
   },
   "triggers": {
-    "crons": ["20 3 * * *"]
+    "crons": ["58 2 * * *"]
   },
   "kv_namespaces": [
     {
