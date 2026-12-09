@@ -508,6 +508,111 @@ function withSecurityHeaders(response) {
     headers
   });
 }
+var GITHUB_DISPATCH_CRON = "45 2 * * *";
+var FAILSAFE_CRON = "58 2 * * *";
+var GITHUB_DISPATCH_URL = "https://api.github.com/repos/stharanga89-sys/dubai-briefing-sync/actions/workflows/daily-briefing-sync.yml/dispatches";
+async function triggerGithubWorkflowDispatch(env) {
+  try {
+    const token = String(env?.GITHUB_DISPATCH_TOKEN || "").trim();
+    if (!token) {
+      console.warn(JSON.stringify({
+        message: "github dispatch skipped: GITHUB_DISPATCH_TOKEN secret not configured",
+        cron: GITHUB_DISPATCH_CRON
+      }));
+      return { dispatched: false, reason: "missing_token" };
+    }
+    const res = await fetch(GITHUB_DISPATCH_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "DubaiConciergeIntelligenceWorker/1.0"
+      },
+      body: JSON.stringify({
+        ref: "main",
+        inputs: { dry_run: "false" }
+      }),
+      signal: AbortSignal.timeout(1e4)
+    });
+    if (res.status === 204 || res.ok) {
+      console.log(JSON.stringify({
+        message: "github workflow_dispatch triggered",
+        cron: GITHUB_DISPATCH_CRON,
+        status: res.status
+      }));
+      return { dispatched: true, status: res.status };
+    }
+    const errText = (await res.text()).slice(0, 240);
+    console.error(JSON.stringify({
+      message: "github workflow_dispatch failed",
+      cron: GITHUB_DISPATCH_CRON,
+      status: res.status,
+      error: errText
+    }));
+    return { dispatched: false, status: res.status, error: errText };
+  } catch (err) {
+    console.error(JSON.stringify({
+      message: "github workflow_dispatch crashed",
+      cron: GITHUB_DISPATCH_CRON,
+      error: err instanceof Error ? err.message : String(err)
+    }));
+    return { dispatched: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+async function runMorningFailSafe(env) {
+  try {
+    if (!env.GUEST_UPDATES) return;
+    const now = new Date();
+    const todayDisplay = formatDubaiDate(now);
+    const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+    const existing = safeJsonParse(kvRaw);
+    if (existing?.meta?.dateDisplay === todayDisplay) {
+      console.log(JSON.stringify({
+        message: "scheduled fail-safe skipped: already fresh for today",
+        cron: FAILSAFE_CRON,
+        dateDisplay: todayDisplay
+      }));
+      return;
+    }
+    if (!existing || !Array.isArray(existing.advisories)) {
+      await refreshAdvisories(env);
+      return;
+    }
+    existing.meta = existing.meta || {};
+    existing.meta.dateDisplay = todayDisplay;
+    existing.meta.statusPill = `Verified ${formatDubaiTime(now)} GST`;
+    try {
+      const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FDubai&forecast_days=1", { signal: AbortSignal.timeout(5e3) });
+      if (wRes.ok) {
+        const w = await wRes.json();
+        const tmax = Math.round(w?.daily?.temperature_2m_max?.[0] ?? 28);
+        const tmin = Math.round(w?.daily?.temperature_2m_min?.[0] ?? 21);
+        const rain = Math.round(w?.daily?.precipitation_probability_max?.[0] ?? 0);
+        const gust = Math.round(w?.daily?.wind_gusts_10m_max?.[0] ?? 18);
+        const wIdx = existing.advisories.findIndex((a) => String(a?.id || "").includes("weather"));
+        if (wIdx !== -1) {
+          existing.advisories[wIdx].badge = `Today • ${tmax}°/${tmin}°C`;
+          existing.advisories[wIdx].chips = [`High ${tmax}°C / Low ${tmin}°C`, `Gusts ${gust} km/h`, `${rain}% Rain Chance`];
+        }
+      }
+    } catch {}
+    const ttlInfo = await putAdvisoriesWithTtl(env, existing);
+    console.log(JSON.stringify({
+      message: "scheduled fail-safe rolled dateDisplay forward",
+      cron: FAILSAFE_CRON,
+      dateDisplay: todayDisplay,
+      ...ttlInfo
+    }));
+  } catch (err) {
+    console.error(JSON.stringify({
+      message: "scheduled fail-safe crashed",
+      cron: FAILSAFE_CRON,
+      error: err instanceof Error ? err.message : String(err)
+    }));
+  }
+}
 var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -585,49 +690,13 @@ var worker_default = {
       return withSecurityHeaders(Response.json({ error: "Internal server error" }, { status: 500 }));
     }
   },
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil((async () => {
-      try {
-        if (!env.GUEST_UPDATES) return;
-        const now = new Date();
-        const todayDisplay = formatDubaiDate(now);
-        const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
-        const existing = safeJsonParse(kvRaw);
-        if (existing?.meta?.dateDisplay === todayDisplay) {
-          console.log(JSON.stringify({ message: "scheduled fail-safe skipped: already fresh for today", dateDisplay: todayDisplay }));
-          return;
-        }
-        if (!existing || !Array.isArray(existing.advisories)) {
-          await refreshAdvisories(env);
-          return;
-        }
-        existing.meta = existing.meta || {};
-        existing.meta.dateDisplay = todayDisplay;
-        existing.meta.statusPill = `Verified ${formatDubaiTime(now)} GST`;
-        try {
-          const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FDubai&forecast_days=1", { signal: AbortSignal.timeout(5e3) });
-          if (wRes.ok) {
-            const w = await wRes.json();
-            const tmax = Math.round(w?.daily?.temperature_2m_max?.[0] ?? 28);
-            const tmin = Math.round(w?.daily?.temperature_2m_min?.[0] ?? 21);
-            const rain = Math.round(w?.daily?.precipitation_probability_max?.[0] ?? 0);
-            const gust = Math.round(w?.daily?.wind_gusts_10m_max?.[0] ?? 18);
-            const wIdx = existing.advisories.findIndex((a) => String(a?.id || "").includes("weather"));
-            if (wIdx !== -1) {
-              existing.advisories[wIdx].badge = `Today • ${tmax}°/${tmin}°C`;
-              existing.advisories[wIdx].chips = [`High ${tmax}°C / Low ${tmin}°C`, `Gusts ${gust} km/h`, `${rain}% Rain Chance`];
-            }
-          }
-        } catch {}
-        const ttlInfo = await putAdvisoriesWithTtl(env, existing);
-        console.log(JSON.stringify({ message: "scheduled fail-safe rolled dateDisplay forward", dateDisplay: todayDisplay, ...ttlInfo }));
-      } catch (err) {
-        console.error(JSON.stringify({
-          message: "scheduled fail-safe crashed",
-          error: err instanceof Error ? err.message : String(err)
-        }));
-      }
-    })());
+  async scheduled(event, env, ctx) {
+    const cron = String(event?.cron || "");
+    if (cron === GITHUB_DISPATCH_CRON) {
+      ctx.waitUntil(triggerGithubWorkflowDispatch(env));
+      return;
+    }
+    ctx.waitUntil(runMorningFailSafe(env));
   }
 };
 export {
