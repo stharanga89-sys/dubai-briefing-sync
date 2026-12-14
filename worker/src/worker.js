@@ -617,6 +617,45 @@ var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/healthz") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        return withSecurityHeaders(Response.json({
+          ok: true,
+          status: "ok",
+          service: "dubai-guest-guide",
+          dateDisplay: formatDubaiDate()
+        }, { status: 200, headers: { "cache-control": "no-store" } }));
+      }
+      if (url.pathname === "/readyz") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        if (!env.GUEST_UPDATES) {
+          return withSecurityHeaders(Response.json({
+            ok: false,
+            status: "not_ready",
+            error: "GUEST_UPDATES KV not bound"
+          }, { status: 503, headers: { "cache-control": "no-store" } }));
+        }
+        try {
+          const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+          return withSecurityHeaders(Response.json({
+            ok: true,
+            status: "ready",
+            kv: "reachable",
+            hasAdvisories: Boolean(kvRaw),
+            dateDisplay: formatDubaiDate()
+          }, { status: 200, headers: { "cache-control": "no-store" } }));
+        } catch (err) {
+          return withSecurityHeaders(Response.json({
+            ok: false,
+            status: "not_ready",
+            error: err instanceof Error ? err.message : String(err)
+          }, { status: 503, headers: { "cache-control": "no-store" } }));
+        }
+      }
       if (url.pathname === "/data/advisories.json") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
