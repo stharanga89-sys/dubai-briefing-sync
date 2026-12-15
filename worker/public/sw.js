@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dubai-guest-guide-v5';
+const CACHE_NAME = 'dubai-guest-guide-v6';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -23,11 +23,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname === '/data/advisories.json') return;
 
-  // Always prefer fresh network response; keep offline fallback copy
+  // Network-first for shell assets only; never cache live advisories offline
   event.respondWith(
-    fetch(request, { cache: url.pathname === '/data/advisories.json' ? 'no-store' : 'default' })
+    fetch(request)
       .then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const clone = response.clone();
