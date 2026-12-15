@@ -321,11 +321,19 @@ function inferGuestCategory(item) {
     return "tips";
   }
 
-  // Today & Tonight: live weather, fireworks/drones, tonight reopenings, NYE / festive shows
+  // Today & Tonight: live weather, fireworks/drones, tonight reopenings, festive shows
   if (
-    /\b(weather|clear skies|tonight|reopens tonight|fireworks|drone show|new year'?s?\s*eve|\bnye\b|today\s*•)\b/i.test(text)
+    /\b(weather|clear skies|tonight|reopens tonight|fireworks|drone shows?|today\s*•)\b/i.test(text)
   ) {
     return "today";
+  }
+
+  // Culture: check explicit cultural venues/events before dining so "pre-theatre dining" stays in Culture
+  if (
+    rawCat === "lifestyle" ||
+    /\b(opera|orchestra|concert|exhibition|gallery|museum|heritage|roofline)\b/i.test(`${item.title || ""} ${item.badge || ""}`)
+  ) {
+    return "culture";
   }
 
   // Dining & Beach
@@ -336,11 +344,8 @@ function inferGuestCategory(item) {
     return "dining";
   }
 
-  // Culture
-  if (
-    rawCat === "lifestyle" ||
-    /\b(opera|orchestra|concert|exhibition|gallery|museum|art|heritage|festival|market|culture|roofline)\b/i.test(text)
-  ) {
+  // Culture fallback for broad description terms
+  if (/\b(opera|orchestra|concert|exhibition|gallery|museum|art|heritage|festival|market|culture|roofline)\b/i.test(text)) {
     return "culture";
   }
 
@@ -480,6 +485,7 @@ export function curateGuestPayload(rawPayload, options = {}) {
       const cleanDetour = String(rawBanner.detourAdvice || "")
         .replace(/^Desk Action\s*:\s*/i, "Travel Tip: ")
         .replace(/\bRoute chauffeurs\b/gi, "Ask your driver to route")
+        .replace(/\ba\s+(\d+[–-]\d+\s*min)\s+dispatch buffer\b/gi, "$1 of extra travel time")
         .replace(/\bdispatch buffer\b/gi, "extra travel time")
         .trim();
       urgentBanner = {
