@@ -1,3 +1,5 @@
+import { EMBED_JS, PARTNER_KIT_HTML } from "./partner_kit.js";
+
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -617,6 +619,32 @@ var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/embed.js") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        return withSecurityHeaders(new Response(request.method === "HEAD" ? null : EMBED_JS, {
+          status: 200,
+          headers: {
+            "content-type": "application/javascript; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+            "access-control-allow-origin": "*",
+            "cross-origin-resource-policy": "cross-origin"
+          }
+        }));
+      }
+      if (url.pathname === "/partner-kit" || url.pathname === "/partner-kit/") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        return withSecurityHeaders(new Response(request.method === "HEAD" ? null : PARTNER_KIT_HTML, {
+          status: 200,
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "public, max-age=300"
+          }
+        }));
+      }
       if (url.pathname === "/healthz") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));

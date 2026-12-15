@@ -1,0 +1,8 @@
+{
+  "name": "dubai-guest-guide-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/partner_kit.test.mjs"
+  }
+}

@@ -42,10 +42,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Check Worker ESM syntax & Wrangler config JSON
+      - name: Check Worker ESM syntax, Wrangler config JSON & unit tests
         run: |
+          node --input-type=module --check < src/partner_kit.js
           node --input-type=module --check < src/worker.js
           node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8'))"
+          node --test test/partner_kit.test.mjs
 
       - name: Wrangler production dry-run
         run: npx --yes wrangler@4 deploy --dry-run --env production
@@ -89,10 +91,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --env production
 
-      - name: Live canary probes (/healthz, /readyz, /data/advisories.json)
+      - name: Live canary probes (/healthz, /readyz, /data/advisories.json, /embed.js, /partner-kit)
         id: canary_probes
         run: |
-          for path in /healthz /readyz /data/advisories.json; do
+          for path in /healthz /readyz /data/advisories.json /embed.js /partner-kit; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "https://dubai-guest-guide.stharanga89.workers.dev${path}")
             echo "GET ${path} -> HTTP ${code}"
             test "$code" = "200"
