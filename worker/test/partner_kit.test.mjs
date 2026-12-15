@@ -184,6 +184,12 @@ test("GET /partner-kit returns 200 OK, HTML MIME type, required blocks, and zero
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");
 
   const html = await res.text();
+  // Verify every inline <script> block in /partner-kit parses cleanly as valid JS
+  const scriptMatches = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scriptMatches.length >= 1, "/partner-kit must include inline interactive script");
+  for (const match of scriptMatches) {
+    new vm.Script(match[1]);
+  }
   assert.ok(html.includes("Your Live Dubai Concierge Guide"), "Missing Pre-Arrival Email Card title");
   assert.ok(html.includes(`${BASE}/embed.js`), "Missing /embed.js website button snippet reference");
   assert.ok(html.includes("Copy Email Block"), "Missing 1-click Copy Email Block button");

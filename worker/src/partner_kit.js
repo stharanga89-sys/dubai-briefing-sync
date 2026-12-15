@@ -482,7 +482,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
           '    </td>',
           '  </tr>',
           '</table>'
-        ].join("\n");
+        ].join("\\n");
 
         var attrs = ['src="' + EMBED_URL + '"'];
         if (slug) attrs.push('data-hotel="' + escapeHtml(slug) + '"');
