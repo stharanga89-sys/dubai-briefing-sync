@@ -26,6 +26,9 @@
   "env": {
     "production": {
       "name": "dubai-guest-guide",
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
       "observability": {
         "enabled": true
       },
