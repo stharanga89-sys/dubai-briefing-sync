@@ -53,7 +53,7 @@ jobs:
           node --input-type=module --check < src/worker.js
           node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8')); JSON.parse(require('fs').readFileSync('public/manifest.json','utf8')); JSON.parse(require('fs').readFileSync('../data/curated_advisories.json','utf8'));"
           node --test test/partner_kit.test.mjs test/guest_curation.test.mjs
-          python3 -m unittest -v ../scripts/test_sync_briefing.py
+          python3 ../scripts/test_sync_briefing.py -v
 
       - name: Wrangler production dry-run
         run: npx --yes wrangler@4 deploy --dry-run --env production
