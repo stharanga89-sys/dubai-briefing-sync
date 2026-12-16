@@ -39,7 +39,7 @@ const WEEKDAYS = [
 // Hard-exclude non-guest items: internal staff operations, B2B/press releases, developer/system notices.
 const INTERNAL_STAFF_RE = /\b(shift handover|internal staff|staff memo|staff briefing|standard operating procedure|\bsop\b|desk pitch\s*#?\d*|proactive desk picks?|housekeeping roster|night audit|back[- ]of[- ]house|internal hotel concierge reference|staff training|occupancy report|revpar|shift lead|payroll|employee roster|internal ops)\b/i;
 
-const B2B_CORPORATE_RE = /\b(press release|\bb2b\b|q[1-4]\s*(?:20\d\d\s*)?earnings|quarterly revenue|shareholders?|investor relations|\bipo\b|series [a-d] funding|merger and acquisition|mou signed|memorandum of understanding|industry conference|hospitality conference|trade delegation|corporate governance|procurement|\brfp\b|tender notice|b2b trade|supplier summit|stakeholder briefing)\b/i;
+const B2B_CORPORATE_RE = /\b(press release|\bb2b\b|q[1-4]\s*(?:20\d\d\s*)?earnings|quarterly revenue|shareholders?|investor relations|\bipo\b|series [a-d] funding|merger and acquisition|mou signed|memorandum of understanding|industry conference|hospitality conference|trade delegation|corporate governance|procurement|\brfp\b|tender notice|b2b trade|supplier summit|stakeholder briefing|initiatives harnessing ai|smart technologies|takes? part in gitex|will take part in gitex|digital transformation|sustainability report)\b/i;
 
 const DEVELOPER_SYSTEM_RE = /\b(cloudflare|wrangler|kv namespace|github actions|webhook|api endpoint|deployment rollback|cron trigger|cache ttl|http\s*[45]\d\d|ssl certificate|dns propagation|schema migration|status page|server error|kubernetes|dockerfile|git commit|pull request|worker script|debug log|stack trace|system notice|maintenance window.*server)\b/i;
 
@@ -113,6 +113,13 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
+function resolveYearForMonth(month, explicitYear, refYear, refMonth) {
+  if (explicitYear) return Number(explicitYear);
+  if (refMonth >= 10 && month <= 4) return refYear + 1;
+  if (refMonth <= 2 && month >= 10) return refYear - 1;
+  return refYear;
+}
+
 /**
  * Extracts explicit "Thru Dec 27" / "Through April 30, 2027" / "Dec 8–11" end dates
  * from badge/title copy so obviously elapsed seasonal items are never shown.
@@ -130,10 +137,7 @@ function extractEmbeddedEndDateIso(text, todayIso) {
     const month = MONTH_INDEX[thruMatch[1].toLowerCase()];
     const day = Number(thruMatch[2]);
     if (month && day >= 1 && day <= 31) {
-      let year = thruMatch[3] ? Number(thruMatch[3]) : refYear;
-      if (!thruMatch[3] && refMonth >= 10 && month <= 4) {
-        year = refYear + 1;
-      }
+      const year = resolveYearForMonth(month, thruMatch[3], refYear, refMonth);
       return `${year}-${pad2(month)}-${pad2(day)}`;
     }
   }
@@ -146,7 +150,7 @@ function extractEmbeddedEndDateIso(text, todayIso) {
     const month = MONTH_INDEX[rangeMonthFirst[1].toLowerCase()];
     const endDay = Number(rangeMonthFirst[2]);
     if (month && endDay >= 1 && endDay <= 31) {
-      const year = rangeMonthFirst[3] ? Number(rangeMonthFirst[3]) : refYear;
+      const year = resolveYearForMonth(month, rangeMonthFirst[3], refYear, refMonth);
       return `${year}-${pad2(month)}-${pad2(endDay)}`;
     }
   }
@@ -158,8 +162,40 @@ function extractEmbeddedEndDateIso(text, todayIso) {
     const endDay = Number(rangeDayFirst[1]);
     const month = MONTH_INDEX[rangeDayFirst[2].toLowerCase()];
     if (month && endDay >= 1 && endDay <= 31) {
-      const year = rangeDayFirst[3] ? Number(rangeDayFirst[3]) : refYear;
+      const year = resolveYearForMonth(month, rangeDayFirst[3], refYear, refMonth);
       return `${year}-${pad2(month)}-${pad2(endDay)}`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extracts single-date news badges like "6 Dec • Active" or "Dec 6 • Active"
+ * so undated stale news items cannot slip past the 72-hour freshness window.
+ */
+function extractDatedBadgeMs(badgeText, todayIso) {
+  if (!badgeText) return null;
+  const refYear = Number(todayIso.slice(0, 4));
+  const refMonth = Number(todayIso.slice(5, 7));
+
+  const dmy = badgeText.match(/^\s*(\d{1,2})\s+([a-z]{3,9})(?:\s+(\d{4}))?\s*[•|·-]\s*active\b/i);
+  if (dmy) {
+    const day = Number(dmy[1]);
+    const month = MONTH_INDEX[dmy[2].toLowerCase()];
+    if (month && day >= 1 && day <= 31) {
+      const year = resolveYearForMonth(month, dmy[3], refYear, refMonth);
+      return parseTimestampMs(`${year}-${pad2(month)}-${pad2(day)}T23:59:59+04:00`);
+    }
+  }
+
+  const mdy = badgeText.match(/^\s*([a-z]{3,9})\s+(\d{1,2})(?:,?\s*(\d{4}))?\s*[•|·-]\s*active\b/i);
+  if (mdy) {
+    const month = MONTH_INDEX[mdy[1].toLowerCase()];
+    const day = Number(mdy[2]);
+    if (month && day >= 1 && day <= 31) {
+      const year = resolveYearForMonth(month, mdy[3], refYear, refMonth);
+      return parseTimestampMs(`${year}-${pad2(month)}-${pad2(day)}T23:59:59+04:00`);
     }
   }
 
@@ -171,11 +207,9 @@ export function isEvergreenPracticalItem(item) {
   if (item.evergreen === true) return true;
   if (item.transient === true) return false;
   const rawCat = String(item.category || "").trim().toLowerCase();
-  const combined = `${item.id || ""} ${item.title || ""} ${item.badge || ""}`;
   if (rawCat === "compliance" || rawCat === "etiquette") return true;
-  if (rawCat === "tips" && !item.publishedAt && !item.eventDate && !item.endDate) {
-    return EVERGREEN_HINT_RE.test(combined);
-  }
+  if (item.publishedAt || item.eventDate || item.endDate || item.expiresAt) return false;
+  const combined = `${item.id || ""} ${item.title || ""} ${item.badge || ""}`;
   return EVERGREEN_HINT_RE.test(combined);
 }
 
@@ -233,7 +267,8 @@ export function evaluateItemFreshness(item, now = new Date(), payloadMeta = {}) 
       parseTimestampMs(item.publishedAt) ??
       parseTimestampMs(item.updatedAt) ??
       parseTimestampMs(item.generatedAt) ??
-      parseTimestampMs(item.timestamp);
+      parseTimestampMs(item.timestamp) ??
+      extractDatedBadgeMs(String(item.badge || item.timing || ""), todayIso);
 
     if (itemTs !== null && nowMs - itemTs > TRANSIENT_MAX_AGE_MS) {
       return { fresh: false, reason: "transient_older_than_72h" };
@@ -406,6 +441,7 @@ export function curateGuestPayload(rawPayload, options = {}) {
 
   const curatedItems = [];
   const rejected = [];
+  const seenIds = new Set();
 
   for (let i = 0; i < rawList.length; i++) {
     const item = rawList[i];
@@ -444,8 +480,15 @@ export function curateGuestPayload(rawPayload, options = {}) {
       ? String(item.badgeTone).toLowerCase()
       : category === "tips" ? "neutral" : "emerald";
 
+    const id = String(item.id || `guest-item-${i + 1}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || `guest-item-${i + 1}`;
+    if (seenIds.has(id)) {
+      rejected.push({ id, reason: "duplicate_id" });
+      continue;
+    }
+    seenIds.add(id);
+
     const curated = {
-      id: String(item.id || `guest-item-${i + 1}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || `guest-item-${i + 1}`,
+      id,
       category,
       categoryLabel,
       timing,
@@ -461,6 +504,7 @@ export function curateGuestPayload(rawPayload, options = {}) {
     if (item.endDate) curated.endDate = String(item.endDate).trim();
     if (item.eventDate) curated.eventDate = String(item.eventDate).trim();
     if (item.publishedAt) curated.publishedAt = String(item.publishedAt).trim();
+    if (item.expiresAt) curated.expiresAt = String(item.expiresAt).trim();
     if (isEvergreenPracticalItem(item)) curated.evergreen = true;
 
     curatedItems.push(curated);
@@ -476,7 +520,8 @@ export function curateGuestPayload(rawPayload, options = {}) {
       description: rawBanner.summary,
       endDate: rawBanner.endDate,
       eventDate: rawBanner.eventDate,
-      publishedAt: rawBanner.publishedAt
+      publishedAt: rawBanner.publishedAt,
+      expiresAt: rawBanner.expiresAt
     };
     if (
       evaluateGuestUtility(bannerProbe).useful &&
@@ -495,6 +540,10 @@ export function curateGuestPayload(rawPayload, options = {}) {
         summary: cleanGuestProse(rawBanner.summary).slice(0, 280),
         detourAdvice: cleanDetour.slice(0, 260)
       };
+      if (rawBanner.endDate) urgentBanner.endDate = String(rawBanner.endDate).trim();
+      if (rawBanner.eventDate) urgentBanner.eventDate = String(rawBanner.eventDate).trim();
+      if (rawBanner.publishedAt) urgentBanner.publishedAt = String(rawBanner.publishedAt).trim();
+      if (rawBanner.expiresAt) urgentBanner.expiresAt = String(rawBanner.expiresAt).trim();
     }
   }
 

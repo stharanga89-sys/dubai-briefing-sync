@@ -1,5 +1,6 @@
-const CACHE_NAME = 'dubai-guest-guide-v6';
-const SHELL_ASSETS = ['/', '/index.html', '/manifest.json'];
+const CACHE_NAME = 'dubai-guest-guide-v7';
+const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const BYPASS_PREFIXES = ['/api/', '/data/', '/healthz', '/readyz', '/embed.js', '/partner-kit'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,9 +24,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname === '/data/advisories.json') return;
+  if (BYPASS_PREFIXES.some((prefix) => url.pathname === prefix || url.pathname.startsWith(prefix))) return;
 
-  // Network-first for shell assets only; never cache live advisories offline
+  // Network-first for shell assets only; never cache live advisories or probes offline
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -35,6 +36,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          const shell = await caches.match('/');
+          if (shell) return shell;
+        }
+        return Response.error();
+      })
   );
 });

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0C1018" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Dubai Guest Guide" />
   <meta name="description" content="Curated daily Dubai guest guide — verified dining, sunset beach clubs, culture, seasonal highlights, and practical local tips." />
@@ -554,7 +555,7 @@
 
   <nav class="filter-bar" aria-label="Guide categories">
     <div class="filter-inner">
-      <div class="filter-row" role="tablist">
+      <div class="filter-row" role="group" aria-label="Filter highlights by category">
         <button class="filter-pill active" type="button" data-filter="all" aria-pressed="true">All</button>
         <button class="filter-pill" type="button" data-filter="today" aria-pressed="false">Today &amp; Tonight</button>
         <button class="filter-pill" type="button" data-filter="dining" aria-pressed="false">Dining &amp; Beach</button>
@@ -628,7 +629,8 @@
         var slug = String(params.get("hotel") || "")
           .trim()
           .toLowerCase()
-          .replace(/[^a-z0-9-]+/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
           .slice(0, 64);
         if (!slug) return;
         var pretty = slug

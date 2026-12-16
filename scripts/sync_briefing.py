@@ -224,7 +224,9 @@ def _michelin_day_guidance(today: dt.date) -> dict[str, str]:
 
 
 def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) -> dict[str, Any]:
-    michelin = _michelin_day_guidance(today or now_gst().date())
+    ref_day = today or now_gst().date()
+    wd = ref_day.weekday()  # 0=Mon, 1=Tue, ..., 6=Sun
+    michelin = _michelin_day_guidance(ref_day)
     raw_title = str(item["title"])
     raw_desc = str(item["description"]).replace("{michelin_today_pitch}", michelin["pitch"])
     chips = [safe_plain_text(str(c)) for c in (item.get("chips") or [])[:3]]
@@ -238,8 +240,56 @@ def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) ->
     elif item.get("id") == "pick-michelin-flagship-table":
         raw_title = michelin["pitch_title"]
         chips = [michelin["pitch_chip"], "ISHQ AED 799 Tasting", "Dark-Day Checked"]
+    elif item.get("id") == "fzn-michelin-reopens":
+        if wd == 1:  # Tuesday
+            raw_badge, raw_tone = "Reopens Tonight • Tue–Sat", "emerald"
+            raw_title = "FZN by Björn Frantzén (3★ MICHELIN) — Reopens Tonight"
+            raw_desc = (
+                "Dubai's 27-seat three-MICHELIN-star Nordic-Asian tasting destination resumes service tonight "
+                "(Tue–Sat from 19:00; closed Sun–Mon). Smart Elegant attire with long trousers is mandatory; "
+                "request concierge waitlist support early."
+            )
+        elif wd in (2, 3, 4, 5):  # Wed–Sat
+            raw_badge, raw_tone = "Open Tonight • Tue–Sat", "emerald"
+            raw_title = "FZN by Björn Frantzén (3★ MICHELIN) — 27-Seat Tasting"
+            raw_desc = (
+                "Dubai's 27-seat three-MICHELIN-star Nordic-Asian tasting destination is open tonight "
+                "(Tue–Sat from 19:00; closed Sun–Mon). Smart Elegant attire with long trousers is mandatory; "
+                "advance concierge reservations or waitlist outreach are essential."
+            )
+        else:  # Sun–Mon (Closed)
+            raw_badge, raw_tone = "Closed Today • Reopens Tue", "amber"
+            raw_title = "FZN by Björn Frantzén (3★ MICHELIN) — Book Ahead for Tue–Sat"
+            raw_desc = (
+                "Dubai's 27-seat three-MICHELIN-star Nordic-Asian tasting destination is closed Sundays and Mondays "
+                "and reopens Tuesday at 19:00. Ask our concierge desk to arrange Tue–Sat reservations or equivalent "
+                "tonight-open Michelin tables."
+            )
+    elif item.get("id") == "ossiano-underwater-reopens":
+        if wd == 1:  # Tuesday
+            raw_badge, raw_tone = "Reopens Tonight • Tue–Sat", "emerald"
+            raw_title = "Ossiano Underwater Tasting — Chef Rémy Marquignon"
+            raw_desc = (
+                "Underwater fine dining beneath the Ambassador Lagoon resumes service tonight "
+                "(Tue–Sat 18:00–23:00; closed Sun–Mon). Features the seasonal tasting menu at AED 1,350 per guest "
+                "(beverage pairing from AED 850; minimum age 10+)."
+            )
+        elif wd in (2, 3, 4, 5):  # Wed–Sat
+            raw_badge, raw_tone = "Open Tonight • Tue–Sat", "emerald"
+            raw_title = "Ossiano Underwater Tasting — Chef Rémy Marquignon"
+            raw_desc = (
+                "Underwater fine dining beneath the Ambassador Lagoon is open tonight "
+                "(Tue–Sat 18:00–23:00; closed Sun–Mon). Features the seasonal tasting menu at AED 1,350 per guest "
+                "(beverage pairing from AED 850; minimum age 10+)."
+            )
+        else:  # Sun–Mon (Closed)
+            raw_badge, raw_tone = "Closed Today • Reopens Tue", "amber"
+            raw_title = "Ossiano Underwater Tasting — Book Ahead for Tue–Sat"
+            raw_desc = (
+                "Ossiano at Atlantis, The Palm is closed Sundays and Mondays and reopens Tuesday at 18:00. "
+                "Reserve aquarium-side seating in advance for the AED 1,350 seasonal tasting menu (ages 10+)."
+            )
     elif item.get("id") == "tuesday-michelin-dark-day":
-        wd = (today or now_gst().date()).weekday()
         if wd == 0:  # Monday
             raw_badge, raw_tone = "Closed Mondays", "amber"
             raw_title = "Monday Michelin Dark-Day Alert: FZN (3★), Birch (1★) & KIGO (1★)"
@@ -278,6 +328,10 @@ def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) ->
         "chips": chips,
         "description": safe_plain_text(raw_desc),
     }
+    if item.get("endDate"):
+        card["endDate"] = str(item["endDate"]).strip()
+    if item.get("eventDate"):
+        card["eventDate"] = str(item["eventDate"]).strip()
     if item.get("guestImpact"):
         card["guestImpact"] = safe_plain_text(str(item["guestImpact"]))
     if item.get("deskAction"):
@@ -294,9 +348,19 @@ def _enrich_transit_card(card: dict[str, Any]) -> dict[str, Any]:
     if not card.get("guestImpact"):
         card["guestImpact"] = card.get("description", "")
     if not card.get("deskAction"):
-        card["deskAction"] = (
-            "Brief chauffeurs prior to dispatch, monitor RTA S'hail live routing, and add +15 min buffer where affected."
-        )
+        if "weather" in str(card.get("id") or ""):
+            if card.get("badgeTone") == "amber":
+                card["deskAction"] = (
+                    "Reconfirm yacht, desert, and outdoor terrace plans early and allow extra highway buffer."
+                )
+            else:
+                card["deskAction"] = (
+                    "Ideal outdoor conditions for beach clubs, desert evenings, and terrace dining."
+                )
+        else:
+            card["deskAction"] = (
+                "Brief chauffeurs prior to dispatch, monitor RTA S'hail live routing, and add +15 min buffer where affected."
+            )
     return card
 
 
@@ -395,6 +459,8 @@ def compile_briefing(
                     "summary": safe_plain_text(b.get("summary", "")),
                     "detourAdvice": safe_plain_text(b.get("detourAdvice", "")),
                 }
+                if b.get("endDate"):
+                    urgent_banner["endDate"] = str(b["endDate"]).strip()
                 break
 
     # 2. Section 2 — Guest Movement & Transfer Advisory (transit)

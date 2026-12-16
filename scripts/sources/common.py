@@ -365,7 +365,7 @@ class AdvisoryCandidate:
     urgent_detour: str = ""
 
     def to_card(self) -> dict[str, Any]:
-        return {
+        card: dict[str, Any] = {
             "id": slugify(self.id, max_len=48),
             "category": self.category,
             "categoryLabel": self.category_label,
@@ -375,6 +375,9 @@ class AdvisoryCandidate:
             "chips": [safe_plain_text(c)[:34] for c in self.chips[:3] if safe_plain_text(c)],
             "description": trim_sentences(self.description, max_chars=260),
         }
+        if self.pub_date is not None:
+            card["publishedAt"] = f"{self.pub_date.isoformat()}T07:00:00+04:00"
+        return card
 
 
 @dataclass

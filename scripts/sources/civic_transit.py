@@ -69,7 +69,9 @@ _NOISE_RE = re.compile(
     r"shareholders|earnings|profit|murder|arrested|jailed|court\s+sentences|fraud|scam|"
     r"diplomatic|bilateral|ambassador|delegation\s+visits|dewa\s+transforms|agentic\s+ai|"
     r"narrative\s+of\s+the\s+union|concludes\s+national\s+month|2027\s+retail\s+calendar|"
-    r"certified\s+female|automotive\s+technician|workers\s+could\s+get)\b",
+    r"certified\s+female|automotive\s+technician|workers\s+could\s+get|"
+    r"initiatives\s+harnessing\s+ai|smart\s+technologies|takes?\s+part\s+in\s+gitex|"
+    r"will\s+take\s+part\s+in\s+gitex|digital\s+transformation|sustainability\s+report)\b",
     re.I,
 )
 
@@ -123,7 +125,7 @@ def _relative_badge(pub_date: dt.date | None, today: dt.date, is_urgent: bool) -
     return f"{pub_date.day} {pub_date.strftime('%b')} • Active"
 
 
-def fetch_rta_news(today_gst: dt.date | None = None, lookback_days: int = 10) -> SourceReport:
+def fetch_rta_news(today_gst: dt.date | None = None, lookback_days: int = 3) -> SourceReport:
     """Scrape official RTA newsroom for guest-relevant Dubai road, Metro, marine, and traffic updates."""
     today = today_gst or now_gst().date()
     report = SourceReport(source="RTA Official Newsroom", url=RTA_NEWS_URL)

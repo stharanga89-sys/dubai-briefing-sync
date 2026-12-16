@@ -21,6 +21,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Hotel Partner Kit — Your Live Dubai Concierge Guide</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -293,11 +294,11 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
             <input id="accentHex" type="text" maxlength="7" value="#A9864B" aria-label="Brand accent color code" />
           </div>
           <div class="swatches" aria-label="Suggested luxury brand colors">
-            <button type="button" class="swatch" data-color="#A9864B" style="background:#A9864B" title="Champagne Gold"></button>
-            <button type="button" class="swatch" data-color="#1B6452" style="background:#1B6452" title="Deep Emerald"></button>
-            <button type="button" class="swatch" data-color="#1A1917" style="background:#1A1917" title="Midnight Charcoal"></button>
-            <button type="button" class="swatch" data-color="#1E3A5F" style="background:#1E3A5F" title="Royal Navy"></button>
-            <button type="button" class="swatch" data-color="#9C4A33" style="background:#9C4A33" title="Desert Terracotta"></button>
+            <button type="button" class="swatch" data-color="#A9864B" style="background:#A9864B" title="Champagne Gold" aria-label="Champagne Gold"></button>
+            <button type="button" class="swatch" data-color="#1B6452" style="background:#1B6452" title="Deep Emerald" aria-label="Deep Emerald"></button>
+            <button type="button" class="swatch" data-color="#1A1917" style="background:#1A1917" title="Midnight Charcoal" aria-label="Midnight Charcoal"></button>
+            <button type="button" class="swatch" data-color="#1E3A5F" style="background:#1E3A5F" title="Royal Navy" aria-label="Royal Navy"></button>
+            <button type="button" class="swatch" data-color="#9C4A33" style="background:#9C4A33" title="Desert Terracotta" aria-label="Desert Terracotta"></button>
           </div>
         </div>
         <div>
@@ -504,7 +505,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       });
       accentHex.addEventListener("input", function () {
         var norm = normalizeHex(accentHex.value);
-        if (/^#[0-9a-fA-F]{6}$/.test(accentHex.value.trim())) {
+        if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(accentHex.value.trim())) {
           accentPicker.value = norm;
         }
         render();
@@ -542,24 +543,22 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
             }, 1800);
           }
 
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
-              var ta = document.createElement("textarea");
-              ta.value = text;
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              document.body.removeChild(ta);
-              markCopied();
-            });
-          } else {
+          function fallbackCopy() {
             var ta = document.createElement("textarea");
             ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;top:0;left:0;";
             document.body.appendChild(ta);
             ta.select();
             document.execCommand("copy");
             document.body.removeChild(ta);
             markCopied();
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
           }
         });
       }

@@ -83,16 +83,16 @@
     {
       "id": "al-maktoum-bridge-schedule",
       "startDate": "2026-12-07",
-      "endDate": "2026-12-21",
+      "endDate": "2026-12-31",
       "category": "transit",
       "categoryLabel": "Movement & Transfers",
-      "badge": "RTA Notice • From Dec 14",
+      "badge": "Mon & Fri • 01:00–05:00",
       "badgeTone": "amber",
-      "title": "Al Maktoum Bridge Revised Overnight Closures (01:00–05:00)",
-      "chips": ["Mon & Fri 01:00–05:00", "Starts Dec 14", "Use Garhoud Crossing"],
-      "guestImpact": "Starting Monday, Dec 14, RTA shifts overnight Dubai Creek marine-traffic bridge raises from Sun/Thu to Mondays & Fridays (01:00–05:00; 02:00–06:00 in Ramadan).",
-      "deskAction": "Update overnight DXB red-eye and Deira/Creek chauffeur dispatch plans to route via Al Garhoud Bridge or Business Bay Crossing on Monday and Friday mornings.",
-      "description": "Guest Impact: From Dec 14, overnight bridge raises shift from Sun/Thu to Mon & Fri (01:00–05:00). Desk Action: Reroute overnight DXB and Deira/Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
+      "title": "Al Maktoum Bridge Overnight Closures (Mon & Fri, 01:00–05:00)",
+      "chips": ["Mon & Fri 01:00–05:00", "Active Schedule", "Use Garhoud Crossing"],
+      "guestImpact": "RTA overnight Dubai Creek marine-traffic bridge raises operate on Mondays and Fridays from 01:00 to 05:00.",
+      "deskAction": "Route overnight DXB red-eye and Deira/Creek transfers via Al Garhoud Bridge or Business Bay Crossing on Monday and Friday mornings.",
+      "description": "Guest Impact: Overnight Dubai Creek bridge raises operate Mondays and Fridays (01:00–05:00). Desk Action: Reroute overnight DXB and Deira/Creek transfers via Al Garhoud Bridge or Business Bay Crossing."
     },
     {
       "id": "metro-e100-dxb-status",
@@ -100,13 +100,13 @@
       "endDate": "2026-12-31",
       "category": "transit",
       "categoryLabel": "Movement & Transfers",
-      "badge": "Standard Ops Active",
+      "badge": "Standard Hours Active",
       "badgeTone": "neutral",
       "title": "DXB Buffers, Standard Metro/Tram Hours & Bus E100 Service",
       "chips": ["DXB 3h DIFC / 3.5h Palm", "Metro 05:00–00:00", "Bus E100 Active"],
-      "guestImpact": "Standard weekday Dubai Metro (05:00–00:00), Tram (06:00–01:00), Bus E100 (Al Ghubaiba → Abu Dhabi), and standard RTA paid parking are active; no national protocol restrictions.",
-      "deskAction": "Hold airport dispatch buffers at 3h from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR during GITEX peak; verify S'hail app before intercity transfers.",
-      "description": "Guest Impact: Standard Metro (05:00–00:00), Tram (06:00–01:00), Bus E100, and paid RTA parking are active with no protocol restrictions. Desk Action: Dispatch DXB cars 3h pre-flight (Downtown/DIFC) and 3.5h (Palm/JBR)."
+      "guestImpact": "Standard Dubai Metro (05:00–00:00; Fri–Sat extended to 01:00), Dubai Tram (06:00–01:00), Bus E100 (Al Ghubaiba to Abu Dhabi), and standard RTA paid parking are active across the city.",
+      "deskAction": "Hold airport dispatch buffers at 3h from Downtown/DIFC and 3.5h from Palm Jumeirah/JBR during winter peak; verify S'hail app before intercity transfers.",
+      "description": "Guest Impact: Standard Metro (05:00–00:00), Tram (06:00–01:00), Bus E100, and paid RTA parking are active citywide. Desk Action: Dispatch DXB cars 3h pre-flight (Downtown/DIFC) and 3.5h (Palm/JBR)."
     },
     {
       "id": "fzn-michelin-reopens",
@@ -114,11 +114,11 @@
       "endDate": "2027-05-31",
       "category": "dining",
       "categoryLabel": "Dining & Highlights",
-      "badge": "Reopens Tonight • Tue–Sat",
+      "badge": "Tue–Sat • 19:00–23:00",
       "badgeTone": "emerald",
-      "title": "FZN by Björn Frantzén (3★ MICHELIN) — Reopens Tonight",
+      "title": "FZN by Björn Frantzén (3★ MICHELIN) — 27-Seat Tasting",
       "chips": ["Atlantis, The Palm", "AED 2,000 Tasting", "Ages 13+ • 19:00–23:00"],
-      "description": "Dubai's 27-seat three-MICHELIN-star Nordic-Asian tasting destination resumes service tonight (Tue–Sat from 19:00; closed Sun–Mon). Smart Elegant attire with long trousers is mandatory; early waitlist outreach is essential during GITEX week.",
+      "description": "Dubai's 27-seat three-MICHELIN-star Nordic-Asian tasting destination welcomes guests Tue–Sat from 19:00 (closed Sun–Mon). Smart Elegant attire with long trousers is mandatory; advance concierge waitlist outreach is essential.",
       "bookingPrompt": "Hello Concierge (+971 4 314 9511), could you please check availability or waitlist access for FZN by Björn Frantzén at Atlantis, The Palm (AED 2,000 tasting, ages 13+)?"
     },
     {
@@ -153,11 +153,11 @@
       "endDate": "2027-02-28",
       "category": "dining",
       "categoryLabel": "Dining & Highlights",
-      "badge": "Reopens Tonight • Tue–Sat",
+      "badge": "Tue–Sat • 18:00–23:00",
       "badgeTone": "emerald",
       "title": "Ossiano Underwater Tasting — Chef Rémy Marquignon",
       "chips": ["Atlantis, The Palm", "AED 1,350 Tasting", "Ages 10+ • 18:00–23:00"],
-      "description": "Reopened underwater dining beneath the Ambassador Lagoon resumes service tonight (Tue–Sat 18:00–23:00; closed Sun–Mon). Features the seasonal tasting menu at AED 1,350 per guest (beverage pairing from AED 850; minimum age 10+).",
+      "description": "Underwater fine dining beneath the Ambassador Lagoon operates Tue–Sat 18:00–23:00 (closed Sun–Mon). Features the seasonal tasting menu at AED 1,350 per guest (beverage pairing from AED 850; minimum age 10+).",
       "bookingPrompt": "Hello Concierge (+971 4 314 9511), could you please request an aquarium-side table at Ossiano, Atlantis, The Palm (AED 1,350 tasting, Tue–Sat 18:00–23:00)?"
     },
     {
@@ -168,22 +168,23 @@
       "categoryLabel": "Dining & Highlights",
       "badge": "Festive Season • Thru Dec 27",
       "badgeTone": "neutral",
-      "title": "Madinat Jumeirah Festive Market & Winter City Tickets (Dec 11)",
+      "title": "Madinat Jumeirah Festive Market & Expo City Winter City",
       "chips": ["Fort Island • Free Entry", "Mon–Thu 15:00 / Fri–Sun 12:00", "All Ages • Winter City AED 60"],
-      "description": "Madinat Jumeirah's Fort Island festive market operates Mon–Thu from 15:00 till late and Fri–Sun from 12:00 (free first-come entry, all ages, 36ft tree & abra rides; taxi advised). Expo City's Winter City launches Dec 11–31 (16:00–22:00, AED 60; ages 3 and under free).",
+      "description": "Madinat Jumeirah's Fort Island festive market operates Mon–Thu from 15:00 till late and Fri–Sun from 12:00 (free first-come entry, all ages, 36ft tree & abra rides; taxi advised). Expo City's Winter City runs daily through Dec 31 (16:00–22:00, AED 60; ages 3 and under free).",
       "bookingPrompt": "Hello Concierge (+971 4 314 9511), could you please arrange chauffeur drop-off for Madinat Jumeirah Festive Market tonight or reserve Winter City Expo City tickets (AED 60)?"
     },
     {
       "id": "lifestyle-dubai-opera-dec2026",
-      "startDate": "2026-12-07",
-      "endDate": "2026-12-18",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-16",
+      "eventDate": "2026-12-16",
       "category": "lifestyle",
       "categoryLabel": "Culture & VIP Access",
-      "badge": "Dubai Opera • Official",
+      "badge": "Tonight • Dec 16",
       "badgeTone": "emerald",
-      "title": "Dubai Opera December Highlights: UAE National Orchestra & Denis Matsuev",
-      "chips": ["Dec 8 • From AED 200", "Dec 10 • Macias/Manoukian", "Dec 16 • Denis Matsuev"],
-      "description": "Book VIP box or stalls access via Dubai Opera: UAE National Orchestra Winter Concert (Tue Dec 8, Main Auditorium, from AED 200), Enrico Macias / Guy Manoukian (Thu Dec 10, from AED 330), and acclaimed pianist Denis Matsuev's Classics & Jazz gala with guest soloists (Wed Dec 16). Pair with pre-theatre Downtown dining."
+      "title": "Dubai Opera Tonight: Denis Matsuev Classics & Jazz Gala",
+      "chips": ["Wed Dec 16 • Main Auditorium", "VIP Box & Stalls", "Downtown Dubai"],
+      "description": "Acclaimed virtuoso pianist Denis Matsuev leads a Classics & Jazz gala with guest soloists at Dubai Opera's Main Auditorium on Wednesday, December 16. Ask our concierge desk to arrange VIP box or stalls tickets paired with pre-theatre Downtown dining."
     },
     {
       "id": "lifestyle-difc-roofline-art",
@@ -235,15 +236,16 @@
     },
     {
       "id": "pick-opera-winter-concert",
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-12",
       "endDate": "2026-12-16",
+      "eventDate": "2026-12-16",
       "category": "picks",
       "categoryLabel": "Proactive Desk Picks",
       "badge": "Desk Pitch #3 • Culture",
       "badgeTone": "emerald",
-      "title": "Dubai Opera Concert + CÉ LA VI or L'Avenue by Costes Pairing",
-      "chips": ["Dec 8 Orchestra", "Dec 16 Matsuev", "Downtown Chauffeur"],
-      "description": "Proactively offer executive and leisure guests tickets to UAE National Orchestra Winter Concert (Dec 8), Enrico Macias / Guy Manoukian (Dec 10), or Denis Matsuev (Dec 16) at Dubai Opera, paired with skyline dining at CÉ LA VI (Address Sky View) or Parisian classics at L'Avenue by Costes."
+      "title": "Dubai Opera Denis Matsuev Gala + CÉ LA VI or L'Avenue by Costes Pairing",
+      "chips": ["Dec 16 Matsuev", "Downtown Chauffeur", "Pre-Theatre Dining"],
+      "description": "Offer guests tickets to Denis Matsuev's Classics & Jazz gala (Dec 16) at Dubai Opera, paired with skyline dining at CÉ LA VI (Address Sky View) or Parisian classics at L'Avenue by Costes."
     },
     {
       "id": "pick-tapasake-difc-evening",
@@ -253,9 +255,9 @@
       "categoryLabel": "Proactive Desk Picks",
       "badge": "Desk Pitch #4 • Evening",
       "badgeTone": "neutral",
-      "title": "Reopened Tapasake (One Za'abeel) or Kima Izakaya + ROOFLINE Walk",
+      "title": "Tapasake (One Za'abeel) or Kima Izakaya + ROOFLINE Gallery Walk",
       "chips": ["27th Fl Cantilever", "DIFC Executive Dinner", "Smart Elegant"],
-      "description": "Ideal for GITEX executives returning from Expo City: pitch Nikkei dining at newly reopened Tapasake (27th floor, One&Only One Za'abeel) or contemporary Japanese at Kima Izakaya paired with DIFC's ROOFLINE art installations."
+      "description": "Pair Nikkei dining and skyline views at Tapasake (27th floor, One&Only One Za'abeel) or contemporary Japanese at Kima Izakaya with an evening stroll through DIFC's ROOFLINE sculptural art installations."
     }
   ],
   "evergreenCompliance": [

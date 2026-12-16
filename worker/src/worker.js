@@ -16,11 +16,8 @@ var __name2 = /* @__PURE__ */ __name((target, value) => __defProp2(target, "name
 var __defProp22 = Object.defineProperty;
 var __name22 = /* @__PURE__ */ __name2((target, value) => __defProp22(target, "name", { value, configurable: true }), "__name");
 var PUBLIC_FEEDS = [
-  { url: "https://gulfnews.com/rss/uae", source: "Gulf News UAE / Civic & Transit" },
-  { url: "https://gulfnews.com/rss/uae/transport", source: "Gulf News Transport / RTA" },
   { url: "https://whatson.ae/feed/", source: "What's On Dubai" },
-  { url: "https://www.timeoutdubai.com/feed", source: "Time Out Dubai" },
-  { url: "https://www.emirates247.com/cmlink/en/rss-feed-1.4694", source: "Emirates 24/7" }
+  { url: "https://www.khaleejtimes.com/api/v1/collections/uae.rss", source: "Khaleej Times UAE" }
 ];
 var MAX_FEED_BYTES = 512 * 1024;
 var MAX_UPSTREAM_BYTES = 1024 * 1024;
@@ -372,7 +369,7 @@ async function refreshAdvisories(env) {
       } else {
         const rawText = await readTextWithLimit(res, MAX_UPSTREAM_BYTES);
         const parsed = safeJsonParse(rawText);
-        const validated = validateAndNormalizePayload(parsed, { requireNonEmpty: true, defaults });
+        const validated = validateAndNormalizePayload(parsed, { requireNonEmpty: true, defaults, now });
         if (validated.ok) {
           payload = validated.payload;
           source = "upstream";
@@ -415,7 +412,7 @@ async function refreshAdvisories(env) {
     payload.meta.statusPill = `Verified ${timeDisplay} GST`;
   } else {
     payload.meta.dateDisplay = payload.meta.dateDisplay || dateDisplay;
-    payload.meta.statusPill = `Cached \u2022 Checked ${timeDisplay} GST`;
+    payload.meta.statusPill = "Curated for Today";
   }
   const ttlInfo = await putAdvisoriesWithTtl(env, payload);
   const summary = {
@@ -494,13 +491,17 @@ async function triggerGithubWorkflowDispatch(env) {
       return { dispatched: true, status: res.status };
     }
     const errText = (await res.text()).slice(0, 240);
+    const hint = res.status === 403
+      ? "Ensure GITHUB_DISPATCH_TOKEN has repository Actions: Read and write permission"
+      : undefined;
     console.error(JSON.stringify({
       message: "github workflow_dispatch failed",
       cron: GITHUB_DISPATCH_CRON,
       status: res.status,
-      error: errText
+      error: errText,
+      ...(hint ? { hint } : {})
     }));
-    return { dispatched: false, status: res.status, error: errText };
+    return { dispatched: false, status: res.status, error: errText, ...(hint ? { hint } : {}) };
   } catch (err) {
     console.error(JSON.stringify({
       message: "github workflow_dispatch crashed",
@@ -531,6 +532,10 @@ async function runMorningFailSafe(env) {
     }
     const curatedExisting = curateGuestPayload(existing, { now });
     const cleanPayload = curatedExisting.payload;
+    if (cleanPayload.advisories.length === 0) {
+      await refreshAdvisories(env);
+      return;
+    }
     cleanPayload.meta.dateDisplay = todayDisplay;
     cleanPayload.meta.statusPill = `Curated ${formatDubaiTime(now)} GST`;
     try {
@@ -543,9 +548,17 @@ async function runMorningFailSafe(env) {
         const gust = Math.round(w?.daily?.wind_gusts_10m_max?.[0] ?? 18);
         const wIdx = cleanPayload.advisories.findIndex((a) => String(a?.id || "").includes("weather"));
         if (wIdx !== -1) {
+          const cond = rain >= 50 ? "Showers Possible" : gust >= 38 ? "Breezy Coastal Skies" : "Fair Skies";
+          const eveningTip = tmin <= 21
+            ? "Carry a light jacket or wrap for outdoor dining and waterfront promenades."
+            : "Ideal conditions for beach clubs, poolside lounging, and evening terrace dining.";
+          const weatherCopy = `Expect ${cond.toLowerCase()} across Dubai today with a daytime high of ${tmax}°C, overnight low of ${tmin}°C, wind gusts up to ${gust} km/h, and ${rain}% rain chance. ${eveningTip}`;
+          cleanPayload.advisories[wIdx].title = `Dubai Weather: ${cond} (${tmax}°C High / ${tmin}°C Low)`;
           cleanPayload.advisories[wIdx].timing = `Today • ${tmax}°/${tmin}°C`;
           cleanPayload.advisories[wIdx].badge = `Today • ${tmax}°/${tmin}°C`;
           cleanPayload.advisories[wIdx].chips = [`High ${tmax}°C / Low ${tmin}°C`, `Wind ${gust} km/h`, `${rain}% Rain`];
+          cleanPayload.advisories[wIdx].whyWorthVisiting = weatherCopy;
+          cleanPayload.advisories[wIdx].description = weatherCopy;
         }
       }
     } catch {}
@@ -564,10 +577,33 @@ async function runMorningFailSafe(env) {
     }));
   }
 }
+var FAVICON_SVG_RAW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0C1018"/><rect x="6" y="6" width="88" height="88" rx="17" fill="none" stroke="#C8A45D" stroke-opacity="0.65" stroke-width="2"/><text x="50" y="63" font-size="36" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#C8A45D" font-family="Georgia,serif">DXB</text></svg>';
+function jsonOrHead(request, data, status = 200, extraHeaders = {}) {
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    ...extraHeaders
+  };
+  return withSecurityHeaders(new Response(request.method === "HEAD" ? null : JSON.stringify(data), {
+    status,
+    headers
+  }));
+}
 var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/favicon.ico") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        return withSecurityHeaders(new Response(request.method === "HEAD" ? null : FAVICON_SVG_RAW, {
+          status: 200,
+          headers: {
+            "content-type": "image/svg+xml; charset=utf-8",
+            "cache-control": "public, max-age=86400"
+          }
+        }));
+      }
       if (url.pathname === "/embed.js") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
@@ -598,39 +634,39 @@ var worker_default = {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
         }
-        return withSecurityHeaders(Response.json({
+        return jsonOrHead(request, {
           ok: true,
           status: "ok",
           service: "dubai-guest-guide",
           dateDisplay: formatDubaiDate()
-        }, { status: 200, headers: { "cache-control": "no-store" } }));
+        }, 200, { "cache-control": "no-store" });
       }
       if (url.pathname === "/readyz") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
         }
         if (!env.GUEST_UPDATES) {
-          return withSecurityHeaders(Response.json({
+          return jsonOrHead(request, {
             ok: false,
             status: "not_ready",
             error: "GUEST_UPDATES KV not bound"
-          }, { status: 503, headers: { "cache-control": "no-store" } }));
+          }, 503, { "cache-control": "no-store" });
         }
         try {
           const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
-          return withSecurityHeaders(Response.json({
+          return jsonOrHead(request, {
             ok: true,
             status: "ready",
             kv: "reachable",
             hasAdvisories: Boolean(kvRaw),
             dateDisplay: formatDubaiDate()
-          }, { status: 200, headers: { "cache-control": "no-store" } }));
+          }, 200, { "cache-control": "no-store" });
         } catch (err) {
-          return withSecurityHeaders(Response.json({
+          return jsonOrHead(request, {
             ok: false,
             status: "not_ready",
             error: err instanceof Error ? err.message : String(err)
-          }, { status: 503, headers: { "cache-control": "no-store" } }));
+          }, 503, { "cache-control": "no-store" });
         }
       }
       if (url.pathname === "/data/advisories.json") {
@@ -705,6 +741,9 @@ var worker_default = {
         const result = await refreshAdvisories(env);
         const status = result.updated ? 200 : 500;
         return withSecurityHeaders(Response.json(result, { status }));
+      }
+      if (!env.ASSETS) {
+        return withSecurityHeaders(new Response("Not Found", { status: 404 }));
       }
       return withSecurityHeaders(await env.ASSETS.fetch(request));
     } catch (err) {

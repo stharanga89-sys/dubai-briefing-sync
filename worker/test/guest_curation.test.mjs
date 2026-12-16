@@ -322,4 +322,120 @@ test("Redesigned index.html enforces five-star editorial palette, single-row fil
       `Forbidden staff/technical copy '${forbidden}' found in guest index.html`
     );
   }
+  assert.ok(!html.includes('role="tablist"'), "Filter toggle button group must not use invalid role='tablist'");
 });
+
+test("Regression: rejects stale dated Active badges, corporate AI PR fluff, Jan-Dec year rollover ranges, and dated tips bypassing 72h gate", () => {
+  const dec16 = new Date("2026-12-16T09:00:00+04:00");
+  const { payload } = curateGuestPayload(
+    {
+      meta: { updatedAt: "2026-12-16T07:00:00+04:00" },
+      advisories: [
+        {
+          id: "rta-ai-gitex-fluff",
+          category: "transit",
+          badge: "6 Dec • Active",
+          title: "RTA: 13 Initiatives Harnessing AI to Advance Mobility at GITEX GLOBAL 2026",
+          description: "Dubai's RTA will take part in GITEX GLOBAL 2026 with 13 initiatives to advance mobility through AI and smart technologies."
+        },
+        {
+          id: "stale-badge-only",
+          category: "transit",
+          badge: "6 Dec • Active",
+          title: "Old December Road Notice",
+          description: "Temporary lane realignment from December 6."
+        },
+        {
+          id: "dated-dxb-buffer-alert",
+          category: "tips",
+          title: "DXB Airport Buffer Advisory",
+          publishedAt: "2026-12-10T07:00:00+04:00",
+          description: "Old airport buffer alert from 6 days ago."
+        },
+        {
+          id: "fresh-dining-dup",
+          category: "dining",
+          badge: "Open Tonight",
+          title: "ISHQ by Chef Nimish Bhatia",
+          description: "Intimate 22-seat tasting menu at Raffles Dubai."
+        },
+        {
+          id: "fresh-dining-dup",
+          category: "dining",
+          badge: "Open Tonight",
+          title: "ISHQ Duplicate Entry",
+          description: "Duplicate ID must be removed."
+        }
+      ]
+    },
+    { now: dec16 }
+  );
+
+  assert.equal(payload.advisories.length, 1);
+  assert.equal(payload.advisories[0].id, "fresh-dining-dup");
+
+  // Jan 2027 evaluating an undated "Dec 8–11" range must treat it as Dec 2026 (expired), not Dec 2027
+  const jan2027 = new Date("2027-01-03T10:00:00+04:00");
+  const rollover = curateGuestPayload(
+    {
+      meta: { updatedAt: "2027-01-03T07:00:00+04:00" },
+      advisories: [
+        {
+          id: "dec-range-rollover",
+          category: "culture",
+          badge: "Dec 8–11",
+          title: "December Pop-Up (Dec 8–11)",
+          description: "Ended in December."
+        }
+      ]
+    },
+    { now: jan2027 }
+  );
+  assert.equal(rollover.payload.advisories.length, 0);
+});
+
+test("Regression: urgentBanner preserves endDate across curation cycles and expires cleanly after endDate", () => {
+  const input = {
+    meta: {
+      updatedAt: "2026-12-16T07:00:00+04:00",
+      urgentBanner: {
+        active: true,
+        label: "Movement & Transfer Alert",
+        headline: "Al Wasl Road & Al Urouba Street Corridor Diversion",
+        summary: "Roadworks add +15–20 mins between Jumeirah and Downtown.",
+        detourAdvice: "Desk Action: Route chauffeurs via E11.",
+        endDate: "2026-12-31"
+      }
+    },
+    advisories: [
+      {
+        id: "dress-code",
+        category: "compliance",
+        title: "Evening Dress Code: Smart Elegant",
+        description: "Smart elegant attire from 18:00."
+      }
+    ]
+  };
+
+  const dec16 = curateGuestPayload(input, { now: new Date("2026-12-16T10:00:00+04:00") });
+  assert.equal(dec16.payload.meta.urgentBanner.active, true);
+  assert.equal(dec16.payload.meta.urgentBanner.endDate, "2026-12-31");
+
+  // Re-curating the stored KV payload on Jan 1, 2027 must deactivate the expired banner
+  const jan1 = curateGuestPayload(dec16.payload, { now: new Date("2027-01-01T08:00:00+04:00") });
+  assert.equal(jan1.payload.meta.urgentBanner.active, false);
+});
+
+test("Regression: HEAD /healthz, HEAD /readyz return empty 200 and GET /favicon.ico returns SVG icon", async () => {
+  const env = createMockEnv({ kvValue: '{"advisories":[]}' });
+  for (const probe of ["/healthz", "/readyz"]) {
+    const res = await worker.fetch(new Request(`${BASE}${probe}`, { method: "HEAD" }), env);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), "");
+  }
+  const fav = await worker.fetch(new Request(`${BASE}/favicon.ico`), env);
+  assert.equal(fav.status, 200);
+  assert.match(fav.headers.get("content-type"), /^image\/svg\+xml/);
+  assert.ok((await fav.text()).includes("<svg"));
+});
+
