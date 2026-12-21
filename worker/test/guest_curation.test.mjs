@@ -437,5 +437,24 @@ test("Regression: HEAD /healthz, HEAD /readyz return empty 200 and GET /favicon.
   assert.equal(fav.status, 200);
   assert.match(fav.headers.get("content-type"), /^image\/svg\+xml/);
   assert.ok((await fav.text()).includes("<svg"));
+
+  const precomposed = await worker.fetch(new Request(`${BASE}/apple-touch-icon-precomposed.png`), env);
+  assert.equal(precomposed.status, 200);
+
+  const prRes = curateGuestPayload(
+    {
+      meta: { updatedAt: "2026-12-21T07:00:00+04:00" },
+      advisories: [
+        {
+          id: "future-road-pr",
+          category: "transit",
+          title: "Dubai's Al Mustaqbal Street project to cut drive to DIFC, DWTC from 13 to 6 minutes",
+          description: "Multi-year road corridor project planned to cut travel time to DIFC."
+        }
+      ]
+    },
+    { now: new Date("2026-12-21T09:00:00+04:00") }
+  );
+  assert.equal(prRes.payload.advisories.length, 0);
 });
 

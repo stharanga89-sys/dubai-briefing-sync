@@ -71,7 +71,10 @@ _NOISE_RE = re.compile(
     r"narrative\s+of\s+the\s+union|concludes\s+national\s+month|2027\s+retail\s+calendar|"
     r"certified\s+female|automotive\s+technician|workers\s+could\s+get|"
     r"initiatives\s+harnessing\s+ai|smart\s+technologies|takes?\s+part\s+in\s+gitex|"
-    r"will\s+take\s+part\s+in\s+gitex|digital\s+transformation|sustainability\s+report)\b",
+    r"will\s+take\s+part\s+in\s+gitex|digital\s+transformation|sustainability\s+report|"
+    r"project\s+to\s+cut\s+drive|will\s+cut\s+travel\s+time|to\s+slash\s+travel\s+time|"
+    r"to\s+cut\s+commute|contract\s+awarded\s+for|development\s+project\s+awarded|"
+    r"master\s+plan\s+unveiled|vfs\s+global|visa,\s*attestation|attestation)\b",
     re.I,
 )
 

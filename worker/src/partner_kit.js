@@ -22,6 +22,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
   <meta name="robots" content="noindex, nofollow" />
   <title>Hotel Partner Kit — Your Live Dubai Concierge Guide</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />

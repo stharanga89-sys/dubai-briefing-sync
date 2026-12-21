@@ -265,10 +265,10 @@ def is_similar_advisory(a_title: str, a_desc: str, b_title: str, b_desc: str) ->
         if overlap >= 3:
             return True
 
-    # Shared distinctive topic anchors (e.g. GITEX, Global Village, DSF, Al Wasl, Madinat, Ossiano)
+    # Shared distinctive topic anchors (e.g. GITEX, Global Village, DSF, Al Wasl, Madinat)
     anchors = (
         "gitex", "global village", "al wasl", "sheikh rashid", "madinat",
-        "ossiano", "jebel jais", "marks spencer", "ocean basket", "drone show",
+        "jebel jais", "marks spencer", "ocean basket", "drone show",
         "al qudra", "bluewaters", "dubai festival city", "expo city",
     )
     a_blob = ascii_fold(f"{a_title} {a_desc}")

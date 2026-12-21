@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dubai-guest-guide-v7';
-const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'dubai-guest-guide-v8';
+const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/apple-touch-icon.png'];
 const BYPASS_PREFIXES = ['/api/', '/data/', '/healthz', '/readyz', '/embed.js', '/partner-kit'];
 
 self.addEventListener('install', (event) => {

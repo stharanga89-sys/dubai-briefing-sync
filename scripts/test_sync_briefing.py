@@ -94,6 +94,41 @@ class SyncBriefingTests(unittest.TestCase):
         self.assertNotIn("launches Dec 11", blob)
         self.assertNotIn("From Dec 14", blob)
 
+    def test_monday_and_sunday_compile_retains_ossiano_card(self) -> None:
+        for day in (dt.date(2026, 12, 20), dt.date(2026, 12, 21)):
+            gst_now = dt.datetime(day.year, day.month, day.day, 7, 0, tzinfo=GST_TZ)
+            payload = sb.compile_briefing(
+                gst_now=gst_now,
+                baseline={},
+                curated=self.curated,
+                reports=[SourceReport(source="Test", url="", ok=True)],
+            )
+            dining_ids = [c["id"] for c in payload["advisories"] if c["category"] == "dining"]
+            self.assertIn("ossiano-underwater-reopens", dining_ids, f"Ossiano missing on {day.isoformat()}")
+            self.assertEqual(len(dining_ids), 5)
+
+    def test_noise_filter_blocks_future_road_construction_pr(self) -> None:
+        blob = "dubai's al mustaqbal street project to cut drive to difc, dwtc from 13 to 6 minutes"
+        self.assertIsNotNone(_NOISE_RE.search(blob))
+
+    def test_is_baseline_fresh_for_today_guard(self) -> None:
+        today = dt.date(2026, 12, 21)
+        fresh = {
+            "meta": {"updatedAt": "2026-12-21T02:45:27Z", "emptyFallback": False},
+            "advisories": [{"id": f"a{i}"} for i in range(5)],
+        }
+        stale = {
+            "meta": {"updatedAt": "2026-12-20T02:45:27Z", "emptyFallback": False},
+            "advisories": [{"id": f"a{i}"} for i in range(5)],
+        }
+        empty = {
+            "meta": {"updatedAt": "2026-12-21T02:45:27Z", "emptyFallback": True},
+            "advisories": [],
+        }
+        self.assertTrue(sb._is_baseline_fresh_for_today(fresh, today))
+        self.assertFalse(sb._is_baseline_fresh_for_today(stale, today))
+        self.assertFalse(sb._is_baseline_fresh_for_today(empty, today))
+
 
 if __name__ == "__main__":
     unittest.main()

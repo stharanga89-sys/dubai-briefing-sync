@@ -2,10 +2,9 @@ name: Daily Dubai Concierge Briefing Sync
 
 on:
   schedule:
-    # Aligned with 24-hour KV TTL (86400s) and 06:58 AM GST Cloudflare Edge fail-safe:
-    # 02:45 UTC = 06:45 AM GST (primary full 6-source sync before 07:00 shift handover)
-    # 03:15 UTC = 07:15 AM GST (idempotent backup sync)
-    - cron: '45 2 * * *'
+    # Single redundant backup schedule (03:15 UTC = 07:15 AM GST) in case Cloudflare's
+    # exact-second 06:45 AM GST workflow_dispatch trigger ever fails; automatically skips
+    # publishing when live KV is already synced for today's Dubai date.
     - cron: '15 3 * * *'
   workflow_dispatch:
     inputs:
@@ -42,4 +41,5 @@ jobs:
           ADVISORIES_READ_URL: https://dubai-guest-guide.stharanga89.workers.dev/data/advisories.json
           ADVISORIES_PUBLISH_URL: https://dubai-guest-guide.stharanga89.workers.dev/api/advisories
           DRY_RUN: ${{ inputs.dry_run || false }}
+          SKIP_IF_FRESH: ${{ github.event_name == 'schedule' }}
         run: python3 scripts/sync_briefing.py

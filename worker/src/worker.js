@@ -592,6 +592,16 @@ var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/apple-touch-icon-precomposed.png") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
+        }
+        if (!env.ASSETS) {
+          return withSecurityHeaders(new Response("Not Found", { status: 404 }));
+        }
+        const iconUrl = new URL("/apple-touch-icon.png", url.origin);
+        return withSecurityHeaders(await env.ASSETS.fetch(new Request(iconUrl, { method: request.method })));
+      }
       if (url.pathname === "/favicon.ico") {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));

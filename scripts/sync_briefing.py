@@ -147,11 +147,11 @@ def _build_airport_card(today: dt.date, has_urgent_traffic: bool) -> dict[str, A
     }
 
 
-def _dedup_append(target: list[dict[str, Any]], card: dict[str, Any]) -> bool:
+def _dedup_append(target: list[dict[str, Any]], card: dict[str, Any], *, fuzzy: bool = True) -> bool:
     for existing in target:
         if existing.get("id") == card.get("id"):
             return False
-        if is_similar_advisory(
+        if fuzzy and is_similar_advisory(
             existing.get("title", ""),
             existing.get("description", ""),
             card.get("title", ""),
@@ -471,7 +471,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "transit" and _is_in_window(item, today):
             if len(transit_cards) < MAX_TRANSIT_CARDS:
-                _dedup_append(transit_cards, _strip_curated_fields(item, today))
+                _dedup_append(transit_cards, _strip_curated_fields(item, today), fuzzy=False)
 
     has_weather_card = any(
         k in c.get("id", "") for c in transit_cards for k in ("weather", "fog", "ncm", "rain")
@@ -496,7 +496,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "dining" and _is_in_window(item, today):
             if len(dining_cards) < MAX_DINING_CARDS:
-                _dedup_append(dining_cards, _strip_curated_fields(item, today))
+                _dedup_append(dining_cards, _strip_curated_fields(item, today), fuzzy=False)
     for cand in live_dining:
         if len(dining_cards) >= MAX_DINING_CARDS:
             break
@@ -508,7 +508,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "lifestyle" and _is_in_window(item, today):
             if len(lifestyle_cards) < MAX_LIFESTYLE_CARDS:
-                _dedup_append(lifestyle_cards, _strip_curated_fields(item, today))
+                _dedup_append(lifestyle_cards, _strip_curated_fields(item, today), fuzzy=False)
     for cand in live_lifestyle:
         if len(lifestyle_cards) >= MAX_LIFESTYLE_CARDS:
             break
@@ -519,7 +519,7 @@ def compile_briefing(
     for item in curated.get("activeAdvisories") or []:
         if item.get("category") == "picks" and _is_in_window(item, today):
             if len(picks_cards) < MAX_PICKS_CARDS:
-                _dedup_append(picks_cards, _strip_curated_fields(item, today))
+                _dedup_append(picks_cards, _strip_curated_fields(item, today), fuzzy=False)
 
     # 6. Evergreen Desk Rules (compliance)
     compliance_cards = [_strip_curated_fields(c, today) for c in (curated.get("evergreenCompliance") or [])]
@@ -581,12 +581,36 @@ def validate_payload(payload: dict[str, Any]) -> None:
             raise ValueError(f"Advisory #{idx} 'chips' must be a list")
 
 
+def _is_baseline_fresh_for_today(baseline: dict[str, Any], today: dt.date) -> bool:
+    """Return True if the live KV baseline already contains a non-empty briefing updated today (GST)."""
+    if not isinstance(baseline, dict):
+        return False
+    meta = baseline.get("meta")
+    advisories = baseline.get("advisories")
+    if not isinstance(meta, dict) or not isinstance(advisories, list) or len(advisories) < 4:
+        return False
+    if meta.get("emptyFallback"):
+        return False
+    updated_raw = str(meta.get("updatedAt") or "").strip()
+    if not updated_raw:
+        return False
+    try:
+        updated_dt = dt.datetime.fromisoformat(updated_raw.replace("Z", "+00:00"))
+        if updated_dt.tzinfo is None:
+            updated_dt = updated_dt.replace(tzinfo=dt.timezone.utc)
+        gst_tz = dt.timezone(dt.timedelta(hours=4))
+        return updated_dt.astimezone(gst_tz).date() == today
+    except ValueError:
+        return False
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Dubai Concierge Intelligence Daily Operational Briefing Sync")
     parser.add_argument("--read-url", default=os.environ.get("ADVISORIES_READ_URL", DEFAULT_READ_URL))
     parser.add_argument("--publish-url", default=os.environ.get("ADVISORIES_PUBLISH_URL", DEFAULT_PUBLISH_URL))
     parser.add_argument("--curated-file", default=str(DEFAULT_CURATED_PATH))
     parser.add_argument("--dry-run", action="store_true", default=_env_bool("DRY_RUN", False))
+    parser.add_argument("--skip-if-fresh", action="store_true", default=_env_bool("SKIP_IF_FRESH", False))
     parser.add_argument("--output-json", default="")
     parser.add_argument("--date", default="", help="Optional YYYY-MM-DD GST date override for dry-run testing")
     return parser.parse_args()
@@ -606,6 +630,12 @@ def main() -> int:
     print(f"=== Dubai Concierge Desk Operational Briefing ({format_dubai_date(gst_now)} {format_dubai_time(gst_now)} GST) ===")
 
     baseline = _fetch_baseline(args.read_url)
+    if args.skip_if_fresh and _is_baseline_fresh_for_today(baseline, today):
+        updated_at = baseline.get("meta", {}).get("updatedAt", "today")
+        msg = f"Live briefing already synced for {today.isoformat()} (updatedAt={updated_at}) — skipping redundant backup run."
+        print(msg)
+        _write_step_summary(f"## Backup Schedule Skipped\n\n- {msg}")
+        return 0
     curated = _load_curated(Path(args.curated_file))
 
     monitors = [

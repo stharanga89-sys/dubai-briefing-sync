@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/favicon.ico", "/healthz", "/readyz", "/embed.js", "/partner-kit", "/partner-kit/", "/data/advisories.json", "/api/*"]
+    "run_worker_first": ["/apple-touch-icon-precomposed.png", "/favicon.ico", "/healthz", "/readyz", "/embed.js", "/partner-kit", "/partner-kit/", "/data/advisories.json", "/api/*"]
   },
   "ai": {
     "binding": "AI"
