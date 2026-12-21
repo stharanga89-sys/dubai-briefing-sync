@@ -5,8 +5,12 @@
 export const DEFAULT_LANGUAGE = "en";
 export const NON_DEFAULT_LANGUAGES = Object.freeze(["ar", "ru", "fr", "zh"]);
 export const TRANSLATION_KV_TTL_SECONDS = 86400;
+export const TRANSLATION_MODELS = Object.freeze([
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/google/gemma-4-26b-a4b-it"
+]);
 const TRANSLATION_CHUNK_SIZE = 8;
-const DEFAULT_AI_TIMEOUT_MS = 12000;
+const DEFAULT_AI_TIMEOUT_MS = 18000;
 
 export const SUPPORTED_LANGUAGES = Object.freeze({
   en: Object.freeze({
@@ -278,8 +282,16 @@ export function applyStaticLocalization(curatedPayload, lang, now = new Date()) 
   };
 }
 
-function parseJsonObjectFromAiText(rawText) {
-  const text = String(rawText || "");
+function parseJsonObjectFromAiResponse(aiRes) {
+  if (!aiRes || typeof aiRes !== "object") return null;
+  if (aiRes.response && typeof aiRes.response === "object" && !Array.isArray(aiRes.response)) {
+    return aiRes.response;
+  }
+  const text = String(
+    (typeof aiRes.response === "string" ? aiRes.response : "") ||
+    aiRes?.choices?.[0]?.message?.content ||
+    ""
+  );
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start === -1 || end === -1 || end <= start) return null;
@@ -336,19 +348,26 @@ Rules:
 Input JSON:
 ${JSON.stringify(inputObj)}`;
 
-  const aiRes = await runWithTimeout(
-    env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-      messages: [{ role: "user", content: prompt }],
-      max_tokens: 2500
-    }),
-    timeoutMs
-  );
-
-  const parsed = parseJsonObjectFromAiText(aiRes?.response);
-  if (!parsed || !Array.isArray(parsed.advisories)) {
-    throw new Error("Workers AI returned invalid translation JSON structure");
+  let lastErr = null;
+  for (const model of TRANSLATION_MODELS) {
+    try {
+      const aiRes = await runWithTimeout(
+        env.AI.run(model, {
+          messages: [{ role: "user", content: prompt }],
+          max_tokens: 2800
+        }),
+        timeoutMs
+      );
+      const parsed = parseJsonObjectFromAiResponse(aiRes);
+      if (parsed && Array.isArray(parsed.advisories)) {
+        return parsed;
+      }
+      lastErr = new Error(`Model ${model} returned invalid translation JSON structure`);
+    } catch (err) {
+      lastErr = err;
+    }
   }
-  return parsed;
+  throw lastErr || new Error("Workers AI translation failed");
 }
 
 /**

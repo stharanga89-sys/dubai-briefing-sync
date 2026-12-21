@@ -359,3 +359,60 @@ test("computePayloadHash changes deterministically when advisory content changes
   const h3 = await computePayloadHash(base);
   assert.notEqual(h1, h3);
 });
+
+test("Workers AI translation accepts both pre-parsed object responses and OpenAI choices responses with model fallback", async () => {
+  const seenModels = [];
+  const mock = createMockEnv({
+    kvData: createFreshPayload(),
+    aiHandler: (model) => {
+      seenModels.push(model);
+      if (seenModels.length === 1) {
+        throw new Error("Primary model transient 503");
+      }
+      return {
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                urgentBanner: {
+                  headline: "Déviation sur Al Wasl Road",
+                  summary: "Prévoyez 15 minutes supplémentaires entre Jumeirah et Downtown.",
+                  detourAdvice: "Demandez à votre chauffeur d'emprunter Sheikh Zayed Road."
+                },
+                advisories: [
+                  {
+                    id: "dubai-weather",
+                    timing: "Aujourd'hui • 25°/19°C",
+                    area: "Dubaï",
+                    title: "Ciel dégagé et brise douce au coucher du soleil",
+                    whyWorthVisiting: "Conditions idéales pour un déjeuner en bord de mer et un dîner en terrasse.",
+                    chips: ["Max 25°C / Min 19°C", "Veste légère ce soir"]
+                  },
+                  {
+                    id: "ishq-raffles",
+                    timing: "Ouvert ce soir • 19:00",
+                    area: "Za'abeel & Oud Metha",
+                    title: "ISHQ par le Chef Nimish Bhatia",
+                    whyWorthVisiting: "Menu dégustation indien intimiste de 22 couverts au Raffles Dubai.",
+                    chips: ["22 couverts", "Menu 799 AED"]
+                  }
+                ]
+              })
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  const res = await worker.fetch(new Request(`${BASE}/data/advisories.json?lang=fr`), mock.env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("x-translation-cache"), "ai-translated");
+  assert.equal(seenModels.length, 2);
+  assert.equal(seenModels[0], "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+  assert.equal(seenModels[1], "@cf/google/gemma-4-26b-a4b-it");
+  const data = await res.json();
+  assert.equal(data.meta.contentLang, "fr");
+  assert.equal(data.advisories[0].title, "Ciel dégagé et brise douce au coucher du soleil");
+});
+

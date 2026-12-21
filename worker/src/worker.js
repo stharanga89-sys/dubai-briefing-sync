@@ -304,17 +304,26 @@ Return ONLY valid JSON (no markdown):
 }
 Include 6-9 high-signal guest items from these feeds:
 ${JSON.stringify(headlines.slice(0, 18))}`;
-  const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+  const aiRes = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
     messages: [{ role: "user", content: prompt }],
     max_tokens: 2e3
   });
-  const text = String(aiRes?.response || "");
-  const jsonStart = text.indexOf("{");
-  const jsonEnd = text.lastIndexOf("}");
-  if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
-    throw new Error("No JSON object found in Workers AI response");
+  let parsed = null;
+  if (aiRes?.response && typeof aiRes.response === "object" && !Array.isArray(aiRes.response)) {
+    parsed = aiRes.response;
+  } else {
+    const text = String(
+      (typeof aiRes?.response === "string" ? aiRes.response : "") ||
+      aiRes?.choices?.[0]?.message?.content ||
+      ""
+    );
+    const jsonStart = text.indexOf("{");
+    const jsonEnd = text.lastIndexOf("}");
+    if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
+      throw new Error("No JSON object found in Workers AI response");
+    }
+    parsed = safeJsonParse(text.slice(jsonStart, jsonEnd + 1));
   }
-  const parsed = safeJsonParse(text.slice(jsonStart, jsonEnd + 1));
   if (!parsed) throw new Error("Workers AI returned malformed JSON");
   const now = /* @__PURE__ */ new Date();
   const validated = validateAndNormalizePayload(parsed, { requireNonEmpty: true, now });
