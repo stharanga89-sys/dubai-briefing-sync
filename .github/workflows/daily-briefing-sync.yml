@@ -13,6 +13,16 @@ on:
         required: false
         type: boolean
         default: false
+      force_publish:
+        description: 'Force publish even if KV already has today''s briefing'
+        required: false
+        type: boolean
+        default: false
+      prewarm_languages:
+        description: 'Pre-warm Arabic, Russian, French & Mandarin translation caches after publish'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -40,6 +50,10 @@ jobs:
           CONCIERGE_TOKEN: ${{ secrets.CONCIERGE_TOKEN }}
           ADVISORIES_READ_URL: https://dubai-guest-guide.stharanga89.workers.dev/data/advisories.json
           ADVISORIES_PUBLISH_URL: https://dubai-guest-guide.stharanga89.workers.dev/api/advisories
+          ADVISORIES_PREWARM_URL: https://dubai-guest-guide.stharanga89.workers.dev/api/prewarm
           DRY_RUN: ${{ inputs.dry_run || false }}
+          FORCE_PUBLISH: ${{ inputs.force_publish || false }}
+          PREWARM_LANGUAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.prewarm_languages == false && 'false' || 'true' }}
           SKIP_IF_FRESH: ${{ github.event_name == 'schedule' }}
+          TRIGGER_SOURCE: ${{ github.event_name }}
         run: python3 scripts/sync_briefing.py

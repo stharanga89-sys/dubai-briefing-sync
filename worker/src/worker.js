@@ -6,6 +6,17 @@ import {
   EVERGREEN_FALLBACK_CARD,
   GUEST_CATEGORY_LABELS
 } from "./guest_curation.js";
+import {
+  DEFAULT_LANGUAGE,
+  NON_DEFAULT_LANGUAGES,
+  SUPPORTED_LANGUAGES,
+  LOCALE_STRINGS,
+  computePayloadHash,
+  formatLocalizedDubaiDate,
+  normalizeLanguageCode,
+  resolveLanguage,
+  translateCuratedPayload
+} from "./i18n.js";
 
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -22,6 +33,8 @@ var PUBLIC_FEEDS = [
 var MAX_FEED_BYTES = 512 * 1024;
 var MAX_UPSTREAM_BYTES = 1024 * 1024;
 var ADVISORIES_KV_TTL_SECONDS = 86400;
+var SYNC_STATUS_KV_KEY = "sync_status_json";
+var SYNC_STATUS_TTL_SECONDS = 172800;
 var CATEGORY_LABELS = {
   today: "Today & Tonight",
   dining: "Dining & Beach",
@@ -430,17 +443,74 @@ async function refreshAdvisories(env) {
 __name(refreshAdvisories, "refreshAdvisories");
 __name2(refreshAdvisories, "refreshAdvisories");
 __name22(refreshAdvisories, "refreshAdvisories");
-async function putAdvisoriesWithTtl(env, payload) {
+async function putAdvisoriesWithTtl(env, payload, syncMeta = null) {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + ADVISORIES_KV_TTL_SECONDS * 1e3).toISOString();
   payload.meta = payload.meta || {};
   payload.meta.updatedAt = now.toISOString();
   payload.meta.expiresAt = expiresAt;
   payload.meta.ttlSeconds = ADVISORIES_KV_TTL_SECONDS;
+  const contentHash = await computePayloadHash(payload);
+  payload.meta.contentHash = contentHash;
   await env.GUEST_UPDATES.put("advisories_json", JSON.stringify(payload), {
     expirationTtl: ADVISORIES_KV_TTL_SECONDS
   });
-  return { ttlSeconds: ADVISORIES_KV_TTL_SECONDS, expiresAt };
+  if (typeof env.GUEST_UPDATES.put === "function") {
+    const statusRecord = {
+      syncedAt: now.toISOString(),
+      dubaiDateIso: payload.meta.dubaiDateIso || "",
+      dateDisplay: payload.meta.dateDisplay || formatDubaiDate(now),
+      advisoryCount: Array.isArray(payload.advisories) ? payload.advisories.length : 0,
+      contentHash,
+      ...(syncMeta && typeof syncMeta === "object" ? syncMeta : {})
+    };
+    try {
+      await env.GUEST_UPDATES.put(SYNC_STATUS_KV_KEY, JSON.stringify(statusRecord), {
+        expirationTtl: SYNC_STATUS_TTL_SECONDS
+      });
+    } catch (err) {
+      console.warn(JSON.stringify({ message: "sync_status_json write failed", error: err instanceof Error ? err.message : String(err) }));
+    }
+  }
+  return { ttlSeconds: ADVISORIES_KV_TTL_SECONDS, expiresAt, contentHash };
+}
+function extractSafeSyncMeta(rawBody) {
+  const rawMeta = rawBody && typeof rawBody.meta === "object" && rawBody.meta ? rawBody.meta : {};
+  const incoming = rawMeta.syncMeta && typeof rawMeta.syncMeta === "object" ? rawMeta.syncMeta : {};
+  const out = {};
+  if (typeof incoming.sourcesOk === "number" && Number.isFinite(incoming.sourcesOk)) {
+    out.sourcesOk = incoming.sourcesOk;
+  } else if (typeof rawMeta.sourcesOk === "string") {
+    const m = rawMeta.sourcesOk.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (m) {
+      out.sourcesOk = Number(m[1]);
+      out.sourcesTotal = Number(m[2]);
+    }
+  }
+  if (typeof incoming.sourcesTotal === "number" && Number.isFinite(incoming.sourcesTotal)) {
+    out.sourcesTotal = incoming.sourcesTotal;
+  }
+  if (Array.isArray(incoming.degradedSources)) {
+    out.degradedSources = incoming.degradedSources.map((s) => String(s).slice(0, 60)).slice(0, 12);
+  }
+  if (typeof incoming.durationMs === "number" && Number.isFinite(incoming.durationMs)) {
+    out.durationMs = Math.max(0, Math.round(incoming.durationMs));
+  }
+  if (typeof incoming.triggerSource === "string" && incoming.triggerSource.trim()) {
+    out.triggerSource = incoming.triggerSource.trim().slice(0, 40);
+  }
+  return out;
+}
+function buildWeakEtag(lang, contentLang, contentHash) {
+  return `W/"${lang}-${contentLang}-${contentHash}"`;
+}
+function matchesIfNoneMatch(headerValue, currentEtag) {
+  if (!headerValue || !currentEtag) return false;
+  const trimmed = String(headerValue).trim();
+  if (trimmed === "*") return true;
+  const normalize = (tag) => tag.trim().replace(/^W\//i, "");
+  const target = normalize(currentEtag);
+  return trimmed.split(",").some((candidate) => normalize(candidate) === target);
 }
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
@@ -562,7 +632,10 @@ async function runMorningFailSafe(env) {
         }
       }
     } catch {}
-    const ttlInfo = await putAdvisoriesWithTtl(env, cleanPayload);
+    const ttlInfo = await putAdvisoriesWithTtl(env, cleanPayload, { triggerSource: "edge-failsafe" });
+    if (env.AI) {
+      await translateCuratedPayload(env, cleanPayload, "ar", { now }).catch(() => {});
+    }
     console.log(JSON.stringify({
       message: "scheduled fail-safe rolled dateDisplay forward",
       cron: FAILSAFE_CRON,
@@ -663,14 +736,30 @@ var worker_default = {
           }, 503, { "cache-control": "no-store" });
         }
         try {
-          const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
-          return jsonOrHead(request, {
+          const [kvRaw, syncStatusRaw] = await Promise.all([
+            env.GUEST_UPDATES.get("advisories_json", "text"),
+            env.GUEST_UPDATES.get(SYNC_STATUS_KV_KEY, "text").catch(() => null)
+          ]);
+          const parsedKv = safeJsonParse(kvRaw);
+          const syncHealth = safeJsonParse(syncStatusRaw);
+          const body = {
             ok: true,
             status: "ready",
             kv: "reachable",
             hasAdvisories: Boolean(kvRaw),
-            dateDisplay: formatDubaiDate()
-          }, 200, { "cache-control": "no-store" });
+            dateDisplay: formatDubaiDate(),
+            supportedLanguages: Object.keys(SUPPORTED_LANGUAGES)
+          };
+          if (parsedKv && typeof parsedKv === "object") {
+            if (Array.isArray(parsedKv.advisories)) body.advisoryCount = parsedKv.advisories.length;
+            if (parsedKv.meta?.updatedAt) body.lastUpdatedAt = parsedKv.meta.updatedAt;
+            if (parsedKv.meta?.dubaiDateIso) body.dubaiDateIso = parsedKv.meta.dubaiDateIso;
+            if (parsedKv.meta?.contentHash) body.contentHash = parsedKv.meta.contentHash;
+          }
+          if (syncHealth && typeof syncHealth === "object") {
+            body.syncHealth = syncHealth;
+          }
+          return jsonOrHead(request, body, 200, { "cache-control": "no-store" });
         } catch (err) {
           return jsonOrHead(request, {
             ok: false,
@@ -683,6 +772,8 @@ var worker_default = {
         if (request.method !== "GET" && request.method !== "HEAD") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "GET, HEAD" } }));
         }
+        const now = /* @__PURE__ */ new Date();
+        const lang = resolveLanguage(url.searchParams.get("lang"), request.headers.get("accept-language"));
         const defaults = await getBaselineDefaults(env);
         let parsed = null;
         if (env.GUEST_UPDATES) {
@@ -692,21 +783,35 @@ var worker_default = {
             console.warn(JSON.stringify({ message: "corrupted KV advisories_json ignored, serving evergreen concierge fallback" }));
           }
         }
-        // Always apply strict Asia/Dubai freshness gate & 100% guest-useful filter on read;
+        // Always apply strict Asia/Dubai freshness gate & 100% guest-useful filter on read BEFORE translation;
         // never fall back to hardcoded stale sample items.
         const curated = curateGuestPayload(parsed || { meta: {}, advisories: [] }, {
-          now: /* @__PURE__ */ new Date(),
+          now,
           defaults
         });
+        const translated = await translateCuratedPayload(env, curated.payload, lang, { now });
+        const contentLang = translated.payload.meta.contentLang || DEFAULT_LANGUAGE;
+        const etag = buildWeakEtag(lang, contentLang, translated.contentHash);
         const respHeaders = {
           "content-type": "application/json; charset=utf-8",
-          "cache-control": "no-store",
-          "x-briefing-ttl": String(curated.payload.meta.ttlSeconds || ADVISORIES_KV_TTL_SECONDS)
+          "cache-control": "no-cache",
+          "content-language": lang,
+          "x-content-language": contentLang,
+          "x-translation-cache": translated.cacheStatus,
+          etag,
+          vary: "Accept-Language",
+          "x-briefing-ttl": String(translated.payload.meta.ttlSeconds || ADVISORIES_KV_TTL_SECONDS)
         };
-        if (curated.payload.meta.expiresAt) {
-          respHeaders["x-briefing-expires-at"] = String(curated.payload.meta.expiresAt);
+        if (translated.payload.meta.expiresAt) {
+          respHeaders["x-briefing-expires-at"] = String(translated.payload.meta.expiresAt);
         }
-        const bodyText = request.method === "HEAD" ? null : JSON.stringify(curated.payload);
+        if (matchesIfNoneMatch(request.headers.get("if-none-match"), etag)) {
+          return withSecurityHeaders(new Response(null, {
+            status: 304,
+            headers: respHeaders
+          }));
+        }
+        const bodyText = request.method === "HEAD" ? null : JSON.stringify(translated.payload);
         return withSecurityHeaders(new Response(bodyText, {
           status: 200,
           headers: respHeaders
@@ -733,12 +838,64 @@ var worker_default = {
         if (!validated.ok) {
           return withSecurityHeaders(Response.json({ error: validated.error }, { status: 400 }));
         }
-        const ttlInfo = await putAdvisoriesWithTtl(env, validated.payload);
+        const syncMeta = extractSafeSyncMeta(body);
+        const ttlInfo = await putAdvisoriesWithTtl(env, validated.payload, syncMeta);
         return withSecurityHeaders(Response.json({
           ok: true,
           count: validated.payload.advisories.length,
+          contentHash: ttlInfo.contentHash,
           ttlSeconds: ttlInfo.ttlSeconds,
           expiresAt: ttlInfo.expiresAt
+        }));
+      }
+      if (url.pathname === "/api/prewarm") {
+        if (request.method !== "POST") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } }));
+        }
+        if (!await verifyBearerToken(request, env)) {
+          return withSecurityHeaders(Response.json({ error: "Unauthorized" }, { status: 401 }));
+        }
+        if (!env.GUEST_UPDATES) {
+          return withSecurityHeaders(Response.json({ error: "GUEST_UPDATES KV binding missing" }, { status: 500 }));
+        }
+        let reqBody = {};
+        try {
+          const text = await request.text();
+          if (text.trim()) reqBody = JSON.parse(text);
+        } catch {
+          return withSecurityHeaders(Response.json({ error: "Invalid JSON request body" }, { status: 400 }));
+        }
+        const requestedLangs = Array.isArray(reqBody?.languages)
+          ? [...new Set(reqBody.languages.map((l) => normalizeLanguageCode(l)).filter((l) => l && l !== DEFAULT_LANGUAGE))]
+          : [...NON_DEFAULT_LANGUAGES];
+        const forceRefresh = Boolean(reqBody?.forceRefresh);
+        const now = /* @__PURE__ */ new Date();
+        const defaults = await getBaselineDefaults(env);
+        const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+        const parsed = safeJsonParse(kvRaw);
+        const curated = curateGuestPayload(parsed || { meta: {}, advisories: [] }, { now, defaults });
+        if (curated.payload.advisories.length === 0) {
+          return withSecurityHeaders(Response.json({
+            ok: false,
+            error: "No fresh advisories available to prewarm"
+          }, { status: 409 }));
+        }
+        const results = {};
+        let contentHash = await computePayloadHash(curated.payload);
+        for (const langCode of requestedLangs) {
+          const tr = await translateCuratedPayload(env, curated.payload, langCode, { now, forceRefresh });
+          contentHash = tr.contentHash;
+          results[langCode] = {
+            cacheStatus: tr.cacheStatus,
+            contentLang: tr.payload.meta.contentLang,
+            fallback: Boolean(tr.payload.meta.translationFallback)
+          };
+        }
+        return withSecurityHeaders(Response.json({
+          ok: true,
+          contentHash,
+          advisoryCount: curated.payload.advisories.length,
+          results
         }));
       }
       if (url.pathname === "/api/refresh") {
@@ -775,6 +932,9 @@ export {
   PUBLIC_FEEDS,
   EVERGREEN_FALLBACK_CARD,
   GUEST_CATEGORY_LABELS,
+  SUPPORTED_LANGUAGES,
+  LOCALE_STRINGS,
+  computePayloadHash,
   curateGuestPayload,
   decodeXmlEntities,
   evaluateGuestUtility,
@@ -783,8 +943,12 @@ export {
   extractFeedItems,
   formatDubaiDate,
   formatDubaiTime,
+  formatLocalizedDubaiDate,
   generateWithWorkersAI,
+  normalizeLanguageCode,
   refreshAdvisories,
+  resolveLanguage,
+  translateCuratedPayload,
   validateAndNormalizePayload,
   verifyBearerToken
 };

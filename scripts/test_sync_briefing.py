@@ -8,6 +8,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -15,7 +16,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import sync_briefing as sb
 from sources.civic_transit import _NOISE_RE
-from sources.common import AdvisoryCandidate, GST_TZ, SourceReport
+from sources.common import AdvisoryCandidate, GST_TZ, SourceReport, compute_payload_hash
 
 
 class SyncBriefingTests(unittest.TestCase):
@@ -128,6 +129,70 @@ class SyncBriefingTests(unittest.TestCase):
         self.assertTrue(sb._is_baseline_fresh_for_today(fresh, today))
         self.assertFalse(sb._is_baseline_fresh_for_today(stale, today))
         self.assertFalse(sb._is_baseline_fresh_for_today(empty, today))
+
+    def test_compile_briefing_emits_sync_meta_and_deterministic_hash(self) -> None:
+        gst_now = dt.datetime(2026, 12, 21, 7, 0, tzinfo=GST_TZ)
+        reports = [
+            SourceReport(source="Open-Meteo Weather", url="", ok=True, duration_ms=420),
+            SourceReport(source="Dubai Media Office", url="", ok=False, error="Timeout", duration_ms=2000),
+        ]
+        p1 = sb.compile_briefing(
+            gst_now=gst_now,
+            baseline={},
+            curated=self.curated,
+            reports=reports,
+            sync_duration_ms=2450,
+            trigger_source="workflow_dispatch",
+        )
+        p2 = sb.compile_briefing(
+            gst_now=gst_now,
+            baseline={},
+            curated=self.curated,
+            reports=reports,
+            sync_duration_ms=9999,
+            trigger_source="schedule",
+        )
+        sm = p1["meta"]["syncMeta"]
+        self.assertEqual(sm["sourcesOk"], 1)
+        self.assertEqual(sm["sourcesTotal"], 2)
+        self.assertEqual(sm["degradedSources"], ["Dubai Media Office"])
+        self.assertEqual(sm["durationMs"], 2450)
+        self.assertEqual(sm["triggerSource"], "workflow_dispatch")
+        self.assertEqual(len(sm["contentHash"]), 16)
+        self.assertEqual(sm["contentHash"], p2["meta"]["syncMeta"]["contentHash"])
+        p2["advisories"][0]["title"] = "Changed Title"
+        self.assertNotEqual(sm["contentHash"], compute_payload_hash(p2))
+
+    def test_verify_live_publish_and_prewarm_helpers(self) -> None:
+        today = dt.date(2026, 12, 21)
+        with mock.patch.object(
+            sb,
+            "fetch_json",
+            return_value={
+                "meta": {"emptyFallback": False, "dubaiDateIso": "2026-12-21", "contentHash": "abcdef1234567890"},
+                "advisories": [{"id": "a1"}],
+            },
+        ):
+            ok, note = sb._verify_live_publish("https://example.test/data/advisories.json", today)
+            self.assertTrue(ok)
+            self.assertIn("verified 1 live cards", note)
+
+        with mock.patch.object(
+            sb,
+            "fetch_json",
+            return_value={"meta": {"emptyFallback": True, "dubaiDateIso": "2026-12-21"}, "advisories": []},
+        ):
+            ok, _note = sb._verify_live_publish("https://example.test/data/advisories.json", today)
+            self.assertFalse(ok)
+
+        with mock.patch.object(
+            sb,
+            "post_json",
+            return_value=(200, json.dumps({"ok": True, "results": {"ar": {"cacheStatus": "ai-translated"}}})),
+        ):
+            pw_ok, pw_note = sb._prewarm_translations("https://example.test/api/prewarm", "tok", ("ar",))
+            self.assertTrue(pw_ok)
+            self.assertIn("ar=ai-translated", pw_note)
 
 
 if __name__ == "__main__":

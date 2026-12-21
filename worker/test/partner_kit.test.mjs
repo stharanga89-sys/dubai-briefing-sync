@@ -167,6 +167,21 @@ test("GET /embed.js runtime honors valid attributes and neutralizes XSS payloads
   assert.ok(!hostile.styleEl.textContent.includes("javascript:"), "CSS injection leaked into Shadow style");
   assert.match(hostile.styleEl.textContent, /background:#A9864B/, "Invalid hex must fall back to #A9864B");
   assert.equal(hostile.linkEl.children[1].textContent, "<img src=x onerror=alert(1)>");
+
+  // 3. Multi-language data-lang support (Arabic RTL default label + safe query encoding + hostile lang rejection)
+  const arDefault = runEmbedInFakeDom(js, {
+    "data-hotel": "Raffles Dubai",
+    "data-lang": "ar"
+  });
+  assert.equal(arDefault.linkEl.href, `${BASE}/?hotel=raffles-dubai&lang=ar`);
+  assert.equal(arDefault.linkEl.dir, "rtl");
+  assert.equal(arDefault.linkEl.children[1].textContent, "دليل الكونسيرج المباشر");
+
+  const hostileLang = runEmbedInFakeDom(js, {
+    "data-lang": "xx<script>alert(1)</script>"
+  });
+  assert.equal(hostileLang.linkEl.href, `${BASE}/`);
+  assert.equal(hostileLang.linkEl.children[1].textContent, "Live Concierge Guide");
 });
 
 test("POST /embed.js and POST /partner-kit return 405 Method Not Allowed", async () => {
@@ -195,6 +210,7 @@ test("GET /partner-kit returns 200 OK, HTML MIME type, required blocks, and zero
   assert.ok(html.includes("Copy Email Block"), "Missing 1-click Copy Email Block button");
   assert.ok(html.includes("Copy Floating Button"), "Missing 1-click Copy Floating Button button");
   assert.ok(html.includes("Copy Plain Button"), "Missing 1-click Copy Plain Button button");
+  assert.ok(html.includes('id="guestLang"'), "Missing Default Guest Language selector in /partner-kit");
   assert.ok(html.includes('role="presentation"'), "Email block must use table-based Gmail/Outlook layout");
   assert.ok(!html.includes("innerHTML"), "/partner-kit script must not use innerHTML");
 

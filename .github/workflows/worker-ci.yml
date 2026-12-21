@@ -49,10 +49,11 @@ jobs:
       - name: Check Worker ESM syntax, Wrangler config JSON & unit tests
         run: |
           node --input-type=module --check < src/guest_curation.js
+          node --input-type=module --check < src/i18n.js
           node --input-type=module --check < src/partner_kit.js
           node --input-type=module --check < src/worker.js
           node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8')); JSON.parse(require('fs').readFileSync('public/manifest.json','utf8')); JSON.parse(require('fs').readFileSync('../data/curated_advisories.json','utf8'));"
-          node --test test/partner_kit.test.mjs test/guest_curation.test.mjs
+          node --test test/partner_kit.test.mjs test/guest_curation.test.mjs test/i18n.test.mjs
           python3 ../scripts/test_sync_briefing.py -v
 
       - name: Wrangler production dry-run
@@ -97,10 +98,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --env production
 
-      - name: Live canary probes (/, /healthz, /readyz, /data/advisories.json, /embed.js, /partner-kit)
+      - name: Live canary probes (/, /healthz, /readyz, /data/advisories.json, ?lang=ar, /embed.js, /partner-kit)
         id: canary_probes
         run: |
-          for path in / /healthz /readyz /data/advisories.json /embed.js /partner-kit; do
+          for path in / /healthz /readyz /data/advisories.json '/data/advisories.json?lang=ar' /embed.js /partner-kit; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "https://dubai-guest-guide.stharanga89.workers.dev${path}")
             echo "GET ${path} -> HTTP ${code}"
             test "$code" = "200"

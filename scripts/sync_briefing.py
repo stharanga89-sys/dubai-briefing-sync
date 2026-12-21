@@ -30,6 +30,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,7 @@ from sources.civic_transit import (
 from sources.common import (
     AdvisoryCandidate,
     SourceReport,
+    compute_payload_hash,
     fetch_json,
     format_dubai_date,
     format_dubai_time,
@@ -62,6 +64,8 @@ from sources.weather import fetch_dubai_weather
 
 DEFAULT_READ_URL = "https://dubai-guest-guide.stharanga89.workers.dev/data/advisories.json"
 DEFAULT_PUBLISH_URL = "https://dubai-guest-guide.stharanga89.workers.dev/api/advisories"
+DEFAULT_PREWARM_URL = "https://dubai-guest-guide.stharanga89.workers.dev/api/prewarm"
+DEFAULT_PREWARM_LANGUAGES = ("ar", "ru", "fr", "zh")
 DEFAULT_CURATED_PATH = REPO_ROOT / "data" / "curated_advisories.json"
 
 MAX_TRANSIT_CARDS = 6
@@ -422,6 +426,8 @@ def compile_briefing(
     baseline: dict[str, Any],
     curated: dict[str, Any],
     reports: list[SourceReport],
+    sync_duration_ms: int = 0,
+    trigger_source: str = "",
 ) -> dict[str, Any]:
     """Compile all 5 Protocol sections + evergreen rules into final worker JSON."""
     today = gst_now.date()
@@ -542,6 +548,7 @@ def compile_briefing(
     base_meta = baseline.get("meta") if isinstance(baseline.get("meta"), dict) else {}
     def_meta = curated.get("defaultMeta") if isinstance(curated.get("defaultMeta"), dict) else {}
     sources_ok = sum(1 for r in reports if r.ok)
+    degraded_sources = [r.source for r in reports if not r.ok]
 
     expires_gst = gst_now + dt.timedelta(hours=24)
     meta = {
@@ -557,10 +564,19 @@ def compile_briefing(
         "expiresAt": expires_gst.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
         "ttlSeconds": 86400,
         "sourcesOk": f"{sources_ok}/{len(reports)}",
+        "syncMeta": {
+            "sourcesOk": sources_ok,
+            "sourcesTotal": len(reports),
+            "degradedSources": degraded_sources,
+            "durationMs": max(0, int(sync_duration_ms)),
+            "triggerSource": (trigger_source or os.environ.get("TRIGGER_SOURCE") or os.environ.get("GITHUB_EVENT_NAME") or "cli").strip()[:40],
+        },
     }
 
     advisories = transit_cards + dining_cards + lifestyle_cards + picks_cards + compliance_cards
-    return {"meta": meta, "advisories": advisories}
+    payload = {"meta": meta, "advisories": advisories}
+    payload["meta"]["syncMeta"]["contentHash"] = compute_payload_hash(payload)
+    return payload
 
 
 def validate_payload(payload: dict[str, Any]) -> None:
@@ -604,13 +620,63 @@ def _is_baseline_fresh_for_today(baseline: dict[str, Any], today: dt.date) -> bo
         return False
 
 
+def _verify_live_publish(read_url: str, today: dt.date) -> tuple[bool, str]:
+    """Verify the live Worker read endpoint immediately after publish."""
+    try:
+        live = fetch_json(read_url, timeout=15, retries=1)
+        if not isinstance(live, dict):
+            return False, "Live response is not a JSON object"
+        meta = live.get("meta") or {}
+        advisories = live.get("advisories") or []
+        if meta.get("emptyFallback") or not isinstance(advisories, list) or len(advisories) == 0:
+            return False, "Live endpoint returned empty fallback after publish"
+        live_iso = str(meta.get("dubaiDateIso") or "")
+        if live_iso and live_iso != today.isoformat():
+            return False, f"Live dubaiDateIso mismatch: got {live_iso}, expected {today.isoformat()}"
+        return True, f"verified {len(advisories)} live cards (hash={meta.get('contentHash', 'n/a')})"
+    except Exception as exc:
+        return False, f"Read-back probe error: {type(exc).__name__}: {exc}"
+
+
+def _prewarm_translations(
+    prewarm_url: str,
+    token: str,
+    languages: tuple[str, ...] = DEFAULT_PREWARM_LANGUAGES,
+) -> tuple[bool, str]:
+    """Best-effort post-publish warming of Worker KV translation caches."""
+    if not prewarm_url or not languages:
+        return True, "skipped"
+    try:
+        status, body = post_json(
+            prewarm_url,
+            {"languages": list(languages)},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=45,
+            retries=1,
+        )
+        if 200 <= status < 300:
+            try:
+                parsed = json.loads(body)
+                res_map = parsed.get("results") or {}
+                summary = ", ".join(f"{k}={v.get('cacheStatus', 'ok')}" for k, v in res_map.items())
+                return True, summary or f"HTTP {status}"
+            except Exception:
+                return True, f"HTTP {status}"
+        return False, f"HTTP {status}: {body[:160]}"
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Dubai Concierge Intelligence Daily Operational Briefing Sync")
     parser.add_argument("--read-url", default=os.environ.get("ADVISORIES_READ_URL", DEFAULT_READ_URL))
     parser.add_argument("--publish-url", default=os.environ.get("ADVISORIES_PUBLISH_URL", DEFAULT_PUBLISH_URL))
+    parser.add_argument("--prewarm-url", default=os.environ.get("ADVISORIES_PREWARM_URL", DEFAULT_PREWARM_URL))
     parser.add_argument("--curated-file", default=str(DEFAULT_CURATED_PATH))
     parser.add_argument("--dry-run", action="store_true", default=_env_bool("DRY_RUN", False))
     parser.add_argument("--skip-if-fresh", action="store_true", default=_env_bool("SKIP_IF_FRESH", False))
+    parser.add_argument("--force-publish", action="store_true", default=_env_bool("FORCE_PUBLISH", False))
+    parser.add_argument("--no-prewarm", action="store_true", default=not _env_bool("PREWARM_LANGUAGES", True))
     parser.add_argument("--output-json", default="")
     parser.add_argument("--date", default="", help="Optional YYYY-MM-DD GST date override for dry-run testing")
     return parser.parse_args()
@@ -630,7 +696,7 @@ def main() -> int:
     print(f"=== Dubai Concierge Desk Operational Briefing ({format_dubai_date(gst_now)} {format_dubai_time(gst_now)} GST) ===")
 
     baseline = _fetch_baseline(args.read_url)
-    if args.skip_if_fresh and _is_baseline_fresh_for_today(baseline, today):
+    if args.skip_if_fresh and not args.force_publish and _is_baseline_fresh_for_today(baseline, today):
         updated_at = baseline.get("meta", {}).get("updatedAt", "today")
         msg = f"Live briefing already synced for {today.isoformat()} (updatedAt={updated_at}) — skipping redundant backup run."
         print(msg)
@@ -647,9 +713,16 @@ def main() -> int:
         ("Time Out Dubai", lambda: fetch_timeout_dubai(today)),
     ]
 
+    def _timed_run(fn: Any) -> SourceReport:
+        t0 = time.monotonic()
+        rep = fn()
+        rep.duration_ms = int((time.monotonic() - t0) * 1000)
+        return rep
+
+    sync_started = time.monotonic()
     reports: list[SourceReport] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(monitors)) as pool:
-        future_map = {pool.submit(fn): name for name, fn in monitors}
+        future_map = {pool.submit(_timed_run, fn): name for name, fn in monitors}
         for fut in concurrent.futures.as_completed(future_map):
             name = future_map[fut]
             try:
@@ -657,20 +730,22 @@ def main() -> int:
             except Exception as exc:
                 rep = SourceReport(source=name, url="", ok=False, error=f"{type(exc).__name__}: {exc}")
             reports.append(rep)
+    sync_duration_ms = int((time.monotonic() - sync_started) * 1000)
 
     order = [m[0] for m in monitors]
     reports.sort(key=lambda r: next((i for i, n in enumerate(order) if n.split()[0].lower() in r.source.lower()), 99))
 
-    print("\nVetted Source Health:")
+    print(f"\nVetted Source Health ({sync_duration_ms} ms total):")
     for r in reports:
         status_icon = "OK " if r.ok else "ERR"
-        print(f"  [{status_icon}] {r.source:25s} | {r.note if r.ok else r.error}")
+        print(f"  [{status_icon}] {r.source:25s} ({r.duration_ms:4d}ms) | {r.note if r.ok else r.error}")
 
     payload = compile_briefing(
         gst_now=gst_now,
         baseline=baseline,
         curated=curated,
         reports=reports,
+        sync_duration_ms=sync_duration_ms,
     )
     validate_payload(payload)
 
@@ -695,7 +770,7 @@ def main() -> int:
         "",
         f"- **Status**: `{payload['meta']['statusPill']}`",
         f"- **Briefing Cards**: `{len(payload['advisories'])}` across 5 Protocol sections + Desk Rules",
-        f"- **Vetted Sources Healthy**: `{payload['meta']['sourcesOk']}`",
+        f"- **Vetted Sources Healthy**: `{payload['meta']['sourcesOk']}` ({sync_duration_ms} ms)",
         f"- **Urgent Banner**: `{ub.get('headline') if ub.get('active') else 'None active'}`",
         "",
         "### 1. Executive Desk Summary (Top 5 Takeaways)",
@@ -703,9 +778,9 @@ def main() -> int:
     for bullet in payload["meta"]["executiveSummary"]:
         summary_lines.append(f"- {bullet}")
 
-    summary_lines.extend(["", "### Vetted Source Health", "| Source | Status | Details |", "|---|---|---|"])
+    summary_lines.extend(["", "### Vetted Source Health", "| Source | Status | Latency | Details |", "|---|---|---|---|"])
     for r in reports:
-        summary_lines.append(f"| {r.source} | {'OK' if r.ok else 'ERROR'} | {r.note if r.ok else r.error} |")
+        summary_lines.append(f"| {r.source} | {'OK' if r.ok else 'ERROR'} | {r.duration_ms} ms | {r.note if r.ok else r.error} |")
 
     summary_lines.extend(["", "### Published Briefing Cards", "| Section | Badge | Title |", "|---|---|---|"])
     for card in payload["advisories"]:
@@ -731,7 +806,7 @@ def main() -> int:
         payload,
         headers={"Authorization": f"Bearer {token}"},
         timeout=25,
-        retries=1,
+        retries=2,
     )
     print(f"Publish response: HTTP {status} — {resp_body[:300]}")
 
@@ -740,9 +815,18 @@ def main() -> int:
         _write_step_summary("\n".join(summary_lines))
         return 1
 
-    summary_lines.extend(["", f"**Publish Status**: Published live (`HTTP {status}`)"])
+    verify_ok, verify_note = _verify_live_publish(args.read_url, today)
+    print(f"Post-publish read-back verification: {'OK' if verify_ok else 'WARN'} — {verify_note}")
+    summary_lines.append("")
+    summary_lines.append(f"**Publish Status**: Published live (`HTTP {status}`) — {verify_note}")
+
+    if not args.no_prewarm and args.prewarm_url:
+        pw_ok, pw_note = _prewarm_translations(args.prewarm_url, token)
+        print(f"Translation cache pre-warm: {'OK' if pw_ok else 'WARN'} — {pw_note}")
+        summary_lines.append(f"**Translation Pre-Warm**: `{pw_note}`")
+
     _write_step_summary("\n".join(summary_lines))
-    return 0
+    return 0 if verify_ok else 1
 
 
 if __name__ == "__main__":

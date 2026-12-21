@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -15,7 +15,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #FAF8F4;
@@ -56,6 +56,29 @@
       flex-direction: column;
     }
 
+    html[dir="rtl"] body {
+      font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[dir="rtl"] .site-title,
+    html[dir="rtl"] .section-group-title,
+    html[dir="rtl"] .card-title,
+    html[dir="rtl"] .evergreen-title,
+    html[dir="rtl"] .travel-note-title {
+      font-family: 'IBM Plex Sans Arabic', 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 0;
+    }
+
+    html[dir="rtl"] .eyebrow,
+    html[dir="rtl"] .count-label,
+    html[dir="rtl"] .travel-note-kicker,
+    html[dir="rtl"] .area-tag,
+    html[dir="rtl"] .card-reason-label,
+    html[dir="rtl"] .evergreen-kicker {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
     /* Five-Star Obsidian Editorial Header */
     .masthead {
       background: var(--obsidian);
@@ -66,7 +89,51 @@
     .masthead-inner {
       max-width: 860px;
       margin: 0 auto;
-      padding: 26px 20px 24px;
+      padding: 20px 20px 24px;
+    }
+
+    .masthead-utility {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .lang-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(250, 248, 244, 0.06);
+      border: 1px solid rgba(200, 164, 93, 0.32);
+      flex-wrap: wrap;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: #E2DACB;
+      font: 600 12px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: #FFFFFF;
+      background: rgba(250, 248, 244, 0.1);
+    }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .lang-btn.active {
+      background: var(--gold);
+      color: var(--obsidian);
     }
 
     .masthead-top {
@@ -89,7 +156,7 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: clamp(32px, 6vw, 44px);
       font-weight: 600;
-      line-height: 1.06;
+      line-height: 1.08;
       letter-spacing: -0.01em;
       color: #FAF8F4;
       margin-top: 6px;
@@ -107,6 +174,7 @@
       font-size: 13px;
       font-weight: 500;
       color: #F4EFE6;
+      flex-wrap: wrap;
     }
 
     .live-dot {
@@ -116,6 +184,13 @@
       background: #4ADE80;
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.24);
       flex-shrink: 0;
+    }
+
+    .sync-flash {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-inline-start: 4px;
     }
 
     .concierge-actions {
@@ -187,7 +262,7 @@
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink-body);
-      font: 600 13px/1.1 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font: 600 13px/1.1 inherit;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -244,7 +319,7 @@
     .travel-note {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--gold);
+      border-inline-start: 4px solid var(--gold);
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 22px;
@@ -265,7 +340,7 @@
       font-size: 22px;
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.2;
+      line-height: 1.25;
       margin-bottom: 6px;
     }
 
@@ -318,6 +393,10 @@
       flex: 1;
       height: 1px;
       background: linear-gradient(90deg, var(--gold) 0%, var(--border) 100%);
+    }
+
+    html[dir="rtl"] .section-group-rule {
+      background: linear-gradient(270deg, var(--gold) 0%, var(--border) 100%);
     }
 
     .card {
@@ -379,7 +458,7 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 24px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.24;
       color: var(--ink);
     }
 
@@ -395,7 +474,7 @@
     .card-copy {
       font-size: 14.5px;
       color: var(--ink-body);
-      line-height: 1.62;
+      line-height: 1.65;
     }
 
     .chip-row {
@@ -445,7 +524,7 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 30px;
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.2;
       color: var(--ink);
       margin-bottom: 12px;
     }
@@ -537,13 +616,23 @@
 <body>
   <header class="masthead">
     <div class="masthead-inner">
+      <div class="masthead-utility">
+        <div class="lang-bar" role="group" aria-label="Choose guide language">
+          <button class="lang-btn active" type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button class="lang-btn" type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+          <button class="lang-btn" type="button" data-lang="ru" aria-pressed="false" lang="ru">RU</button>
+          <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
+          <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
+        </div>
+      </div>
       <div class="masthead-top">
         <div>
           <div id="hotelEyebrow" class="eyebrow">Curated Five-Star Concierge Edition</div>
-          <h1 class="site-title">Dubai Guest Guide</h1>
+          <h1 id="siteTitle" class="site-title">Dubai Guest Guide</h1>
           <div class="live-date-row" aria-live="polite">
             <span class="live-dot" aria-hidden="true"></span>
             <span id="dubaiDateDisplay">Today in Dubai</span>
+            <span id="syncFlash" class="sync-flash" hidden></span>
           </div>
         </div>
         <div class="concierge-actions">
@@ -568,7 +657,7 @@
 
   <main class="main">
     <div class="section-meta-bar">
-      <p class="section-subtitle">Handpicked dining, seasonal highlights, culture, and effortless local guidance for your stay.</p>
+      <p id="sectionSubtitle" class="section-subtitle">Handpicked dining, seasonal highlights, culture, and effortless local guidance for your stay.</p>
       <span id="countLabel" class="count-label"></span>
     </div>
 
@@ -589,31 +678,233 @@
   </main>
 
   <footer class="footer">
-    Dubai Guest Guide &bull; Refreshed daily in Dubai time &bull; <a href="/partner-kit">Hotel Partner Kit</a>
+    <span id="footerLead">Dubai Guest Guide &bull; Refreshed daily in Dubai time &bull; </span><a id="footerKitLink" href="/partner-kit">Hotel Partner Kit</a>
   </footer>
 
   <script>
     (function () {
-      var SECTION_ORDER = [
-        { key: "today", label: "Today & Tonight" },
-        { key: "dining", label: "Dining & Beach" },
-        { key: "culture", label: "Culture" },
-        { key: "tips", label: "Practical Tips" }
-      ];
+      var AUTO_REFRESH_MS = 5 * 60 * 1000;
+      var VISIBILITY_DEBOUNCE_MS = 2 * 60 * 1000;
+      var LANG_STORAGE_KEY = "dgg_lang";
+
+      var UI_COPY = {
+        en: {
+          dir: "ltr",
+          intlLocale: "en-GB",
+          pageTitle: "Dubai Guest Guide — Live Concierge Edition",
+          eyebrow: "Curated Five-Star Concierge Edition",
+          hotelEditionSuffix: "Private Concierge Edition",
+          siteTitle: "Dubai Guest Guide",
+          citySuffix: "Dubai",
+          todayFallback: "Today in Dubai",
+          updatedJustNow: "Updated just now",
+          messageConcierge: "Message Concierge",
+          callDesk: "Call Desk",
+          waPrefill: "Hello Concierge Desk, could you share today's private Dubai recommendations?",
+          subtitle: "Handpicked dining, seasonal highlights, culture, and effortless local guidance for your stay.",
+          filters: {
+            all: "All",
+            today: "Today & Tonight",
+            dining: "Dining & Beach",
+            culture: "Culture",
+            tips: "Practical Tips"
+          },
+          whyLabel: "Why it's worth visiting",
+          tipLabel: "Good to know",
+          travelNoteFallback: "Around Town",
+          privateConcierge: "Private Concierge",
+          evergreenTitle: "Ask Your Concierge Desk for Today's Private Recommendations",
+          evergreenSubtitle: "Our concierge team is standing by with tailored dining reservations, sunset beach clubs, private chauffeurs, and same-day invitations across Dubai.",
+          emptySection: "No listings are currently highlighted in this section — our concierge desk is delighted to arrange bespoke options for you right now.",
+          whatsappCta: "WhatsApp Concierge",
+          callPrefix: "Call ",
+          countLabel: function (n) { return n + (n === 1 ? " highlight" : " highlights"); },
+          footerLead: "Dubai Guest Guide \u2022 Refreshed daily in Dubai time \u2022 ",
+          partnerKit: "Hotel Partner Kit"
+        },
+        ar: {
+          dir: "rtl",
+          intlLocale: "ar-AE-u-nu-latn",
+          pageTitle: "دليل ضيوف دبي — إصدار الكونسيرج المباشر",
+          eyebrow: "إصدار الكونسيرج الفاخر المختار يومياً",
+          hotelEditionSuffix: "إصدار الكونسيرج الخاص",
+          siteTitle: "دليل ضيوف دبي",
+          citySuffix: "دبي",
+          todayFallback: "اليوم في دبي",
+          updatedJustNow: "تم التحديث الآن",
+          messageConcierge: "راسل الكونسيرج",
+          callDesk: "اتصل بالمكتب",
+          waPrefill: "مرحباً فريق الكونسيرج، هل يمكنكم مشاركة توصيات دبي الخاصة لليوم؟",
+          subtitle: "مطاعم مختارة بعناية، تجارب شاطئية وثقافية، وإرشادات محلية سلسة لإقامتكم في دبي.",
+          filters: {
+            all: "الكل",
+            today: "اليوم وهذا المساء",
+            dining: "المطاعم والشواطئ",
+            culture: "الثقافة والفنون",
+            tips: "نصائح عملية"
+          },
+          whyLabel: "لماذا يستحق الزيارة",
+          tipLabel: "معلومة مفيدة",
+          travelNoteFallback: "حول المدينة",
+          privateConcierge: "الكونسيرج الخاص",
+          evergreenTitle: "تواصل مع مكتب الكونسيرج لتوصيات اليوم الخاصة",
+          evergreenSubtitle: "فريق الكونسيرج جاهز لترتيب حجوزات المطاعم الفاخرة، نوادي الشاطئ، السيارات الخاصة مع سائق، والدعوات الحصرية اليوم في دبي.",
+          emptySection: "لا توجد عناصر معروضة حالياً في هذا القسم — يسعد مكتب الكونسيرج بترتيب خيارات مخصصة لكم الآن.",
+          whatsappCta: "واتساب الكونسيرج",
+          callPrefix: "اتصل ",
+          countLabel: function (n) { return n === 1 ? "توصية واحدة" : n + " توصيات"; },
+          footerLead: "دليل ضيوف دبي \u2022 يُحدّث يومياً بتوقيت دبي \u2022 ",
+          partnerKit: "باقة الفنادق الشريكة"
+        },
+        ru: {
+          dir: "ltr",
+          intlLocale: "ru-RU",
+          pageTitle: "Гид гостя Дубая — Консьерж-выпуск",
+          eyebrow: "Пятизвёздочный консьерж-гид",
+          hotelEditionSuffix: "Персональный выпуск консьержа",
+          siteTitle: "Гид гостя Дубая",
+          citySuffix: "Дубай",
+          todayFallback: "Сегодня в Дубае",
+          updatedJustNow: "Обновлено только что",
+          messageConcierge: "Написать консьержу",
+          callDesk: "Позвонить",
+          waPrefill: "Здравствуйте, консьерж-служба! Подскажите, пожалуйста, персональные рекомендации по Дубаю на сегодня.",
+          subtitle: "Избранные рестораны, сезонные события, культура и практичные советы для комфортного отдыха.",
+          filters: {
+            all: "Все",
+            today: "Сегодня и вечером",
+            dining: "Рестораны и пляжи",
+            culture: "Культура",
+            tips: "Полезные советы"
+          },
+          whyLabel: "Почему стоит посетить",
+          tipLabel: "Полезно знать",
+          travelNoteFallback: "По городу",
+          privateConcierge: "Персональный консьерж",
+          evergreenTitle: "Обратитесь к консьержу за персональными рекомендациями на сегодня",
+          evergreenSubtitle: "Наша команда консьержей готова организовать для вас бронирование ресторанов, пляжных клубов, персонального трансфера и закрытых мероприятий в Дубае.",
+          emptySection: "В этом разделе пока нет подборок — наш консьерж с радостью подберёт индивидуальные варианты прямо сейчас.",
+          whatsappCta: "WhatsApp консьержа",
+          callPrefix: "Звонок ",
+          countLabel: function (n) { return "Подборок: " + n; },
+          footerLead: "Гид гостя Дубая \u2022 Обновляется ежедневно по времени Дубая \u2022 ",
+          partnerKit: "Материалы для отелей"
+        },
+        fr: {
+          dir: "ltr",
+          intlLocale: "fr-FR",
+          pageTitle: "Guide de Dubaï — Édition Conciergerie",
+          eyebrow: "Édition Conciergerie Cinq Étoiles",
+          hotelEditionSuffix: "Édition Conciergerie Privée",
+          siteTitle: "Guide de Dubaï",
+          citySuffix: "Dubaï",
+          todayFallback: "Aujourd'hui à Dubaï",
+          updatedJustNow: "Mis à jour à l'instant",
+          messageConcierge: "Écrire à la conciergerie",
+          callDesk: "Appeler",
+          waPrefill: "Bonjour la conciergerie, pourriez-vous partager vos recommandations privées pour aujourd'hui à Dubaï ?",
+          subtitle: "Tables choisies, temps forts de la saison, culture et repères locaux pour un séjour sans effort.",
+          filters: {
+            all: "Tout",
+            today: "Aujourd'hui et ce soir",
+            dining: "Gastronomie et plages",
+            culture: "Culture",
+            tips: "Conseils pratiques"
+          },
+          whyLabel: "Pourquoi y aller",
+          tipLabel: "Bon à savoir",
+          travelNoteFallback: "En ville",
+          privateConcierge: "Conciergerie privée",
+          evergreenTitle: "Sollicitez votre conciergerie pour nos recommandations privées du jour",
+          evergreenSubtitle: "Notre équipe de conciergerie se tient à votre disposition pour vos réservations gastronomiques, plages privées, chauffeurs dédiés et invitations du jour à Dubaï.",
+          emptySection: "Aucune sélection dans cette rubrique pour le moment — notre conciergerie se fera un plaisir d'organiser une adresse sur mesure.",
+          whatsappCta: "WhatsApp Conciergerie",
+          callPrefix: "Appeler ",
+          countLabel: function (n) { return n + (n === 1 ? " sélection" : " sélections"); },
+          footerLead: "Guide de Dubaï \u2022 Actualisé chaque matin heure de Dubaï \u2022 ",
+          partnerKit: "Kit Hôtels Partenaires"
+        },
+        zh: {
+          dir: "ltr",
+          intlLocale: "zh-CN",
+          pageTitle: "迪拜宾客指南 — 礼宾实时版",
+          eyebrow: "五星级礼宾每日精选",
+          hotelEditionSuffix: "专属礼宾版",
+          siteTitle: "迪拜宾客指南",
+          citySuffix: "迪拜",
+          todayFallback: "今日迪拜",
+          updatedJustNow: "刚刚已更新",
+          messageConcierge: "联系礼宾部",
+          callDesk: "致电礼宾台",
+          waPrefill: "您好礼宾部，请问可以分享今日迪拜的专属私享推荐吗？",
+          subtitle: "甄选美食、当季精彩体验、艺术文化及实用当地出行指南，伴您从容畅游迪拜。",
+          filters: {
+            all: "全部",
+            today: "今日与今夜",
+            dining: "餐饮与海滩",
+            culture: "文化艺术",
+            tips: "实用贴士"
+          },
+          whyLabel: "推荐理由",
+          tipLabel: "贴心提示",
+          travelNoteFallback: "城中出行提示",
+          privateConcierge: "专属礼宾",
+          evergreenTitle: "欢迎咨询礼宾部获取今日专属私享推荐",
+          evergreenSubtitle: "我们的礼宾团队随时为您安排迪拜精致餐厅预订、日落海滩俱乐部、专车接送及当日特别活动。",
+          emptySection: "此分类暂未展示条目 — 我们的礼宾部很乐意立即为您定制专属推荐。",
+          whatsappCta: "WhatsApp 礼宾",
+          callPrefix: "致电 ",
+          countLabel: function (n) { return n + " 项精选"; },
+          footerLead: "迪拜宾客指南 \u2022 按迪拜时间每日更新 \u2022 ",
+          partnerKit: "酒店合作工具包"
+        }
+      };
+
+      var SECTION_KEYS = ["today", "dining", "culture", "tips"];
 
       var state = {
+        lang: "en",
+        hotelPretty: "",
         meta: {
           conciergePhone: "+97143149511",
           conciergePhoneDisplay: "+971 4 314 9511",
           whatsappNumber: "97143149511"
         },
         items: [],
-        filter: "all"
+        filter: "all",
+        etag: "",
+        lastCheckedAt: 0,
+        loading: false,
+        requestSeq: 0,
+        flashTimer: null
       };
 
-      function formatLiveDubaiDate() {
+      function normalizeLang(raw) {
+        if (!raw) return "";
+        var clean = String(raw).trim().toLowerCase().replace(/_/g, "-").split("-")[0];
+        return UI_COPY[clean] ? clean : "";
+      }
+
+      function detectInitialLang() {
+        var params = new URLSearchParams(window.location.search);
+        var fromQuery = normalizeLang(params.get("lang"));
+        if (fromQuery) return fromQuery;
         try {
-          return new Intl.DateTimeFormat("en-GB", {
+          var fromStorage = normalizeLang(window.localStorage.getItem(LANG_STORAGE_KEY));
+          if (fromStorage) return fromStorage;
+        } catch (_e) {}
+        var fromBrowser = normalizeLang(navigator.language || (navigator.languages && navigator.languages[0]));
+        return fromBrowser || "en";
+      }
+
+      function getCopy() {
+        return UI_COPY[state.lang] || UI_COPY.en;
+      }
+
+      function formatLiveDubaiDate(langCode) {
+        var copy = UI_COPY[langCode] || UI_COPY.en;
+        try {
+          return new Intl.DateTimeFormat(copy.intlLocale, {
             timeZone: "Asia/Dubai",
             weekday: "long",
             day: "numeric",
@@ -621,11 +912,11 @@
             year: "numeric"
           }).format(new Date());
         } catch (_e) {
-          return "Today in Dubai";
+          return copy.todayFallback;
         }
       }
 
-      function applyHotelPersonalization() {
+      function parseHotelPersonalization() {
         var params = new URLSearchParams(window.location.search);
         var slug = String(params.get("hotel") || "")
           .trim()
@@ -633,15 +924,15 @@
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "")
           .slice(0, 64);
-        if (!slug) return;
-        var pretty = slug
+        if (!slug) {
+          state.hotelPretty = "";
+          return;
+        }
+        state.hotelPretty = slug
           .split("-")
           .filter(Boolean)
           .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
           .join(" ");
-        if (pretty) {
-          document.getElementById("hotelEyebrow").textContent = pretty + " \u2022 Private Concierge Edition";
-        }
       }
 
       function sanitizePhone(phone) {
@@ -653,16 +944,86 @@
       }
 
       function updateContactLinks() {
+        var copy = getCopy();
         var phone = sanitizePhone(state.meta.conciergePhone);
         var wa = sanitizeWhatsapp(state.meta.whatsappNumber);
-        var msg = encodeURIComponent("Hello Concierge Desk, could you share today's private Dubai recommendations?");
-        var waHref = "https://wa.me/" + wa + "?text=" + msg;
-        var telHref = "tel:" + phone;
-        document.getElementById("headerWhatsapp").href = waHref;
-        document.getElementById("headerPhone").href = telHref;
+        var msg = encodeURIComponent(copy.waPrefill);
+        var waBtn = document.getElementById("headerWhatsapp");
+        var telBtn = document.getElementById("headerPhone");
+        waBtn.href = "https://wa.me/" + wa + "?text=" + msg;
+        waBtn.textContent = copy.messageConcierge;
+        telBtn.href = "tel:" + phone;
+        telBtn.textContent = copy.callDesk;
+      }
+
+      function applyStaticUiCopy() {
+        var copy = getCopy();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = copy.dir;
+        document.title = copy.pageTitle;
+
+        document.getElementById("hotelEyebrow").textContent = state.hotelPretty
+          ? state.hotelPretty + " \u2022 " + copy.hotelEditionSuffix
+          : copy.eyebrow;
+        document.getElementById("siteTitle").textContent = copy.siteTitle;
+        document.getElementById("sectionSubtitle").textContent = copy.subtitle;
+        document.getElementById("footerLead").textContent = copy.footerLead;
+        document.getElementById("footerKitLink").textContent = copy.partnerKit;
+
+        var dateText = (state.meta && state.meta.lang === state.lang && state.meta.dateDisplay)
+          ? state.meta.dateDisplay
+          : formatLiveDubaiDate(state.lang);
+        document.getElementById("dubaiDateDisplay").textContent = dateText + " \u2022 " + copy.citySuffix;
+
+        var filterButtons = document.querySelectorAll(".filter-pill");
+        for (var i = 0; i < filterButtons.length; i++) {
+          var key = filterButtons[i].getAttribute("data-filter");
+          if (key && copy.filters[key]) {
+            filterButtons[i].textContent = copy.filters[key];
+          }
+        }
+
+        var langButtons = document.querySelectorAll(".lang-btn");
+        for (var j = 0; j < langButtons.length; j++) {
+          var code = langButtons[j].getAttribute("data-lang");
+          var active = code === state.lang;
+          langButtons[j].classList.toggle("active", active);
+          langButtons[j].setAttribute("aria-pressed", active ? "true" : "false");
+        }
+
+        updateContactLinks();
+      }
+
+      function showSyncFlash() {
+        var copy = getCopy();
+        var el = document.getElementById("syncFlash");
+        if (!el) return;
+        el.textContent = "\u2022 " + copy.updatedJustNow;
+        el.hidden = false;
+        if (state.flashTimer) clearTimeout(state.flashTimer);
+        state.flashTimer = setTimeout(function () {
+          el.hidden = true;
+        }, 8000);
+      }
+
+      function renderSkeleton() {
+        var feed = document.getElementById("feed");
+        feed.textContent = "";
+        for (var i = 0; i < 2; i++) {
+          var box = document.createElement("div");
+          box.className = "skeleton";
+          box.setAttribute("aria-hidden", "true");
+          ["short", "med", "full"].forEach(function (cls) {
+            var bar = document.createElement("div");
+            bar.className = "skel-bar " + cls;
+            box.appendChild(bar);
+          });
+          feed.appendChild(box);
+        }
       }
 
       function renderTravelNote() {
+        var copy = getCopy();
         var slot = document.getElementById("travelNoteSlot");
         slot.textContent = "";
         var b = state.meta && state.meta.urgentBanner;
@@ -670,23 +1031,23 @@
 
         var box = document.createElement("aside");
         box.className = "travel-note";
-        box.setAttribute("aria-label", "Dubai Travel Note");
+        box.setAttribute("aria-label", copy.travelNoteFallback);
 
         var kicker = document.createElement("div");
         kicker.className = "travel-note-kicker";
-        kicker.textContent = b.label || "Around Town";
+        kicker.textContent = b.label || copy.travelNoteFallback;
 
         var title = document.createElement("div");
         title.className = "travel-note-title";
         title.textContent = b.headline;
 
-        var copy = document.createElement("p");
-        copy.className = "travel-note-copy";
-        copy.textContent = b.summary || "";
+        var summary = document.createElement("p");
+        summary.className = "travel-note-copy";
+        summary.textContent = b.summary || "";
 
         box.appendChild(kicker);
         box.appendChild(title);
-        if (b.summary) box.appendChild(copy);
+        if (b.summary) box.appendChild(summary);
 
         if (b.detourAdvice) {
           var tip = document.createElement("p");
@@ -698,25 +1059,26 @@
       }
 
       function buildEvergreenCard(customSubtext) {
+        var copy = getCopy();
         var card = document.createElement("article");
         card.className = "evergreen-card";
 
         var kicker = document.createElement("div");
         kicker.className = "evergreen-kicker";
-        kicker.textContent = "Private Concierge";
+        kicker.textContent = copy.privateConcierge;
 
         var h2 = document.createElement("h2");
         h2.className = "evergreen-title";
         h2.textContent =
           (state.meta && state.meta.fallbackCard && state.meta.fallbackCard.title) ||
-          "Ask Your Concierge Desk for Today's Private Recommendations";
+          copy.evergreenTitle;
 
-        var copy = document.createElement("p");
-        copy.className = "evergreen-copy";
-        copy.textContent =
+        var text = document.createElement("p");
+        text.className = "evergreen-copy";
+        text.textContent =
           customSubtext ||
           (state.meta && state.meta.fallbackCard && state.meta.fallbackCard.subtitle) ||
-          "Our concierge team is standing by with tailored dining reservations, sunset beach clubs, private chauffeurs, and same-day invitations across Dubai.";
+          copy.evergreenSubtitle;
 
         var actions = document.createElement("div");
         actions.className = "evergreen-actions";
@@ -724,27 +1086,28 @@
         var wa = sanitizeWhatsapp(state.meta.whatsappNumber);
         var waLink = document.createElement("a");
         waLink.className = "cta-primary";
-        waLink.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hello Concierge Desk, I would love today's private Dubai recommendations.");
+        waLink.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(copy.waPrefill);
         waLink.target = "_blank";
         waLink.rel = "noopener noreferrer";
-        waLink.textContent = "WhatsApp Concierge";
+        waLink.textContent = copy.whatsappCta;
 
         var callLink = document.createElement("a");
         callLink.className = "cta-secondary";
         callLink.href = "tel:" + sanitizePhone(state.meta.conciergePhone);
-        callLink.textContent = "Call " + (state.meta.conciergePhoneDisplay || "+971 4 314 9511");
+        callLink.textContent = copy.callPrefix + (state.meta.conciergePhoneDisplay || "+971 4 314 9511");
 
         actions.appendChild(waLink);
         actions.appendChild(callLink);
 
         card.appendChild(kicker);
         card.appendChild(h2);
-        card.appendChild(copy);
+        card.appendChild(text);
         card.appendChild(actions);
         return card;
       }
 
       function buildItemCard(item) {
+        var copy = getCopy();
         var article = document.createElement("article");
         article.className = "card";
 
@@ -753,12 +1116,12 @@
 
         var area = document.createElement("span");
         area.className = "area-tag";
-        area.textContent = item.area || "Dubai";
+        area.textContent = item.area || copy.citySuffix;
 
         var timing = document.createElement("span");
         var tone = item.badgeTone === "emerald" || item.badgeTone === "amber" ? " tone-" + item.badgeTone : "";
         timing.className = "timing-pill" + tone;
-        timing.textContent = item.timing || item.badge || "Daily";
+        timing.textContent = item.timing || item.badge || "";
 
         top.appendChild(area);
         top.appendChild(timing);
@@ -770,14 +1133,14 @@
         var bodyWrap = document.createElement("div");
         var reasonLabel = document.createElement("div");
         reasonLabel.className = "card-reason-label";
-        reasonLabel.textContent = item.category === "tips" ? "Good to know" : "Why it's worth visiting";
+        reasonLabel.textContent = item.category === "tips" ? copy.tipLabel : copy.whyLabel;
 
-        var copy = document.createElement("p");
-        copy.className = "card-copy";
-        copy.textContent = item.whyWorthVisiting || item.description || "";
+        var desc = document.createElement("p");
+        desc.className = "card-copy";
+        desc.textContent = item.whyWorthVisiting || item.description || "";
 
         bodyWrap.appendChild(reasonLabel);
-        bodyWrap.appendChild(copy);
+        bodyWrap.appendChild(desc);
 
         article.appendChild(top);
         article.appendChild(title);
@@ -800,6 +1163,7 @@
       }
 
       function renderFeed() {
+        var copy = getCopy();
         var feed = document.getElementById("feed");
         var countLabel = document.getElementById("countLabel");
         feed.textContent = "";
@@ -809,24 +1173,22 @@
         });
 
         if (state.items.length === 0) {
-          countLabel.textContent = "Private Concierge";
+          countLabel.textContent = copy.privateConcierge;
           feed.appendChild(buildEvergreenCard());
           return;
         }
 
         if (visible.length === 0) {
-          countLabel.textContent = "0 highlights";
-          feed.appendChild(
-            buildEvergreenCard("No listings are currently highlighted in this section — our concierge desk is delighted to arrange bespoke options for you right now.")
-          );
+          countLabel.textContent = copy.countLabel(0);
+          feed.appendChild(buildEvergreenCard(copy.emptySection));
           return;
         }
 
-        countLabel.textContent = visible.length + (visible.length === 1 ? " highlight" : " highlights");
+        countLabel.textContent = copy.countLabel(visible.length);
 
         if (state.filter === "all") {
-          SECTION_ORDER.forEach(function (sec) {
-            var group = visible.filter(function (it) { return it.category === sec.key; });
+          SECTION_KEYS.forEach(function (secKey) {
+            var group = visible.filter(function (it) { return it.category === secKey; });
             if (group.length === 0) return;
 
             var divider = document.createElement("div");
@@ -834,7 +1196,7 @@
 
             var h2 = document.createElement("h2");
             h2.className = "section-group-title";
-            h2.textContent = sec.label;
+            h2.textContent = copy.filters[secKey] || secKey;
 
             var rule = document.createElement("span");
             rule.className = "section-group-rule";
@@ -856,28 +1218,79 @@
         });
       }
 
-      async function loadGuide() {
-        document.getElementById("dubaiDateDisplay").textContent = formatLiveDubaiDate() + " \u2022 Dubai";
-        applyHotelPersonalization();
-        updateContactLinks();
+      async function loadGuide(options) {
+        var opts = options || {};
+        var silent = Boolean(opts.silent);
+        if (silent && state.loading) return;
+        state.loading = true;
+        var seq = ++state.requestSeq;
+        var reqLang = state.lang;
+
+        if (!silent) {
+          applyStaticUiCopy();
+          renderSkeleton();
+        }
 
         try {
-          var res = await fetch("/data/advisories.json", { cache: "no-store" });
+          var headers = {};
+          if (silent && state.etag) {
+            headers["If-None-Match"] = state.etag;
+          }
+          var res = await fetch("/data/advisories.json?lang=" + encodeURIComponent(reqLang), {
+            cache: "no-store",
+            headers: headers
+          });
+          if (seq !== state.requestSeq || reqLang !== state.lang) return;
+          state.lastCheckedAt = Date.now();
+          if (res.status === 304) return;
           if (!res.ok) throw new Error("Guide unavailable");
+
+          var nextEtag = res.headers.get("etag") || "";
+          var changed = Boolean(state.etag && nextEtag && nextEtag !== state.etag);
+          state.etag = nextEtag;
+
           var data = await res.json();
+          if (seq !== state.requestSeq || reqLang !== state.lang) return;
+
           state.meta = Object.assign({}, state.meta, (data && data.meta) || {});
           state.items = Array.isArray(data && data.advisories) ? data.advisories : [];
-          if (state.meta.dateDisplay) {
-            document.getElementById("dubaiDateDisplay").textContent = state.meta.dateDisplay + " \u2022 Dubai";
+          applyStaticUiCopy();
+          renderTravelNote();
+          renderFeed();
+          if (silent && changed) {
+            showSyncFlash();
           }
-          updateContactLinks();
-          renderTravelNote();
-          renderFeed();
         } catch (_err) {
-          state.items = [];
-          renderTravelNote();
-          renderFeed();
+          if (!silent && seq === state.requestSeq && reqLang === state.lang) {
+            state.items = [];
+            renderTravelNote();
+            renderFeed();
+          }
+        } finally {
+          if (seq === state.requestSeq) {
+            state.loading = false;
+          }
         }
+      }
+
+      function switchLanguage(nextLang) {
+        var normalized = normalizeLang(nextLang) || "en";
+        if (normalized === state.lang) return;
+        state.lang = normalized;
+        state.etag = "";
+        try {
+          window.localStorage.setItem(LANG_STORAGE_KEY, normalized);
+        } catch (_e) {}
+        try {
+          var url = new URL(window.location.href);
+          if (normalized === "en") {
+            url.searchParams.delete("lang");
+          } else {
+            url.searchParams.set("lang", normalized);
+          }
+          window.history.replaceState(null, "", url.pathname + url.search);
+        } catch (_e) {}
+        loadGuide({ silent: false });
       }
 
       var pills = document.querySelectorAll(".filter-pill");
@@ -895,11 +1308,36 @@
         });
       }
 
+      var langBtns = document.querySelectorAll(".lang-btn");
+      for (var k = 0; k < langBtns.length; k++) {
+        langBtns[k].addEventListener("click", function (ev) {
+          switchLanguage(ev.currentTarget.getAttribute("data-lang"));
+        });
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && Date.now() - state.lastCheckedAt >= VISIBILITY_DEBOUNCE_MS) {
+          loadGuide({ silent: true });
+        }
+      });
+
+      window.addEventListener("online", function () {
+        loadGuide({ silent: true });
+      });
+
+      setInterval(function () {
+        if (document.visibilityState === "visible") {
+          loadGuide({ silent: true });
+        }
+      }, AUTO_REFRESH_MS);
+
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(function () {});
       }
 
-      loadGuide();
+      parseHotelPersonalization();
+      state.lang = detectInitialLang();
+      loadGuide({ silent: false });
     })();
   </script>
 </body>

@@ -5,8 +5,10 @@ from __future__ import annotations
 import datetime as dt
 import email.utils
 import gzip
+import hashlib
 import html
 import json
+import random
 import re
 import time
 import unicodedata
@@ -115,6 +117,54 @@ def _decompress(raw: bytes, encoding: str | None) -> bytes:
     return raw
 
 
+def _retry_delay(attempt: int, retry_after: str | None = None) -> float:
+    """Compute bounded jittered exponential backoff, honoring numeric Retry-After when present."""
+    if retry_after:
+        try:
+            parsed = float(str(retry_after).strip())
+            if parsed > 0:
+                return min(10.0, max(0.5, parsed))
+        except ValueError:
+            pass
+    base = min(8.0, 1.2 * (2 ** attempt))
+    return base + random.uniform(0.05, 0.35)
+
+
+def compute_payload_hash(payload: dict[str, Any]) -> str:
+    """Compute a deterministic 16-char SHA-256 hex digest over visible briefing content."""
+    meta = payload.get("meta") if isinstance(payload, dict) else {}
+    if not isinstance(meta, dict):
+        meta = {}
+    banner = meta.get("urgentBanner") if isinstance(meta.get("urgentBanner"), dict) else {}
+    advisories = payload.get("advisories") if isinstance(payload, dict) else []
+    if not isinstance(advisories, list):
+        advisories = []
+    canonical = {
+        "dateDisplay": str(meta.get("dateDisplay") or ""),
+        "urgentBanner": {
+            "headline": str(banner.get("headline") or ""),
+            "summary": str(banner.get("summary") or ""),
+            "detourAdvice": str(banner.get("detourAdvice") or ""),
+        }
+        if banner.get("active")
+        else None,
+        "advisories": [
+            [
+                str(a.get("id") or ""),
+                str(a.get("category") or ""),
+                str(a.get("badge") or ""),
+                str(a.get("title") or ""),
+                str(a.get("description") or ""),
+                [str(c) for c in (a.get("chips") or [])],
+            ]
+            for a in advisories
+            if isinstance(a, dict)
+        ],
+    }
+    raw = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
 def fetch_text(
     url: str,
     *,
@@ -138,13 +188,13 @@ def fetch_text(
         except urllib.error.HTTPError as exc:
             last_err = exc
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(attempt, exc.headers.get("Retry-After") if exc.headers else None))
                 continue
             raise
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_err = exc
             if attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(attempt))
                 continue
             raise
     raise RuntimeError(f"Failed to fetch {url}: {last_err}")
@@ -200,13 +250,13 @@ def post_json(
             except Exception:
                 pass
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(attempt, exc.headers.get("Retry-After") if exc.headers else None))
                 continue
             return exc.code, err_body or str(exc)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_err = exc
             if attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(attempt))
                 continue
             raise
     raise RuntimeError(f"Failed to POST {url}: {last_err}")
@@ -389,4 +439,5 @@ class SourceReport:
     matched: int = 0
     error: str = ""
     note: str = ""
+    duration_ms: int = 0
     candidates: list[AdvisoryCandidate] = field(default_factory=list)
