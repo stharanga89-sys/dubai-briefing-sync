@@ -638,6 +638,33 @@ def _verify_live_publish(read_url: str, today: dt.date) -> tuple[bool, str]:
         return False, f"Read-back probe error: {type(exc).__name__}: {exc}"
 
 
+def _prewarm_single_language(prewarm_url: str, token: str, lang: str) -> tuple[bool, str]:
+    try:
+        status, body = post_json(
+            prewarm_url,
+            {"languages": [lang]},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=45,
+            retries=1,
+        )
+        if 200 <= status < 300:
+            try:
+                parsed = json.loads(body)
+                info = (parsed.get("results") or {}).get(lang) or {}
+                cs = info.get("cacheStatus", "ok")
+                err = info.get("error")
+                dur = info.get("durationMs")
+                meta = f" ({dur}ms)" if dur is not None else ""
+                if err:
+                    return False, f"{lang}={cs}{meta} [{str(err)[:100]}]"
+                return cs != "fallback-error", f"{lang}={cs}{meta}"
+            except Exception:
+                return True, f"{lang}=HTTP {status}"
+        return False, f"{lang}=HTTP {status}: {body[:100]}"
+    except Exception as exc:
+        return False, f"{lang}={type(exc).__name__}: {exc}"
+
+
 def _prewarm_translations(
     prewarm_url: str,
     token: str,
@@ -646,25 +673,17 @@ def _prewarm_translations(
     """Best-effort post-publish warming of Worker KV translation caches."""
     if not prewarm_url or not languages:
         return True, "skipped"
-    try:
-        status, body = post_json(
-            prewarm_url,
-            {"languages": list(languages)},
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=45,
-            retries=1,
-        )
-        if 200 <= status < 300:
-            try:
-                parsed = json.loads(body)
-                res_map = parsed.get("results") or {}
-                summary = ", ".join(f"{k}={v.get('cacheStatus', 'ok')}" for k, v in res_map.items())
-                return True, summary or f"HTTP {status}"
-            except Exception:
-                return True, f"HTTP {status}"
-        return False, f"HTTP {status}: {body[:160]}"
-    except Exception as exc:
-        return False, f"{type(exc).__name__}: {exc}"
+    if len(languages) == 1:
+        return _prewarm_single_language(prewarm_url, token, languages[0])
+    from concurrent.futures import ThreadPoolExecutor
+
+    results: list[tuple[bool, str]] = []
+    with ThreadPoolExecutor(max_workers=min(4, len(languages))) as pool:
+        futures = [pool.submit(_prewarm_single_language, prewarm_url, token, lang) for lang in languages]
+        for fut in futures:
+            results.append(fut.result())
+    all_ok = all(ok for ok, _ in results)
+    return all_ok, ", ".join(note for _, note in results)
 
 
 def parse_args() -> argparse.Namespace:

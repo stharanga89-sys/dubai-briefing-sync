@@ -9,8 +9,9 @@ export const TRANSLATION_MODELS = Object.freeze([
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   "@cf/google/gemma-4-26b-a4b-it"
 ]);
-const TRANSLATION_CHUNK_SIZE = 8;
-const DEFAULT_AI_TIMEOUT_MS = 18000;
+const TRANSLATION_CHUNK_SIZE = 4;
+const DEFAULT_AI_TIMEOUT_MS = 10000;
+const MAX_CHUNK_OUTPUT_TOKENS = 1400;
 
 export const SUPPORTED_LANGUAGES = Object.freeze({
   en: Object.freeze({
@@ -317,7 +318,7 @@ async function runWithTimeout(promise, timeoutMs) {
   }
 }
 
-async function translateChunkWithWorkersAI(env, langMeta, itemsChunk, bannerToTranslate, timeoutMs) {
+async function translateChunkWithWorkersAI(env, langMeta, itemsChunk, bannerToTranslate, deadlineMs, perModelTimeoutMs) {
   const inputObj = {
     advisories: itemsChunk.map((a) => ({
       id: a.id,
@@ -350,13 +351,19 @@ ${JSON.stringify(inputObj)}`;
 
   let lastErr = null;
   for (const model of TRANSLATION_MODELS) {
+    const remainingMs = deadlineMs - Date.now();
+    if (remainingMs <= 500) {
+      lastErr = lastErr || new Error("Workers AI translation budget exhausted");
+      break;
+    }
+    const attemptTimeoutMs = Math.max(500, Math.min(perModelTimeoutMs, remainingMs));
     try {
       const aiRes = await runWithTimeout(
         env.AI.run(model, {
           messages: [{ role: "user", content: prompt }],
-          max_tokens: 2800
+          max_tokens: MAX_CHUNK_OUTPUT_TOKENS
         }),
-        timeoutMs
+        attemptTimeoutMs
       );
       const parsed = parseJsonObjectFromAiResponse(aiRes);
       if (parsed && Array.isArray(parsed.advisories)) {
@@ -379,7 +386,14 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
   const now = options.now instanceof Date ? options.now : new Date();
   const forceRefresh = Boolean(options.forceRefresh);
   const cacheOnly = Boolean(options.cacheOnly);
-  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_AI_TIMEOUT_MS;
+  const totalTimeoutMs = Number(options.totalTimeoutMs) > 0
+    ? Number(options.totalTimeoutMs)
+    : Number(options.timeoutMs) > 0
+      ? Number(options.timeoutMs)
+      : DEFAULT_AI_TIMEOUT_MS;
+  const perModelTimeoutMs = Number(options.timeoutMs) > 0
+    ? Number(options.timeoutMs)
+    : Math.max(1000, Math.ceil(totalTimeoutMs * 0.65));
   const langMeta = getLanguageMeta(lang);
   const contentHash = await computePayloadHash(curatedPayload);
 
@@ -488,6 +502,7 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
     }
     if (chunks.length === 0) chunks.push([]);
 
+    const deadlineMs = Date.now() + totalTimeoutMs;
     const chunkResults = await Promise.all(
       chunks.map((chunk, idx) =>
         translateChunkWithWorkersAI(
@@ -495,7 +510,8 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
           langMeta,
           chunk,
           idx === 0 && hasBanner ? baseLocalized.meta.urgentBanner : null,
-          timeoutMs
+          deadlineMs,
+          perModelTimeoutMs
         )
       )
     );
@@ -605,15 +621,16 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
 
     return { payload: finalPayload, contentHash, cacheStatus: "ai-translated" };
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
     console.warn(
       JSON.stringify({
         message: "translation fallback to english",
         lang: langMeta.code,
-        error: err instanceof Error ? err.message : String(err)
+        error: errorMessage
       })
     );
     baseLocalized.meta.contentLang = DEFAULT_LANGUAGE;
     baseLocalized.meta.translationFallback = true;
-    return { payload: baseLocalized, contentHash, cacheStatus: "fallback-error" };
+    return { payload: baseLocalized, contentHash, cacheStatus: "fallback-error", error: errorMessage };
   }
 }

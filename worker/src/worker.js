@@ -891,15 +891,26 @@ var worker_default = {
         }
         const results = {};
         let contentHash = await computePayloadHash(curated.payload);
-        for (const langCode of requestedLangs) {
-          const tr = await translateCuratedPayload(env, curated.payload, langCode, { now, forceRefresh });
-          contentHash = tr.contentHash;
-          results[langCode] = {
-            cacheStatus: tr.cacheStatus,
-            contentLang: tr.payload.meta.contentLang,
-            fallback: Boolean(tr.payload.meta.translationFallback)
-          };
-        }
+        await Promise.all(
+          requestedLangs.map(async (langCode) => {
+            const started = Date.now();
+            const tr = await translateCuratedPayload(env, curated.payload, langCode, {
+              now,
+              forceRefresh,
+              timeoutMs: 18000,
+              totalTimeoutMs: 28000
+            });
+            contentHash = tr.contentHash;
+            const entry = {
+              cacheStatus: tr.cacheStatus,
+              contentLang: tr.payload.meta.contentLang,
+              fallback: Boolean(tr.payload.meta.translationFallback),
+              durationMs: Date.now() - started
+            };
+            if (tr.error) entry.error = tr.error;
+            results[langCode] = entry;
+          })
+        );
         return withSecurityHeaders(Response.json({
           ok: true,
           contentHash,
