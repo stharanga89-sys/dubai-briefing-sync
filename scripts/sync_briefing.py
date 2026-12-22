@@ -644,7 +644,7 @@ def _prewarm_single_language(prewarm_url: str, token: str, lang: str) -> tuple[b
             prewarm_url,
             {"languages": [lang]},
             headers={"Authorization": f"Bearer {token}"},
-            timeout=45,
+            timeout=55,
             retries=1,
         )
         if 200 <= status < 300:
@@ -678,7 +678,7 @@ def _prewarm_translations(
     from concurrent.futures import ThreadPoolExecutor
 
     results: list[tuple[bool, str]] = []
-    with ThreadPoolExecutor(max_workers=min(4, len(languages))) as pool:
+    with ThreadPoolExecutor(max_workers=min(2, len(languages))) as pool:
         futures = [pool.submit(_prewarm_single_language, prewarm_url, token, lang) for lang in languages]
         for fut in futures:
             results.append(fut.result())

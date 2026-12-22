@@ -897,8 +897,8 @@ var worker_default = {
             const tr = await translateCuratedPayload(env, curated.payload, langCode, {
               now,
               forceRefresh,
-              timeoutMs: 18000,
-              totalTimeoutMs: 28000
+              timeoutMs: 20000,
+              totalTimeoutMs: 42000
             });
             contentHash = tr.contentHash;
             const entry = {
