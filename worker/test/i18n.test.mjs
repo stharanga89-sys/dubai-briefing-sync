@@ -416,3 +416,40 @@ test("Workers AI translation accepts both pre-parsed object responses and OpenAI
   assert.equal(data.advisories[0].title, "Ciel dégagé et brise douce au coucher du soleil");
 });
 
+test("/readyz exposes freshness, translation cache hit/AI-failure rates, and latency headers without leaking to guests", async () => {
+  const fresh = createFreshPayload(new Date().toISOString());
+  const mock = createMockEnv({
+    kvData: fresh,
+    aiHandler: () => {
+      throw new Error("Simulated AI outage");
+    }
+  });
+
+  // Trigger a fallback-error event via /data/advisories.json?lang=ar
+  const arRes = await worker.fetch(
+    new Request(`${BASE}/data/advisories.json?lang=ar`, { headers: { "X-Request-ID": "obs-req-1" } }),
+    mock.env
+  );
+  assert.equal(arRes.status, 200);
+  assert.equal(arRes.headers.get("x-request-id"), "obs-req-1");
+  assert.ok(arRes.headers.get("x-response-time-ms") !== null);
+  assert.equal(arRes.headers.get("x-translation-cache"), "fallback-error");
+  const arData = await arRes.json();
+  assert.equal(arData.meta.metrics, undefined);
+
+  // Trigger a persisted kv-hit via /api/prewarm using a seeded cache? Just wait for async persist
+  await new Promise((r) => setTimeout(r, 15));
+
+  const readyRes = await worker.fetch(new Request(`${BASE}/readyz`), mock.env);
+  assert.equal(readyRes.status, 200);
+  assert.ok(readyRes.headers.get("x-response-time-ms") !== null);
+  const ready = await readyRes.json();
+  assert.ok(ready.freshness);
+  assert.equal(typeof ready.freshness.stale, "boolean");
+  assert.equal(ready.metrics.translation.persisted.fallbackError, 1);
+  assert.equal(ready.metrics.translation.aiFailureRate, 1);
+  assert.equal(ready.metrics.translation.cacheHitRate, 0);
+  assert.match(ready.metrics.translation.persisted.lastError, /Simulated AI outage/);
+  assert.equal(ready.metrics.runtime.errors5xx, 0);
+});
+

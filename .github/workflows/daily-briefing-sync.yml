@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: daily-briefing-sync
@@ -57,3 +58,31 @@ jobs:
           SKIP_IF_FRESH: ${{ github.event_name == 'schedule' }}
           TRIGGER_SOURCE: ${{ github.event_name }}
         run: python3 scripts/sync_briefing.py
+
+      - name: Alert on failed daily briefing sync
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_TITLE: '[Sync Alert] Daily Dubai Concierge Briefing Sync failed'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create sync-alert --color B60205 --description "Automated daily sync or SLA alert" --force || true
+          EXISTING=$(gh issue list -R "${GITHUB_REPOSITORY}" --state open --label sync-alert --search "in:title \"${ALERT_TITLE}\"" --json number -q '.[0].number // empty')
+          BODY="Automated alert: \`daily-briefing-sync.yml\` failed on \`${GITHUB_REF_NAME}\` (${GITHUB_EVENT_NAME}) at $(TZ=Asia/Dubai date '+%Y-%m-%d %H:%M GST').\n\nRun: ${RUN_URL}"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" -R "${GITHUB_REPOSITORY}" --body "$(printf '%b' "$BODY")"
+          else
+            gh issue create -R "${GITHUB_REPOSITORY}" --label sync-alert --title "${ALERT_TITLE}" --body "$(printf '%b' "$BODY")"
+          fi
+
+      - name: Auto-close resolved daily briefing sync alert
+        if: success() && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_TITLE: '[Sync Alert] Daily Dubai Concierge Briefing Sync failed'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          EXISTING=$(gh issue list -R "${GITHUB_REPOSITORY}" --state open --label sync-alert --search "in:title \"${ALERT_TITLE}\"" --json number -q '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" -R "${GITHUB_REPOSITORY}" --comment "Recovered: \`daily-briefing-sync.yml\` succeeded at $(TZ=Asia/Dubai date '+%Y-%m-%d %H:%M GST'). Run: ${RUN_URL}"
+          fi

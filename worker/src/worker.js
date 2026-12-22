@@ -35,6 +35,127 @@ var MAX_UPSTREAM_BYTES = 1024 * 1024;
 var ADVISORIES_KV_TTL_SECONDS = 86400;
 var SYNC_STATUS_KV_KEY = "sync_status_json";
 var SYNC_STATUS_TTL_SECONDS = 172800;
+var METRICS_TTL_SECONDS = 172800;
+var ISOLATE_METRICS = {
+  startedAt: new Date().toISOString(),
+  requests: 0,
+  errors5xx: 0,
+  translation: {
+    native: 0,
+    kvHit: 0,
+    aiTranslated: 0,
+    fallbackError: 0,
+    fallbackNoAi: 0,
+    totalLatencyMs: 0,
+    nonNativeCount: 0
+  }
+};
+function getDubaiDateIso(date = /* @__PURE__ */ new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(date);
+}
+function computeRate(num, den) {
+  return den > 0 ? Number((num / den).toFixed(4)) : null;
+}
+function computeFreshness(lastUpdatedAt, dubaiDateIso, hasContent, now = /* @__PURE__ */ new Date()) {
+  const todayGst = getDubaiDateIso(now);
+  const parsedMs = lastUpdatedAt ? Date.parse(lastUpdatedAt) : NaN;
+  const ageHours = Number.isFinite(parsedMs)
+    ? Number(Math.max(0, (now.getTime() - parsedMs) / 3600000).toFixed(2))
+    : null;
+  const isTodayGst = Boolean(dubaiDateIso && dubaiDateIso === todayGst);
+  const stale = !hasContent || ageHours === null || ageHours > 26 || !isTodayGst;
+  return { todayGst, ageHours, isTodayGst, stale };
+}
+async function persistTranslationMetric(env, lang, cacheStatus, latencyMs, error, now = /* @__PURE__ */ new Date()) {
+  if (!env?.GUEST_UPDATES || typeof env.GUEST_UPDATES.put !== "function") return;
+  const dateIso = getDubaiDateIso(now);
+  const key = `metrics_i18n:${dateIso}`;
+  try {
+    const raw = await env.GUEST_UPDATES.get(key, "text");
+    const m = safeJsonParse(raw) || {
+      dateIso,
+      kvHit: 0,
+      aiTranslated: 0,
+      fallbackError: 0,
+      fallbackNoAi: 0,
+      totalLatencyMs: 0,
+      samples: 0,
+      byLang: {}
+    };
+    if (cacheStatus === "kv-hit") m.kvHit += 1;
+    else if (cacheStatus === "ai-translated") m.aiTranslated += 1;
+    else if (cacheStatus === "fallback-error") m.fallbackError += 1;
+    else if (cacheStatus === "fallback-no-ai") m.fallbackNoAi += 1;
+    m.totalLatencyMs += Math.max(0, Math.round(latencyMs || 0));
+    m.samples += 1;
+    m.byLang = m.byLang || {};
+    const lc = m.byLang[lang] || { kvHit: 0, aiTranslated: 0, fallbackError: 0, fallbackNoAi: 0 };
+    if (cacheStatus === "kv-hit") lc.kvHit += 1;
+    else if (cacheStatus === "ai-translated") lc.aiTranslated += 1;
+    else if (cacheStatus === "fallback-error") lc.fallbackError += 1;
+    else if (cacheStatus === "fallback-no-ai") lc.fallbackNoAi += 1;
+    m.byLang[lang] = lc;
+    if (error) {
+      m.lastError = String(error).slice(0, 240);
+      m.lastErrorLang = lang;
+      m.lastErrorAt = now.toISOString();
+    }
+    m.lastUpdatedAt = now.toISOString();
+    await env.GUEST_UPDATES.put(key, JSON.stringify(m), { expirationTtl: METRICS_TTL_SECONDS });
+  } catch {}
+}
+function recordTranslationEvent(env, ctx, lang, cacheStatus, latencyMs, error, persistKv = false) {
+  const t = ISOLATE_METRICS.translation;
+  if (cacheStatus === "native") {
+    t.native += 1;
+    return;
+  }
+  if (cacheStatus === "kv-hit") t.kvHit += 1;
+  else if (cacheStatus === "ai-translated") t.aiTranslated += 1;
+  else if (cacheStatus === "fallback-error") t.fallbackError += 1;
+  else if (cacheStatus === "fallback-no-ai") t.fallbackNoAi += 1;
+  t.totalLatencyMs += Math.max(0, Math.round(latencyMs || 0));
+  t.nonNativeCount += 1;
+  console.log(JSON.stringify({
+    event: "translation_metric",
+    lang,
+    cacheStatus,
+    latencyMs: Math.round(latencyMs || 0),
+    ...(error ? { error: String(error).slice(0, 200) } : {})
+  }));
+  const shouldPersist = persistKv || cacheStatus === "ai-translated" || cacheStatus === "fallback-error" || cacheStatus === "fallback-no-ai";
+  if (shouldPersist) {
+    const task = persistTranslationMetric(env, lang, cacheStatus, latencyMs, error);
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task);
+    else task.catch(() => {});
+  }
+}
+async function persistWorkerError(env, path, latencyMs, requestId, error, now = /* @__PURE__ */ new Date()) {
+  if (!env?.GUEST_UPDATES || typeof env.GUEST_UPDATES.put !== "function") return;
+  const dateIso = getDubaiDateIso(now);
+  const key = `metrics_runtime:${dateIso}`;
+  try {
+    const raw = await env.GUEST_UPDATES.get(key, "text");
+    const m = safeJsonParse(raw) || { dateIso, errors5xx: 0 };
+    m.errors5xx = (Number(m.errors5xx) || 0) + 1;
+    m.lastError = String(error || "Internal server error").slice(0, 240);
+    m.lastErrorPath = String(path || "/").slice(0, 120);
+    m.lastErrorRequestId = String(requestId || "").slice(0, 64);
+    m.lastErrorLatencyMs = Math.round(latencyMs || 0);
+    m.lastErrorAt = now.toISOString();
+    await env.GUEST_UPDATES.put(key, JSON.stringify(m), { expirationTtl: METRICS_TTL_SECONDS });
+  } catch {}
+}
+function withResponseTelemetry(response, requestId, startedMs) {
+  const headers = new Headers(response.headers);
+  if (requestId) headers.set("X-Request-ID", requestId);
+  headers.set("X-Response-Time-Ms", String(Math.max(0, Date.now() - startedMs)));
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
 var CATEGORY_LABELS = {
   today: "Today & Tonight",
   dining: "Dining & Beach",
@@ -671,8 +792,37 @@ function jsonOrHead(request, data, status = 200, extraHeaders = {}) {
   }));
 }
 var worker_default = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const startedMs = Date.now();
+    const requestId = (request.headers.get("x-request-id") || "").trim().slice(0, 128) || crypto.randomUUID();
     const url = new URL(request.url);
+    ISOLATE_METRICS.requests += 1;
+    try {
+      const response = await this._handleFetch(request, env, ctx, url, requestId);
+      return withResponseTelemetry(response, requestId, startedMs);
+    } catch (err) {
+      const latencyMs = Date.now() - startedMs;
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      ISOLATE_METRICS.errors5xx += 1;
+      console.error(JSON.stringify({
+        event: "worker_error",
+        message: "unhandled worker error",
+        path: url.pathname,
+        requestId,
+        latencyMs,
+        error: errorMessage
+      }));
+      const errTask = persistWorkerError(env, url.pathname, latencyMs, requestId, errorMessage);
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(errTask);
+      else errTask.catch(() => {});
+      return withResponseTelemetry(
+        withSecurityHeaders(Response.json({ error: "Internal server error" }, { status: 500 })),
+        requestId,
+        startedMs
+      );
+    }
+  },
+  async _handleFetch(request, env, ctx, url, requestId) {
     try {
       if (url.pathname === "/apple-touch-icon-precomposed.png") {
         if (request.method !== "GET" && request.method !== "HEAD") {
@@ -745,19 +895,75 @@ var worker_default = {
           }, 503, { "cache-control": "no-store" });
         }
         try {
-          const [kvRaw, syncStatusRaw] = await Promise.all([
+          const now = /* @__PURE__ */ new Date();
+          const todayGst = getDubaiDateIso(now);
+          const [kvRaw, syncStatusRaw, i18nRaw, runtimeRaw] = await Promise.all([
             env.GUEST_UPDATES.get("advisories_json", "text"),
-            env.GUEST_UPDATES.get(SYNC_STATUS_KV_KEY, "text").catch(() => null)
+            env.GUEST_UPDATES.get(SYNC_STATUS_KV_KEY, "text").catch(() => null),
+            env.GUEST_UPDATES.get(`metrics_i18n:${todayGst}`, "text").catch(() => null),
+            env.GUEST_UPDATES.get(`metrics_runtime:${todayGst}`, "text").catch(() => null)
           ]);
           const parsedKv = safeJsonParse(kvRaw);
           const syncHealth = safeJsonParse(syncStatusRaw);
+          const i18nPersisted = safeJsonParse(i18nRaw) || {
+            dateIso: todayGst,
+            kvHit: 0,
+            aiTranslated: 0,
+            fallbackError: 0,
+            fallbackNoAi: 0,
+            totalLatencyMs: 0,
+            samples: 0,
+            byLang: {}
+          };
+          const runtimePersisted = safeJsonParse(runtimeRaw) || { dateIso: todayGst, errors5xx: 0 };
+          const lastUpdatedAt = parsedKv?.meta?.updatedAt || null;
+          const dubaiDateIso = parsedKv?.meta?.dubaiDateIso || null;
+          const freshness = computeFreshness(lastUpdatedAt, dubaiDateIso, Boolean(kvRaw), now);
+          const pTotal = (i18nPersisted.kvHit || 0) + (i18nPersisted.aiTranslated || 0) + (i18nPersisted.fallbackError || 0) + (i18nPersisted.fallbackNoAi || 0);
+          const isoT = ISOLATE_METRICS.translation;
           const body = {
             ok: true,
             status: "ready",
             kv: "reachable",
             hasAdvisories: Boolean(kvRaw),
-            dateDisplay: formatDubaiDate(),
-            supportedLanguages: Object.keys(SUPPORTED_LANGUAGES)
+            dateDisplay: formatDubaiDate(now),
+            supportedLanguages: Object.keys(SUPPORTED_LANGUAGES),
+            freshness,
+            metrics: {
+              translation: {
+                dateIso: todayGst,
+                cacheHitRate: computeRate(i18nPersisted.kvHit || 0, pTotal),
+                aiFailureRate: computeRate((i18nPersisted.fallbackError || 0) + (i18nPersisted.fallbackNoAi || 0), pTotal),
+                avgLatencyMs: i18nPersisted.samples > 0 ? Math.round((i18nPersisted.totalLatencyMs || 0) / i18nPersisted.samples) : null,
+                persisted: {
+                  kvHit: i18nPersisted.kvHit || 0,
+                  aiTranslated: i18nPersisted.aiTranslated || 0,
+                  fallbackError: i18nPersisted.fallbackError || 0,
+                  fallbackNoAi: i18nPersisted.fallbackNoAi || 0,
+                  byLang: i18nPersisted.byLang || {},
+                  lastError: i18nPersisted.lastError || null,
+                  lastErrorLang: i18nPersisted.lastErrorLang || null,
+                  lastErrorAt: i18nPersisted.lastErrorAt || null
+                },
+                isolate: {
+                  native: isoT.native,
+                  kvHit: isoT.kvHit,
+                  aiTranslated: isoT.aiTranslated,
+                  fallbackError: isoT.fallbackError,
+                  cacheHitRate: computeRate(isoT.kvHit, isoT.nonNativeCount)
+                }
+              },
+              runtime: {
+                dateIso: todayGst,
+                errors5xx: runtimePersisted.errors5xx || 0,
+                lastError: runtimePersisted.lastError || null,
+                lastErrorPath: runtimePersisted.lastErrorPath || null,
+                lastErrorAt: runtimePersisted.lastErrorAt || null,
+                isolateRequests: ISOLATE_METRICS.requests,
+                isolateErrors5xx: ISOLATE_METRICS.errors5xx,
+                isolateStartedAt: ISOLATE_METRICS.startedAt
+              }
+            }
           };
           if (parsedKv && typeof parsedKv === "object") {
             if (Array.isArray(parsedKv.advisories)) body.advisoryCount = parsedKv.advisories.length;
@@ -798,7 +1004,9 @@ var worker_default = {
           now,
           defaults
         });
+        const trStartMs = Date.now();
         const translated = await translateCuratedPayload(env, curated.payload, lang, { now });
+        recordTranslationEvent(env, ctx, lang, translated.cacheStatus, Date.now() - trStartMs, translated.error, false);
         const contentLang = translated.payload.meta.contentLang || DEFAULT_LANGUAGE;
         const etag = buildWeakEtag(lang, contentLang, translated.contentHash);
         const respHeaders = {
@@ -901,11 +1109,13 @@ var worker_default = {
               totalTimeoutMs: 42000
             });
             contentHash = tr.contentHash;
+            const durationMs = Date.now() - started;
+            recordTranslationEvent(env, ctx, langCode, tr.cacheStatus, durationMs, tr.error, true);
             const entry = {
               cacheStatus: tr.cacheStatus,
               contentLang: tr.payload.meta.contentLang,
               fallback: Boolean(tr.payload.meta.translationFallback),
-              durationMs: Date.now() - started
+              durationMs
             };
             if (tr.error) entry.error = tr.error;
             results[langCode] = entry;
@@ -935,7 +1145,11 @@ var worker_default = {
       return withSecurityHeaders(await env.ASSETS.fetch(request));
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
-      console.error(JSON.stringify({ message: "unhandled worker error", path: url.pathname, error: errorMessage }));
+      ISOLATE_METRICS.errors5xx += 1;
+      console.error(JSON.stringify({ event: "worker_error", message: "unhandled worker error", path: url.pathname, requestId, error: errorMessage }));
+      const errTask = persistWorkerError(env, url.pathname, 0, requestId, errorMessage);
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(errTask);
+      else errTask.catch(() => {});
       return withSecurityHeaders(Response.json({ error: "Internal server error" }, { status: 500 }));
     }
   },
