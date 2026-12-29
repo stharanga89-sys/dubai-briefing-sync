@@ -321,7 +321,7 @@ test("POST /api/advisories persists syncHealth for /readyz without leaking opera
   assert.equal(ready.syncHealth.sourcesOk, 5);
   assert.equal(ready.syncHealth.sourcesTotal, 6);
   assert.deepEqual(ready.syncHealth.degradedSources, ["Dubai Media Office"]);
-  assert.equal(ready.syncHealth.triggerSource, "workflow_dispatch");
+  assert.equal(ready.syncHealth.triggerSource, "workflow_dispatched");
 
   // Guest /data/advisories.json does NOT leak syncMeta
   const guestRes = await worker.fetch(new Request(`${BASE}/data/advisories.json`), mock.env);

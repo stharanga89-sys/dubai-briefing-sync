@@ -29,10 +29,50 @@ import concurrent.futures
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+_OBJECT_ACTION_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)+$")
+_LEGACY_TRIGGER_ALIASES = {
+    "cli": "cli_invoked",
+    "cron": "cron_triggered",
+    "edge-failsafe": "failsafe_executed",
+    "edge_failsafe": "failsafe_executed",
+    "failsafe": "failsafe_executed",
+    "pull_request": "pull_request_opened",
+    "push": "branch_pushed",
+    "repository_dispatch": "repository_dispatched",
+    "schedule": "schedule_triggered",
+    "workflow_dispatch": "workflow_dispatched",
+}
+_APPROVED_TRIGGER_ACTIONS = {
+    "dispatched",
+    "executed",
+    "invoked",
+    "opened",
+    "pushed",
+    "requested",
+    "scheduled",
+    "triggered",
+}
+
+
+def normalize_trigger_name(raw: str) -> str:
+    """Normalize a platform or caller trigger identifier into canonical snake_case object_action."""
+    cleaned = str(raw or "").strip().lower()[:48]
+    if not cleaned:
+        return "cli_invoked"
+    if cleaned in _LEGACY_TRIGGER_ALIASES:
+        return _LEGACY_TRIGGER_ALIASES[cleaned]
+    snake = re.sub(r"[^a-z0-9]+", "_", cleaned).strip("_")
+    if snake in _LEGACY_TRIGGER_ALIASES:
+        return _LEGACY_TRIGGER_ALIASES[snake]
+    if _OBJECT_ACTION_RE.match(snake) and snake.split("_")[-1] in _APPROVED_TRIGGER_ACTIONS:
+        return snake
+    return "system_triggered"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -569,7 +609,9 @@ def compile_briefing(
             "sourcesTotal": len(reports),
             "degradedSources": degraded_sources,
             "durationMs": max(0, int(sync_duration_ms)),
-            "triggerSource": (trigger_source or os.environ.get("TRIGGER_SOURCE") or os.environ.get("GITHUB_EVENT_NAME") or "cli").strip()[:40],
+            "triggerSource": normalize_trigger_name(
+                trigger_source or os.environ.get("TRIGGER_SOURCE") or os.environ.get("GITHUB_EVENT_NAME") or "cli_invoked"
+            ),
         },
     }
 

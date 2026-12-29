@@ -56,7 +56,7 @@ jobs:
           FORCE_PUBLISH: ${{ inputs.force_publish || false }}
           PREWARM_LANGUAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.prewarm_languages == false && 'false' || 'true' }}
           SKIP_IF_FRESH: ${{ github.event_name == 'schedule' }}
-          TRIGGER_SOURCE: ${{ github.event_name }}
+          TRIGGER_SOURCE: ${{ github.event_name == 'schedule' && 'schedule_triggered' || 'workflow_dispatched' }}
         run: python3 scripts/sync_briefing.py
 
       - name: Alert on failed daily briefing sync

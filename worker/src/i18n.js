@@ -2,6 +2,8 @@
 // for Dubai Guest Guide. Zero external dependencies, zero module-level request state,
 // and strict graceful fallback to English when Workers AI is unavailable.
 
+import { EVENT_CATALOG, formatStructuredEvent } from "./event_catalog.js";
+
 export const DEFAULT_LANGUAGE = "en";
 export const NON_DEFAULT_LANGUAGES = Object.freeze(["ar", "ru", "fr", "zh"]);
 export const TRANSLATION_KV_TTL_SECONDS = 86400;
@@ -474,7 +476,8 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
       }
     } catch (err) {
       console.warn(
-        JSON.stringify({
+        formatStructuredEvent(EVENT_CATALOG.TRANSLATION_CACHE_FAILED, {
+          operation: "read",
           message: "translation kv read failed",
           lang: langMeta.code,
           error: err instanceof Error ? err.message : String(err)
@@ -610,7 +613,8 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
         await env.GUEST_UPDATES.put(cacheKey, JSON.stringify(cacheRecord), { expirationTtl: ttl });
       } catch (kvErr) {
         console.warn(
-          JSON.stringify({
+          formatStructuredEvent(EVENT_CATALOG.TRANSLATION_CACHE_FAILED, {
+            operation: "write",
             message: "translation kv write failed",
             lang: langMeta.code,
             error: kvErr instanceof Error ? kvErr.message : String(kvErr)
@@ -623,7 +627,7 @@ export async function translateCuratedPayload(env, curatedPayload, lang, options
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
     console.warn(
-      JSON.stringify({
+      formatStructuredEvent(EVENT_CATALOG.TRANSLATION_DEGRADED, {
         message: "translation fallback to english",
         lang: langMeta.code,
         error: errorMessage
