@@ -280,20 +280,31 @@ test("Empty or fully expired KV never falls back to stale static samples and ren
   assert.match(postErr.error, /no fresh, guest-useful items/i);
 });
 
-test("Redesigned index.html enforces five-star editorial palette, single-row filter pills, evergreen card, and zero jargon", () => {
+test("Redesigned index.html enforces Sunlit Resort Minimalism palette, editorial spread, 2-row filters, horizontal carousels, reader/shortlist sheets, and zero jargon", () => {
   const htmlPath = path.join(__dirname, "..", "public", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
 
-  // Palette & typography
-  assert.ok(html.includes("#FAF8F4"), "Warm ivory #FAF8F4 surface required");
-  assert.ok(html.includes("#0C1018"), "Obsidian #0C1018 header required");
-  assert.ok(html.includes("#C8A45D"), "Champagne gold #C8A45D accent required");
+  // Sunlit Resort Minimalism palette & typography
+  assert.ok(html.includes("#F7F3EC"), "Warm travertine #F7F3EC surface required");
+  assert.ok(html.includes("#EFE9DE"), "Sandstone #EFE9DE neutral surface required");
+  assert.ok(html.includes("#144236"), "Botanical emerald #144236 accent required");
+  assert.ok(html.includes("#B5945B"), "Subtle brushed-brass #B5945B hairline required");
   assert.ok(html.includes("Asia/Dubai"), "Live Asia/Dubai date required");
 
-  // Exact single-row filter pills
+  // Two-card Today in Dubai spread, stacked Category + Neighborhood filters, and horizontal carousels
+  assert.ok(html.includes('id="todaySpread"'), "Two-card Today in Dubai spread required");
   for (const label of ["All", "Today &amp; Tonight", "Dining &amp; Beach", "Culture", "Practical Tips"]) {
     assert.ok(html.includes(label), `Missing category pill '${label}'`);
   }
+  assert.ok(html.includes('id="areaFilterRow"'), "Second stacked Neighborhood filter row required");
+  assert.ok(html.includes("scroll-snap-type: x mandatory"), "Horizontal snap-scroll carousels required");
+
+  // Pure editorial cards + slide-up Reader Sheet + Header Shortlist + Floating Concierge Bar
+  assert.ok(html.includes('id="readerSheet"'), "Slide-up Editorial Reader Sheet required");
+  assert.ok(html.includes('id="shortlistBtn"'), "Header Shortlist pill required");
+  assert.ok(html.includes('id="shortlistSheet"'), "Slide-up My Dubai Shortlist sheet required");
+  assert.ok(html.includes("dgg_shortlist_v1"), "localStorage Shortlist persistence key required");
+  assert.ok(html.includes('id="floatingConciergeBar"'), "Floating bottom Concierge bar required");
 
   // Evergreen fallback card copy & zero innerHTML XSS sinks
   assert.ok(

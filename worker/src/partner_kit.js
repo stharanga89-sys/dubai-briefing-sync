@@ -2,13 +2,13 @@
 // Zero dependencies; strictly validates hex colors and uses textContent (no innerHTML).
 
 const GUIDE_BASE_URL = "https://dubai-guest-guide.stharanga89.workers.dev/";
-const DEFAULT_ACCENT = "#A9864B";
+const DEFAULT_ACCENT = "#144236";
 
 /**
  * Lightweight (<3 KB) Shadow-DOM-isolated floating launcher script served at GET /embed.js.
  * Attributes on <script>: data-hotel, data-label, data-accent, data-position="right|left", data-lang="en|ar|ru|fr|zh".
  */
-export const EMBED_JS = `(()=>{if(typeof document==="undefined"||document.getElementById("dgg-concierge-launcher"))return;const s=document.currentScript||document.querySelector('script[src*="/embed.js"]');const attr=(k)=>s&&s.getAttribute?String(s.getAttribute(k)||"").trim():"";const L={en:"Live Concierge Guide",ar:"دليل الكونسيرج المباشر",ru:"Гид консьержа",fr:"Guide Conciergerie",zh:"礼宾实时指南"};const rawLang=attr("data-lang").toLowerCase().split(/[-_]/)[0];const lang=Object.prototype.hasOwnProperty.call(L,rawLang)?rawLang:"";const rawHotel=attr("data-hotel");const slug=rawHotel.toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);const label=(attr("data-label")||(lang?L[lang]:L.en)).slice(0,60);const rawAccent=attr("data-accent");const accent=/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(rawAccent)?rawAccent:"${DEFAULT_ACCENT}";const pos=attr("data-position").toLowerCase()==="left"?"left":"right";const q=[];if(slug)q.push("hotel="+encodeURIComponent(slug));if(lang)q.push("lang="+lang);const href="${GUIDE_BASE_URL}"+(q.length?"?"+q.join("&"):"");const hex=accent.length===4?accent[1]+accent[1]+accent[2]+accent[2]+accent[3]+accent[3]:accent.slice(1);const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);const fg=(0.299*r+0.587*g+0.114*b)>168?"#1A1917":"#FFFFFF";const mount=()=>{if(!document.body||document.getElementById("dgg-concierge-launcher"))return;const host=document.createElement("div");host.id="dgg-concierge-launcher";host.style.cssText="position:fixed;bottom:20px;"+pos+":20px;z-index:2147483000;";const shadow=host.attachShadow({mode:"open"});const style=document.createElement("style");style.textContent=":host{all:initial}a{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;background:"+accent+";color:"+fg+";font:600 14px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(26,25,23,.22);border:1px solid rgba(255,255,255,.22);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}a:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(26,25,23,.28)}a:focus-visible{outline:2px solid #1A1917;outline-offset:3px}.dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.28);flex-shrink:0}@media(max-width:480px){a{padding:11px 15px;font-size:13px}}";const link=document.createElement("a");link.href=href;link.target="_blank";link.rel="noopener noreferrer";if(lang==="ar")link.dir="rtl";link.setAttribute("aria-label",label);const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");const txt=document.createElement("span");txt.textContent=label;link.appendChild(dot);link.appendChild(txt);shadow.appendChild(style);shadow.appendChild(link);document.body.appendChild(host);};if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount,{once:true});})();\n`;
+export const EMBED_JS = `(()=>{if(typeof document==="undefined"||document.getElementById("dgg-concierge-launcher"))return;const s=document.currentScript||document.querySelector('script[src*="/embed.js"]');const attr=(k)=>s&&s.getAttribute?String(s.getAttribute(k)||"").trim():"";const L={en:"Live Concierge Guide",ar:"دليل الكونسيرج المباشر",ru:"Гид консьержа",fr:"Guide Conciergerie",zh:"礼宾实时指南"};const rawLang=attr("data-lang").toLowerCase().split(/[-_]/)[0];const lang=Object.prototype.hasOwnProperty.call(L,rawLang)?rawLang:"";const rawHotel=attr("data-hotel");const slug=rawHotel.toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);const label=(attr("data-label")||(lang?L[lang]:L.en)).slice(0,60);const rawAccent=attr("data-accent");const accent=/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(rawAccent)?rawAccent:"${DEFAULT_ACCENT}";const pos=attr("data-position").toLowerCase()==="left"?"left":"right";const q=[];if(slug)q.push("hotel="+encodeURIComponent(slug));if(lang)q.push("lang="+lang);const href="${GUIDE_BASE_URL}"+(q.length?"?"+q.join("&"):"");const hex=accent.length===4?accent[1]+accent[1]+accent[2]+accent[2]+accent[3]+accent[3]:accent.slice(1);const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);const fg=(0.299*r+0.587*g+0.114*b)>168?"#1F1D1A":"#FAF8F4";const mount=()=>{if(!document.body||document.getElementById("dgg-concierge-launcher"))return;const host=document.createElement("div");host.id="dgg-concierge-launcher";host.style.cssText="position:fixed;bottom:20px;"+pos+":20px;z-index:2147483000;";const shadow=host.attachShadow({mode:"open"});const style=document.createElement("style");style.textContent=":host{all:initial}a{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;background:"+accent+";color:"+fg+";font:600 14px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(20,66,54,.22);border:1px solid rgba(255,255,255,.22);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}a:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,66,54,.28)}a:focus-visible{outline:2px solid #144236;outline-offset:3px}.dot{width:8px;height:8px;border-radius:50%;background:#6EE7B7;box-shadow:0 0 0 3px rgba(110,231,183,.26);flex-shrink:0}@media(max-width:480px){a{padding:11px 15px;font-size:13px}}";const link=document.createElement("a");link.href=href;link.target="_blank";link.rel="noopener noreferrer";if(lang==="ar")link.dir="rtl";link.setAttribute("aria-label",label);const dot=document.createElement("span");dot.className="dot";dot.setAttribute("aria-hidden","true");const txt=document.createElement("span");txt.textContent=label;link.appendChild(dot);link.appendChild(txt);shadow.appendChild(style);shadow.appendChild(link);document.body.appendChild(host);};if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount,{once:true});})();\n`;
 
 /**
  * Plain-language hospitality onboarding page served at GET /partner-kit.
@@ -28,17 +28,17 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAF8F5;
+      --bg: #F7F3EC;
       --surface: #FFFFFF;
-      --muted-surface: #F3EFE8;
-      --border: #E8E1D6;
-      --ink: #1A1917;
-      --body: #35322E;
-      --muted: #625D56;
-      --gold: #A9864B;
-      --emerald: #1B6452;
-      --emerald-soft: #E9F4F0;
-      --radius: 16px;
+      --muted-surface: #EFE9DE;
+      --border: #E4DACB;
+      --ink: #1F1D1A;
+      --body: #3A3630;
+      --muted: #6B645A;
+      --gold: #B5945B;
+      --emerald: #144236;
+      --emerald-soft: #E6F0EC;
+      --radius: 18px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -47,15 +47,16 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       color: var(--ink);
       line-height: 1.55;
       padding: 28px 18px 64px;
+      border-top: 3px solid var(--emerald);
     }
     .wrap { max-width: 920px; margin: 0 auto; }
     .hero { margin-bottom: 24px; }
     .eyebrow {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--emerald);
     }
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -152,8 +153,8 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       max-width: 560px;
       margin: 0 auto;
       background: #FFFFFF;
-      border: 1px solid #E8E1D6;
-      border-top: 4px solid #A9864B;
+      border: 1px solid #E4DACB;
+      border-top: 4px solid #144236;
       border-radius: 12px;
       padding: 24px;
     }
@@ -162,33 +163,33 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #A9864B;
+      color: #144236;
       margin-bottom: 6px;
     }
     .email-heading {
       font-family: Georgia, serif;
       font-size: 22px;
-      color: #1A1917;
+      color: #1F1D1A;
       margin-bottom: 10px;
     }
     .email-copy {
       font-size: 14px;
-      color: #35322E;
+      color: #3A3630;
       margin-bottom: 16px;
     }
     .email-cta {
       display: inline-block;
       padding: 12px 22px;
       border-radius: 999px;
-      background: #A9864B;
-      color: #FFFFFF;
+      background: #144236;
+      color: #FAF8F4;
       font-weight: 600;
       font-size: 14px;
       text-decoration: none;
     }
     .email-foot {
       font-size: 12px;
-      color: #625D56;
+      color: #6B645A;
       margin-top: 14px;
     }
     .snippet-header {
@@ -206,21 +207,21 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       gap: 6px;
       padding: 8px 15px;
       border-radius: 999px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: #FFFFFF;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #FAF8F4;
       font: 600 13px/1 'Plus Jakarta Sans', sans-serif;
       cursor: pointer;
       transition: opacity 0.15s ease;
     }
-    .copy-btn:hover { opacity: 0.88; }
+    .copy-btn:hover { opacity: 0.9; }
     .copy-btn.copied {
-      background: var(--emerald);
-      border-color: var(--emerald);
+      background: #1C5647;
+      border-color: #1C5647;
     }
     pre {
-      background: #1B1A18;
-      color: #F4EFE6;
+      background: #1F1D1A;
+      color: #F7F3EC;
       padding: 14px 16px;
       border-radius: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -243,19 +244,19 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       gap: 9px;
       padding: 12px 18px;
       border-radius: 999px;
-      background: #A9864B;
-      color: #FFFFFF;
+      background: #144236;
+      color: #FAF8F4;
       font-weight: 600;
       font-size: 14px;
       text-decoration: none;
-      box-shadow: 0 8px 22px rgba(26, 25, 23, 0.18);
+      box-shadow: 0 8px 22px rgba(20, 66, 54, 0.2);
     }
     .live-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #34D399;
-      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+      background: #6EE7B7;
+      box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.28);
     }
     .footer-note {
       text-align: center;
@@ -263,7 +264,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
       color: var(--muted);
       margin-top: 12px;
     }
-    .footer-note a { color: var(--ink); font-weight: 600; }
+    .footer-note a { color: var(--emerald); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -291,13 +292,13 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
         <div>
           <label for="accentHex">Brand Accent Color</label>
           <div class="color-row">
-            <input id="accentPicker" type="color" value="#A9864B" aria-label="Choose brand accent color" />
-            <input id="accentHex" type="text" maxlength="7" value="#A9864B" aria-label="Brand accent color code" />
+            <input id="accentPicker" type="color" value="#144236" aria-label="Choose brand accent color" />
+            <input id="accentHex" type="text" maxlength="7" value="#144236" aria-label="Brand accent color code" />
           </div>
           <div class="swatches" aria-label="Suggested luxury brand colors">
-            <button type="button" class="swatch" data-color="#A9864B" style="background:#A9864B" title="Champagne Gold" aria-label="Champagne Gold"></button>
-            <button type="button" class="swatch" data-color="#1B6452" style="background:#1B6452" title="Deep Emerald" aria-label="Deep Emerald"></button>
-            <button type="button" class="swatch" data-color="#1A1917" style="background:#1A1917" title="Midnight Charcoal" aria-label="Midnight Charcoal"></button>
+            <button type="button" class="swatch" data-color="#144236" style="background:#144236" title="Botanical Emerald" aria-label="Botanical Emerald"></button>
+            <button type="button" class="swatch" data-color="#B5945B" style="background:#B5945B" title="Brushed Brass" aria-label="Brushed Brass"></button>
+            <button type="button" class="swatch" data-color="#1F1D1A" style="background:#1F1D1A" title="Warm Espresso" aria-label="Warm Espresso"></button>
             <button type="button" class="swatch" data-color="#1E3A5F" style="background:#1E3A5F" title="Royal Navy" aria-label="Royal Navy"></button>
             <button type="button" class="swatch" data-color="#9C4A33" style="background:#9C4A33" title="Desert Terracotta" aria-label="Desert Terracotta"></button>
           </div>
@@ -387,7 +388,7 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
     (function () {
       var BASE_URL = "https://dubai-guest-guide.stharanga89.workers.dev/";
       var EMBED_URL = "https://dubai-guest-guide.stharanga89.workers.dev/embed.js";
-      var DEFAULT_COLOR = "#A9864B";
+      var DEFAULT_COLOR = "#144236";
 
       var hotelInput = document.getElementById("hotelName");
       var labelInput = document.getElementById("buttonLabel");
@@ -540,10 +541,10 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
         previewBtnLabel.textContent = label;
 
         var emailHtml = [
-          '<table role="presentation" dir="' + copy.dir + '" width="100%" cellpadding="0" cellspacing="0" border="0" style="mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#FAF8F5;padding:24px 12px;">',
+          '<table role="presentation" dir="' + copy.dir + '" width="100%" cellpadding="0" cellspacing="0" border="0" style="mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#F7F3EC;padding:24px 12px;">',
           '  <tr>',
           '    <td align="center">',
-          '      <table role="presentation" dir="' + copy.dir + '" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FFFFFF;border:1px solid #E8E1D6;border-top:4px solid ' + accent + ';border-radius:12px;">',
+          '      <table role="presentation" dir="' + copy.dir + '" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FFFFFF;border:1px solid #E4DACB;border-top:4px solid ' + accent + ';border-radius:12px;">',
           '        <tr>',
           '          <td align="' + alignAttr + '" style="padding:28px 26px;font-family:Arial,Helvetica,sans-serif;color:#1A1917;text-align:' + alignAttr + ';">',
           '            <div style="font-size:11px;font-weight:700;' + (isRtl ? '' : 'letter-spacing:1.4px;text-transform:uppercase;') + 'color:' + accent + ';margin-bottom:8px;">' + escapeHtml(kickerText) + '</div>',
