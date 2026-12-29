@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#F7F3EC" />
+  <meta name="theme-color" content="#141E2B" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Dubai Guest Guide" />
@@ -18,28 +18,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F3EC;
-      --sandstone: #EFE9DE;
-      --sandstone-deep: #E5DCCD;
+      /* Raffles Hotels & Resorts Official Brand Palette */
+      --bg: #F4F1EA;
+      --sandstone: #FAF8F4;
+      --sandstone-deep: #EAE4D7;
       --surface: #FFFFFF;
-      --border: #E4DACB;
-      --border-strong: #D2C5B1;
-      --emerald: #144236;
-      --emerald-hover: #1C5647;
-      --emerald-soft: #E6F0EC;
-      --emerald-ink: #124437;
-      --brass: #B5945B;
-      --brass-ink: #7D602B;
-      --amber-bg: #FBF1DF;
-      --amber-ink: #8A4D10;
-      --ink: #1F1D1A;
-      --ink-body: #3A3630;
-      --ink-muted: #6B645A;
-      --radius: 20px;
-      --radius-sm: 12px;
-      --shadow-soft: 0 2px 16px rgba(31, 29, 26, 0.045);
-      --shadow-card: 0 8px 26px rgba(31, 29, 26, 0.065);
-      --shadow-float: 0 12px 34px rgba(20, 66, 54, 0.18);
+      --border: #EAE4D7;
+      --border-strong: #D6CCB9;
+      --emerald: #141E2B;
+      --emerald-hover: #1E2C3E;
+      --emerald-soft: #EEF1F5;
+      --emerald-ink: #141E2B;
+      --brass: #B8965A;
+      --brass-soft: #C9A96E;
+      --brass-ink: #9A773E;
+      --amber-bg: #FBF4E6;
+      --amber-ink: #8C5A1B;
+      --ink: #141E2B;
+      --ink-body: #343A42;
+      --ink-muted: #69645C;
+      --radius: 6px;
+      --radius-sm: 3px;
+      --shadow-soft: 0 2px 16px rgba(20, 30, 43, 0.045);
+      --shadow-card: 0 10px 28px rgba(20, 30, 43, 0.075);
+      --shadow-float: 0 14px 36px rgba(20, 30, 43, 0.24);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,7 +61,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      border-top: 3px solid var(--emerald);
+      border-top: 4px solid var(--brass);
     }
 
     body.sheet-open {
@@ -89,7 +91,9 @@
     html[dir="rtl"] .travel-note-kicker,
     html[dir="rtl"] .area-tag,
     html[dir="rtl"] .card-reason-label,
-    html[dir="rtl"] .evergreen-kicker {
+    html[dir="rtl"] .evergreen-kicker,
+    html[dir="rtl"] .ask-ai-pill,
+    html[dir="rtl"] .shortlist-pill {
       letter-spacing: 0;
       text-transform: none;
     }
@@ -99,16 +103,17 @@
       border-right: 3px solid var(--brass);
     }
 
-    /* Sunlit Resort Minimalism Header */
+    /* Raffles Heritage Navy Editorial Masthead */
     .masthead {
-      background: linear-gradient(180deg, #FBF8F3 0%, var(--bg) 100%);
-      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 82% 18%, rgba(184, 150, 90, 0.16) 0%, rgba(20, 30, 43, 0) 48%), #141E2B;
+      border-bottom: 2px solid var(--brass);
+      color: #FAF8F4;
     }
 
     .masthead-inner {
       max-width: 960px;
       margin: 0 auto;
-      padding: 16px 20px 26px;
+      padding: 18px 20px 30px;
     }
 
     .masthead-utility {
@@ -116,7 +121,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 26px;
       flex-wrap: wrap;
     }
 
@@ -125,123 +130,130 @@
       align-items: center;
       gap: 2px;
       padding: 3px;
-      border-radius: 999px;
-      background: var(--sandstone);
-      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(201, 169, 110, 0.34);
     }
 
     .lang-btn {
       border: 0;
       background: transparent;
-      color: var(--ink-muted);
-      font: 600 12px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      color: #D9D2C5;
+      font: 600 11.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.06em;
       padding: 6px 10px;
-      border-radius: 999px;
+      border-radius: 2px;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .lang-btn:hover {
-      color: var(--ink);
+      color: #FFFFFF;
     }
 
     .lang-btn:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid var(--brass-soft);
       outline-offset: 2px;
     }
 
     .lang-btn.active {
-      background: var(--emerald);
-      color: #FAF8F4;
+      background: var(--brass);
+      color: #141E2B;
     }
 
     .shortlist-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      font: 600 12.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      padding: 8px 14px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(201, 169, 110, 0.45);
+      color: #FAF8F4;
+      font: 600 11px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
       cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
     }
 
     .shortlist-pill:hover {
-      border-color: var(--emerald);
-      color: var(--emerald);
+      border-color: var(--brass-soft);
+      background: rgba(184, 150, 90, 0.18);
+      color: #FFFFFF;
     }
 
     .shortlist-pill:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid var(--brass-soft);
       outline-offset: 2px;
     }
 
     .shortlist-pill.has-items {
-      background: var(--emerald-soft);
-      border-color: rgba(20, 66, 54, 0.35);
-      color: var(--emerald-ink);
+      background: rgba(184, 150, 90, 0.22);
+      border-color: var(--brass);
+      color: #FFFFFF;
     }
 
     .shortlist-count {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: var(--emerald);
-      color: #FAF8F4;
-      font-size: 11px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 2px;
+      background: var(--brass);
+      color: #141E2B;
+      font-size: 10.5px;
       font-weight: 700;
+      letter-spacing: 0;
     }
 
     .shortlist-count[hidden] { display: none; }
 
     .masthead-hero {
-      max-width: 680px;
+      max-width: 700px;
     }
 
     .eyebrow {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--brass-ink);
+      color: var(--brass-soft);
     }
 
     .site-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(38px, 7.5vw, 56px);
-      font-weight: 600;
-      line-height: 1.02;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      margin-top: 6px;
+      font-size: clamp(40px, 7.5vw, 58px);
+      font-weight: 500;
+      line-height: 1.03;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      margin-top: 8px;
     }
 
     .masthead-lead {
       font-size: 14.5px;
-      color: var(--ink-muted);
-      margin-top: 10px;
-      max-width: 540px;
+      color: #DED7CA;
+      margin-top: 12px;
+      max-width: 560px;
+      line-height: 1.65;
     }
 
     .live-date-row {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      margin-top: 16px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
+      margin-top: 18px;
+      padding: 7px 14px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(201, 169, 110, 0.34);
+      font-size: 12px;
       font-weight: 600;
-      color: var(--ink-body);
+      letter-spacing: 0.04em;
+      color: #F4F1EA;
       flex-wrap: wrap;
     }
 
@@ -249,15 +261,15 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(20, 66, 54, 0.16);
+      background: var(--brass);
+      box-shadow: 0 0 0 3px rgba(184, 150, 90, 0.24);
       flex-shrink: 0;
     }
 
     .sync-flash {
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--emerald-ink);
+      color: var(--brass-soft);
     }
 
     .sync-flash[hidden] { display: none; }
@@ -346,7 +358,7 @@
     }
 
     .spread-card.is-saved {
-      border-color: rgba(20, 66, 54, 0.45);
+      border-color: var(--brass);
     }
 
     .spread-title {
@@ -419,7 +431,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(247, 243, 236, 0.95);
+      background: rgba(244, 241, 234, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -453,22 +465,24 @@
       flex: 0 0 auto;
       white-space: nowrap;
       padding: 8px 15px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink-body);
-      font: 600 13px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font: 600 12px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .filter-pill:hover {
-      border-color: var(--emerald);
-      color: var(--emerald);
+      border-color: var(--brass);
+      color: var(--ink);
     }
 
     .filter-pill:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid var(--brass);
       outline-offset: 2px;
     }
 
@@ -482,7 +496,7 @@
       flex: 0 0 auto;
       white-space: nowrap;
       padding: 5px 12px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--sandstone);
       color: var(--ink-muted);
@@ -492,19 +506,19 @@
     }
 
     .area-pill:hover {
-      border-color: var(--emerald);
-      color: var(--emerald-ink);
+      border-color: var(--brass);
+      color: var(--ink);
     }
 
     .area-pill:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid var(--brass);
       outline-offset: 2px;
     }
 
     .area-pill.active {
       background: var(--emerald-soft);
       color: var(--emerald-ink);
-      border-color: rgba(20, 66, 54, 0.45);
+      border-color: var(--brass);
     }
 
     /* Main Content & Horizontal Editorial Carousels */
@@ -533,9 +547,9 @@
     .count-label {
       font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--emerald-ink);
+      color: var(--brass-ink);
     }
 
     .carousel-sections {
@@ -559,7 +573,7 @@
     .section-group-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 28px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       white-space: nowrap;
       line-height: 1.1;
@@ -588,7 +602,7 @@
     .carousel-arrow {
       width: 32px;
       height: 32px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
@@ -601,9 +615,9 @@
     }
 
     .carousel-arrow:hover {
-      border-color: var(--emerald);
-      background: var(--emerald-soft);
-      color: var(--emerald-ink);
+      border-color: var(--brass);
+      background: var(--sandstone);
+      color: var(--ink);
     }
 
     .carousel-track {
@@ -625,6 +639,7 @@
       scroll-snap-align: start;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 2px solid var(--brass);
       border-radius: var(--radius);
       padding: 22px 24px;
       box-shadow: var(--shadow-soft);
@@ -645,17 +660,17 @@
     .card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-card);
-      border-color: var(--border-strong);
+      border-color: var(--brass);
     }
 
     .card:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid var(--brass);
       outline-offset: 2px;
     }
 
     .card.is-saved {
-      border-color: rgba(20, 66, 54, 0.5);
-      box-shadow: 0 4px 18px rgba(20, 66, 54, 0.08);
+      border-color: var(--brass);
+      box-shadow: 0 4px 18px rgba(184, 150, 90, 0.16);
     }
 
     .card-top {
@@ -874,11 +889,11 @@
       align-items: center;
       gap: 8px;
       padding: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.94);
+      border-radius: 4px;
+      background: rgba(20, 30, 43, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-strong);
+      border: 1px solid rgba(184, 150, 90, 0.52);
       box-shadow: var(--shadow-float);
       max-width: calc(100vw - 24px);
     }
@@ -889,31 +904,34 @@
       justify-content: center;
       gap: 7px;
       padding: 11px 18px;
-      border-radius: 999px;
-      font: 600 13px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      border-radius: 3px;
+      font: 600 11.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       text-decoration: none;
       white-space: nowrap;
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
     }
 
     .float-btn-primary {
-      background: var(--emerald);
-      color: #FAF8F4;
+      background: var(--brass);
+      color: #141E2B;
     }
 
     .float-btn-primary:hover {
-      background: var(--emerald-hover);
+      background: var(--brass-soft);
       transform: translateY(-1px);
     }
 
     .float-btn-outline {
-      background: var(--bg);
-      color: var(--emerald);
-      border: 1px solid rgba(20, 66, 54, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FAF8F4;
+      border: 1px solid rgba(201, 169, 110, 0.45);
     }
 
     .float-btn-outline:hover {
-      background: var(--emerald-soft);
+      background: rgba(184, 150, 90, 0.18);
+      border-color: var(--brass-soft);
       transform: translateY(-1px);
     }
 
@@ -922,7 +940,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(31, 29, 26, 0.42);
+      background: rgba(20, 30, 43, 0.52);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: flex;
@@ -952,10 +970,10 @@
       max-height: 86vh;
       overflow-y: auto;
       background: var(--surface);
-      border-radius: 24px 24px 0 0;
-      border-top: 3px solid var(--emerald);
+      border-radius: 10px 10px 0 0;
+      border-top: 3px solid var(--brass);
       padding: 14px 24px calc(26px + env(safe-area-inset-bottom));
-      box-shadow: 0 -10px 40px rgba(31, 29, 26, 0.16);
+      box-shadow: 0 -10px 40px rgba(20, 30, 43, 0.22);
       transform: translateY(18px);
       transition: transform 0.22s ease;
     }
@@ -966,7 +984,7 @@
 
     @media (min-width: 680px) {
       .sheet-panel {
-        border-radius: 22px;
+        border-radius: 8px;
         padding: 22px 28px 28px;
       }
     }
@@ -1173,24 +1191,25 @@
       border-color: var(--ink);
     }
 
-    /* Footer */
+    /* Raffles Heritage Navy Footer */
     .footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 20px calc(92px + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--brass);
+      padding: 24px 20px calc(98px + env(safe-area-inset-bottom));
       text-align: center;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      background: var(--sandstone);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #D8D1C4;
+      background: #141E2B;
     }
 
     .footer a {
-      color: var(--emerald-ink);
+      color: var(--brass-soft);
       font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
 
-    /* Utility Action Group & Ask Concierge Pill */
+    /* Utility Action Group & Ask Concierge Pill (Champagne Gold CTA on Navy Masthead) */
     .utility-actions {
       display: inline-flex;
       align-items: center;
@@ -1202,28 +1221,30 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--emerald);
-      border: 1px solid var(--emerald);
-      color: #FAF8F4;
-      font: 600 12.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      padding: 8px 15px;
+      border-radius: 3px;
+      background: var(--brass);
+      border: 1px solid var(--brass);
+      color: #141E2B;
+      font: 700 11px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
     .ask-ai-pill:hover {
-      background: var(--emerald-hover);
+      background: var(--brass-soft);
       transform: translateY(-1px);
     }
 
     .ask-ai-pill:focus-visible {
-      outline: 2px solid var(--emerald);
+      outline: 2px solid #FFFFFF;
       outline-offset: 2px;
     }
 
     .dubai-clock {
-      color: var(--emerald-ink);
+      color: var(--brass-soft);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -1237,8 +1258,8 @@
 
     .search-input {
       width: 100%;
-      padding: 9px 38px 9px 15px;
-      border-radius: 999px;
+      padding: 9px 38px 9px 14px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
@@ -1247,7 +1268,7 @@
     }
 
     html[dir="rtl"] .search-input {
-      padding: 9px 15px 9px 38px;
+      padding: 9px 14px 9px 38px;
     }
 
     .search-input::placeholder {
@@ -1256,8 +1277,8 @@
 
     .search-input:focus {
       outline: none;
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(20, 66, 54, 0.1);
+      border-color: var(--brass);
+      box-shadow: 0 0 0 3px rgba(184, 150, 90, 0.18);
     }
 
     .search-clear {
@@ -1265,9 +1286,9 @@
       right: 8px;
       width: 24px;
       height: 24px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 0;
-      background: var(--sandstone);
+      background: var(--bg);
       color: var(--ink-muted);
       font-size: 15px;
       line-height: 1;
@@ -1288,11 +1309,13 @@
       flex: 0 0 auto;
       white-space: nowrap;
       padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--emerald);
+      border-radius: 3px;
+      border: 1px solid var(--brass);
       background: var(--surface);
-      color: var(--emerald-ink);
-      font: 700 12px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      color: var(--ink);
+      font: 700 11.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
@@ -1300,6 +1323,7 @@
     .map-toggle-pill.active,
     .map-toggle-pill:hover {
       background: var(--emerald);
+      border-color: var(--emerald);
       color: #FAF8F4;
     }
 
@@ -1307,7 +1331,7 @@
     .card-art {
       margin: -22px -24px 2px;
       height: 78px;
-      border-radius: var(--radius) var(--radius) 0 0;
+      border-radius: 4px 4px 0 0;
       overflow: hidden;
       border-bottom: 1px solid var(--border);
       background: var(--sandstone);
@@ -1323,7 +1347,7 @@
 
     .sheet-art {
       height: 104px;
-      border-radius: 14px;
+      border-radius: 4px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--sandstone);
@@ -1334,6 +1358,7 @@
     .map-panel {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 2px solid var(--brass);
       border-radius: var(--radius);
       padding: 18px 20px;
       margin-bottom: 22px;
@@ -1354,7 +1379,7 @@
     .map-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 24px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
     }
 
@@ -1369,10 +1394,10 @@
 
     .map-canvas {
       width: 100%;
-      border-radius: 14px;
+      border-radius: 4px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #E5EEEA;
+      background: #DCE4EB;
     }
 
     .map-canvas svg {
@@ -1391,7 +1416,7 @@
 
     .map-pin:hover circle.pin-dot,
     .map-pin:focus-visible circle.pin-dot {
-      fill: #1C5647;
+      fill: #B8965A;
     }
 
     /* Interactive AI Concierge Drawer */
@@ -1404,7 +1429,7 @@
 
     .quick-prompt-btn {
       padding: 7px 12px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--ink-body);
@@ -1414,9 +1439,9 @@
     }
 
     .quick-prompt-btn:hover {
-      border-color: var(--emerald);
-      background: var(--emerald-soft);
-      color: var(--emerald-ink);
+      border-color: var(--brass);
+      background: var(--sandstone);
+      color: var(--ink);
     }
 
     .concierge-thread {
@@ -1431,7 +1456,7 @@
 
     .chat-bubble {
       padding: 12px 15px;
-      border-radius: 16px;
+      border-radius: 6px;
       font-size: 14px;
       line-height: 1.58;
       white-space: pre-line;
@@ -1440,9 +1465,9 @@
 
     .chat-bubble-user {
       align-self: flex-end;
-      background: var(--emerald);
+      background: #141E2B;
       color: #FAF8F4;
-      border-bottom-right-radius: 5px;
+      border-bottom-right-radius: 2px;
     }
 
     .chat-bubble-ai {
@@ -1450,7 +1475,8 @@
       background: var(--sandstone);
       color: var(--ink);
       border: 1px solid var(--border);
-      border-bottom-left-radius: 5px;
+      border-left: 3px solid var(--brass);
+      border-bottom-left-radius: 2px;
     }
 
     .chat-recs {
@@ -1462,17 +1488,17 @@
 
     .chat-rec-pill {
       padding: 7px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(20, 66, 54, 0.35);
+      border-radius: 3px;
+      border: 1px solid var(--brass);
       background: var(--surface);
-      color: var(--emerald-ink);
+      color: var(--ink);
       font: 600 12px/1.35 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
       text-align: start;
       cursor: pointer;
     }
 
     .chat-rec-pill:hover {
-      background: var(--emerald-soft);
+      background: var(--bg);
     }
 
     /* Keep mixed-direction fallback copy punctuation natural in Arabic RTL */
@@ -1501,7 +1527,7 @@
       flex: 1;
       min-width: 0;
       padding: 11px 14px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--ink);
@@ -1510,17 +1536,19 @@
 
     .chat-input:focus {
       outline: none;
-      border-color: var(--emerald);
+      border-color: var(--brass);
     }
 
     .chat-send {
       flex-shrink: 0;
       padding: 11px 18px;
-      border-radius: 999px;
+      border-radius: 3px;
       border: 1px solid var(--emerald);
       background: var(--emerald);
       color: #FAF8F4;
-      font: 600 13px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font: 600 11.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
@@ -1539,17 +1567,20 @@
       align-items: center;
       justify-content: center;
       padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      border: 1px solid var(--brass);
       background: var(--bg);
-      color: var(--emerald-ink);
-      font: 600 12.5px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      color: var(--ink);
+      font: 600 11.5px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       text-decoration: none;
     }
 
     .chat-handoff-link:hover {
+      background: var(--emerald);
       border-color: var(--emerald);
-      background: var(--emerald-soft);
+      color: #FAF8F4;
     }
   </style>
 </head>
@@ -1574,9 +1605,9 @@
       </div>
 
       <div class="masthead-hero">
-        <div id="hotelEyebrow" class="eyebrow">Curated Five-Star Concierge Edition</div>
+        <div id="hotelEyebrow" class="eyebrow">Curated Concierge Edition &bull; Places of Authentic Culture</div>
         <h1 id="siteTitle" class="site-title">Dubai Guest Guide</h1>
-        <p id="sectionSubtitle" class="masthead-lead">Handpicked dining, seasonal highlights, culture, and effortless local guidance for your stay.</p>
+        <p id="sectionSubtitle" class="masthead-lead">Handpicked gastronomy, art &amp; culture, sunlit retreats, and gracious local guidance crafted for the curious traveller.</p>
         <div class="live-date-row" aria-live="polite">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="dubaiDateDisplay">Today in Dubai</span>
@@ -1738,7 +1769,7 @@
           dir: "ltr",
           intlLocale: "en-GB",
           pageTitle: "Dubai Guest Guide — Live Concierge Edition",
-          eyebrow: "Curated Five-Star Concierge Edition",
+          eyebrow: "Curated Concierge Edition \u2022 Places of Authentic Culture",
           hotelEditionSuffix: "Private Concierge Edition",
           siteTitle: "Dubai Guest Guide",
           citySuffix: "Dubai",
@@ -1747,7 +1778,7 @@
           messageConcierge: "Message Concierge",
           callDesk: "Call Desk",
           waPrefill: "Hello Concierge Desk, could you share today's private Dubai recommendations?",
-          subtitle: "Handpicked dining, seasonal highlights, culture, and effortless local guidance for your stay.",
+          subtitle: "Handpicked gastronomy, art & culture, sunlit retreats, and gracious local guidance crafted for the curious traveller.",
           tapHint: "Tap any highlight to read details or save to your shortlist.",
           todaySpreadKicker: "Today in Dubai",
           weatherKicker: "Weather & Comfort",
@@ -1767,7 +1798,7 @@
           travelNoteFallback: "Around Town",
           privateConcierge: "Private Concierge",
           evergreenTitle: "Ask Your Concierge Desk for Today's Private Recommendations",
-          evergreenSubtitle: "Our concierge team is standing by with tailored dining reservations, sunset beach clubs, private chauffeurs, and same-day invitations across Dubai.",
+          evergreenSubtitle: "With gracious service that anticipates your every need, our concierge team is standing by for bespoke gastronomy, art & culture encounters, sunlit beach clubs, and private chauffeurs across Dubai.",
           emptySection: "No listings match this filter right now — our concierge desk is delighted to arrange bespoke options for you.",
           whatsappCta: "WhatsApp Concierge",
           callPrefix: "Call ",
@@ -2647,93 +2678,93 @@
           "aria-hidden": "true"
         });
 
-        // Warm sunlit sky wash
+        // Warm Ivory & Soft Alabaster sky wash (Raffles palette)
         var skyColors = {
-          "Downtown Dubai": "#F3EDE2",
-          "DIFC": "#EFE9DE",
-          "Palm Jumeirah": "#EAF1EE",
-          "Jumeirah": "#EDF2EF",
-          "JBR & Bluewaters": "#ECEFE9",
-          "Za'abeel & Oud Metha": "#F2ECE0",
-          "Dubai Creek": "#F1EAD9",
-          "Dubai": "#F2ECE1"
+          "Downtown Dubai": "#F4F1EA",
+          "DIFC": "#F2EEE5",
+          "Palm Jumeirah": "#EDF1F5",
+          "Jumeirah": "#EEF2F6",
+          "JBR & Bluewaters": "#EFECE5",
+          "Za'abeel & Oud Metha": "#F4F1EA",
+          "Dubai Creek": "#F2EDE2",
+          "Dubai": "#F4F1EA"
         };
-        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 360, height: 96, fill: skyColors[district] || "#F2ECE1" }));
+        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 360, height: 96, fill: skyColors[district] || "#F4F1EA" }));
 
-        // Soft sunlit brass orb
-        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 16, fill: "#DFC99F", opacity: "0.55" }));
-        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 10, fill: "#B5945B", opacity: "0.42" }));
+        // Champagne Gold sun orb
+        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 16, fill: "#DFCFAF", opacity: "0.55" }));
+        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 10, fill: "#B8965A", opacity: "0.46" }));
 
         if (district === "Downtown Dubai") {
           // Distant dunes + Burj Khalifa spire + fountain arcs
-          svg.appendChild(svgEl("path", { d: "M0 78 Q90 68 180 76 T360 72 L360 96 L0 96 Z", fill: "#E6DDCE" }));
-          svg.appendChild(svgEl("rect", { x: 74, y: 54, width: 16, height: 32, rx: 1, fill: "#C9BDA8" }));
-          svg.appendChild(svgEl("rect", { x: 102, y: 46, width: 18, height: 40, rx: 1, fill: "#BDB09A" }));
-          svg.appendChild(svgEl("polygon", { points: "176,10 180,10 185,42 190,62 196,86 160,86 166,62 171,42", fill: "#144236" }));
-          svg.appendChild(svgEl("line", { x1: 178, y1: 4, x2: 178, y2: 12, stroke: "#B5945B", "stroke-width": 1.6 }));
-          svg.appendChild(svgEl("rect", { x: 214, y: 52, width: 20, height: 34, rx: 1, fill: "#C9BDA8" }));
-          svg.appendChild(svgEl("path", { d: "M126 86 Q152 64 178 86 Q204 64 230 86", fill: "none", stroke: "#B5945B", "stroke-width": 1.6, opacity: "0.8" }));
-          svg.appendChild(svgEl("rect", { x: 0, y: 84, width: 360, height: 12, fill: "#CFE1DA" }));
+          svg.appendChild(svgEl("path", { d: "M0 78 Q90 68 180 76 T360 72 L360 96 L0 96 Z", fill: "#EAE4D7" }));
+          svg.appendChild(svgEl("rect", { x: 74, y: 54, width: 16, height: 32, rx: 1, fill: "#CFC6B4" }));
+          svg.appendChild(svgEl("rect", { x: 102, y: 46, width: 18, height: 40, rx: 1, fill: "#C2B7A1" }));
+          svg.appendChild(svgEl("polygon", { points: "176,10 180,10 185,42 190,62 196,86 160,86 166,62 171,42", fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 178, y1: 4, x2: 178, y2: 12, stroke: "#B8965A", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("rect", { x: 214, y: 52, width: 20, height: 34, rx: 1, fill: "#CFC6B4" }));
+          svg.appendChild(svgEl("path", { d: "M126 86 Q152 64 178 86 Q204 64 230 86", fill: "none", stroke: "#B8965A", "stroke-width": 1.6, opacity: "0.85" }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 84, width: 360, height: 12, fill: "#DCE4EB" }));
         } else if (district === "DIFC") {
           // DIFC Gate monumental arch + gallery colonnade
-          svg.appendChild(svgEl("path", { d: "M0 80 L360 80 L360 96 L0 96 Z", fill: "#E3DAC9" }));
-          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 124, height: 60, rx: 2, fill: "#144236" }));
-          svg.appendChild(svgEl("rect", { x: 146, y: 38, width: 68, height: 42, fill: "#EFE9DE" }));
-          svg.appendChild(svgEl("line", { x1: 118, y1: 28, x2: 242, y2: 28, stroke: "#B5945B", "stroke-width": 1.8 }));
-          svg.appendChild(svgEl("rect", { x: 54, y: 42, width: 34, height: 38, fill: "#D4C9B6" }));
-          svg.appendChild(svgEl("rect", { x: 272, y: 46, width: 30, height: 34, fill: "#D4C9B6" }));
-          svg.appendChild(svgEl("circle", { cx: 180, cy: 62, r: 9, fill: "#B5945B", opacity: "0.7" }));
+          svg.appendChild(svgEl("path", { d: "M0 80 L360 80 L360 96 L0 96 Z", fill: "#EAE4D7" }));
+          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 124, height: 60, rx: 2, fill: "#141E2B" }));
+          svg.appendChild(svgEl("rect", { x: 146, y: 38, width: 68, height: 42, fill: "#F4F1EA" }));
+          svg.appendChild(svgEl("line", { x1: 118, y1: 28, x2: 242, y2: 28, stroke: "#B8965A", "stroke-width": 1.8 }));
+          svg.appendChild(svgEl("rect", { x: 54, y: 42, width: 34, height: 38, fill: "#D8CFC0" }));
+          svg.appendChild(svgEl("rect", { x: 272, y: 46, width: 30, height: 34, fill: "#D8CFC0" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 62, r: 9, fill: "#B8965A", opacity: "0.75" }));
         } else if (district === "Palm Jumeirah") {
           // Gulf waters + sunlit crescent + stylized palm fronds
-          svg.appendChild(svgEl("rect", { x: 0, y: 58, width: 360, height: 38, fill: "#CFE1DA" }));
-          svg.appendChild(svgEl("path", { d: "M82 74 A98 34 0 0 1 278 74", fill: "none", stroke: "#B5945B", "stroke-width": 3.5, "stroke-linecap": "round" }));
-          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 180, y2: 88, stroke: "#144236", "stroke-width": 3 }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 58, width: 360, height: 38, fill: "#DCE4EB" }));
+          svg.appendChild(svgEl("path", { d: "M82 74 A98 34 0 0 1 278 74", fill: "none", stroke: "#B8965A", "stroke-width": 3.5, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 180, y2: 88, stroke: "#141E2B", "stroke-width": 3 }));
           var frondY = [54, 63, 72];
           for (var f = 0; f < frondY.length; f++) {
             var y = frondY[f];
             var span = 30 + f * 14;
-            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 - span * 0.5) + " " + (y - 6) + " " + (180 - span) + " " + (y + 3), fill: "none", stroke: "#144236", "stroke-width": 2.4, "stroke-linecap": "round" }));
-            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 + span * 0.5) + " " + (y - 6) + " " + (180 + span) + " " + (y + 3), fill: "none", stroke: "#144236", "stroke-width": 2.4, "stroke-linecap": "round" }));
+            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 - span * 0.5) + " " + (y - 6) + " " + (180 - span) + " " + (y + 3), fill: "none", stroke: "#141E2B", "stroke-width": 2.4, "stroke-linecap": "round" }));
+            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 + span * 0.5) + " " + (y - 6) + " " + (180 + span) + " " + (y + 3), fill: "none", stroke: "#141E2B", "stroke-width": 2.4, "stroke-linecap": "round" }));
           }
           svg.appendChild(svgEl("path", { d: "M18 82 Q52 76 86 82 T154 82", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.7" }));
         } else if (district === "Jumeirah") {
           // Iconic sail silhouette + serene Gulf coast
-          svg.appendChild(svgEl("rect", { x: 0, y: 66, width: 360, height: 30, fill: "#CFE1DA" }));
-          svg.appendChild(svgEl("path", { d: "M168 18 C206 32 212 58 202 74 L168 74 Z", fill: "#144236" }));
-          svg.appendChild(svgEl("line", { x1: 168, y1: 14, x2: 168, y2: 76, stroke: "#B5945B", "stroke-width": 2 }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 66, width: 360, height: 30, fill: "#DCE4EB" }));
+          svg.appendChild(svgEl("path", { d: "M168 18 C206 32 212 58 202 74 L168 74 Z", fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 168, y1: 14, x2: 168, y2: 76, stroke: "#B8965A", "stroke-width": 2 }));
           svg.appendChild(svgEl("path", { d: "M168 28 Q196 42 198 66", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.3, opacity: "0.75" }));
-          svg.appendChild(svgEl("path", { d: "M0 76 Q85 70 175 76 T360 74 L360 96 L0 96 Z", fill: "#BDD6CC", opacity: "0.7" }));
+          svg.appendChild(svgEl("path", { d: "M0 76 Q85 70 175 76 T360 74 L360 96 L0 96 Z", fill: "#C6D3DF", opacity: "0.7" }));
         } else if (district === "JBR & Bluewaters") {
           // Ain Dubai observation wheel + marina promenade
-          svg.appendChild(svgEl("rect", { x: 0, y: 72, width: 360, height: 24, fill: "#CFE1DA" }));
-          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 26, fill: "none", stroke: "#144236", "stroke-width": 2.4 }));
-          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 19, fill: "none", stroke: "#B5945B", "stroke-width": 1.2, "stroke-dasharray": "3 3" }));
-          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 3.5, fill: "#144236" }));
-          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 166, y2: 78, stroke: "#144236", "stroke-width": 2.4 }));
-          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 194, y2: 78, stroke: "#144236", "stroke-width": 2.4 }));
-          svg.appendChild(svgEl("rect", { x: 76, y: 42, width: 16, height: 34, fill: "#D4C9B6" }));
-          svg.appendChild(svgEl("rect", { x: 96, y: 34, width: 14, height: 42, fill: "#C4B7A0" }));
-          svg.appendChild(svgEl("rect", { x: 246, y: 44, width: 18, height: 32, fill: "#D4C9B6" }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 72, width: 360, height: 24, fill: "#DCE4EB" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 26, fill: "none", stroke: "#141E2B", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 19, fill: "none", stroke: "#B8965A", "stroke-width": 1.2, "stroke-dasharray": "3 3" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 3.5, fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 166, y2: 78, stroke: "#141E2B", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 194, y2: 78, stroke: "#141E2B", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("rect", { x: 76, y: 42, width: 16, height: 34, fill: "#D8CFC0" }));
+          svg.appendChild(svgEl("rect", { x: 96, y: 34, width: 14, height: 42, fill: "#C8BDA9" }));
+          svg.appendChild(svgEl("rect", { x: 246, y: 44, width: 18, height: 32, fill: "#D8CFC0" }));
         } else if (district === "Za'abeel & Oud Metha") {
-          // Golden Dubai Frame + botanical park arches
-          svg.appendChild(svgEl("path", { d: "M0 78 Q90 66 180 76 T360 72 L360 96 L0 96 Z", fill: "#D7E3DC" }));
-          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#B5945B", "stroke-width": 6 }));
-          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#144236", "stroke-width": 1.2, opacity: "0.45" }));
-          svg.appendChild(svgEl("circle", { cx: 102, cy: 74, r: 12, fill: "#144236", opacity: "0.8" }));
-          svg.appendChild(svgEl("circle", { cx: 256, cy: 74, r: 11, fill: "#1C5647", opacity: "0.75" }));
+          // Golden Dubai Frame + heritage park silhouette
+          svg.appendChild(svgEl("path", { d: "M0 78 Q90 66 180 76 T360 72 L360 96 L0 96 Z", fill: "#E5DFD2" }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#B8965A", "stroke-width": 6 }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#141E2B", "stroke-width": 1.2, opacity: "0.45" }));
+          svg.appendChild(svgEl("circle", { cx: 102, cy: 74, r: 12, fill: "#141E2B", opacity: "0.82" }));
+          svg.appendChild(svgEl("circle", { cx: 256, cy: 74, r: 11, fill: "#26384E", opacity: "0.78" }));
         } else if (district === "Dubai Creek") {
           // Heritage windtower (Barjeel) + Abra over calm creek
-          svg.appendChild(svgEl("rect", { x: 0, y: 68, width: 360, height: 28, fill: "#CFE1DA" }));
-          svg.appendChild(svgEl("rect", { x: 108, y: 36, width: 42, height: 36, fill: "#DFD4C2" }));
-          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 22, height: 20, fill: "#C9BDA8" }));
-          svg.appendChild(svgEl("line", { x1: 116, y1: 24, x2: 142, y2: 24, stroke: "#B5945B", "stroke-width": 1.8 }));
-          svg.appendChild(svgEl("path", { d: "M194 74 Q224 84 254 74 L248 68 L200 68 Z", fill: "#144236" }));
-          svg.appendChild(svgEl("line", { x1: 206, y1: 68, x2: 242, y2: 68, stroke: "#B5945B", "stroke-width": 2 }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 68, width: 360, height: 28, fill: "#DCE4EB" }));
+          svg.appendChild(svgEl("rect", { x: 108, y: 36, width: 42, height: 36, fill: "#DFD7C6" }));
+          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 22, height: 20, fill: "#CFC6B4" }));
+          svg.appendChild(svgEl("line", { x1: 116, y1: 24, x2: 142, y2: 24, stroke: "#B8965A", "stroke-width": 1.8 }));
+          svg.appendChild(svgEl("path", { d: "M194 74 Q224 84 254 74 L248 68 L200 68 Z", fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 206, y1: 68, x2: 242, y2: 68, stroke: "#B8965A", "stroke-width": 2 }));
         } else {
-          // Default Dubai sunlit dunes + subtle skyline
-          svg.appendChild(svgEl("path", { d: "M0 68 Q95 46 190 64 T360 56 L360 96 L0 96 Z", fill: "#E7DEC9" }));
-          svg.appendChild(svgEl("path", { d: "M0 80 Q115 62 230 78 T360 72 L360 96 L0 96 Z", fill: "#D9CEB8" }));
-          svg.appendChild(svgEl("line", { x1: 0, y1: 86, x2: 360, y2: 86, stroke: "#B5945B", "stroke-width": 1.2, opacity: "0.55" }));
+          // Default Dubai sunlit dunes + subtle gold horizon
+          svg.appendChild(svgEl("path", { d: "M0 68 Q95 46 190 64 T360 56 L360 96 L0 96 Z", fill: "#EAE4D7" }));
+          svg.appendChild(svgEl("path", { d: "M0 80 Q115 62 230 78 T360 72 L360 96 L0 96 Z", fill: "#DDD4C2" }));
+          svg.appendChild(svgEl("line", { x1: 0, y1: 86, x2: 360, y2: 86, stroke: "#B8965A", "stroke-width": 1.2, opacity: "0.6" }));
         }
 
         return svg;
@@ -2785,26 +2816,26 @@
           "aria-label": copy.mapTitle
         });
 
-        // Arabian Gulf water
-        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 680, height: 250, fill: "#DCE9E4" }));
-        svg.appendChild(svgEl("path", { d: "M24 38 Q92 30 160 38 T296 36", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.65" }));
-        svg.appendChild(svgEl("path", { d: "M356 26 Q424 18 492 26 T628 24", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.55" }));
+        // Arabian Gulf water (Serene Gulf Mist)
+        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 680, height: 250, fill: "#DCE4EB" }));
+        svg.appendChild(svgEl("path", { d: "M24 38 Q92 30 160 38 T296 36", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.7" }));
+        svg.appendChild(svgEl("path", { d: "M356 26 Q424 18 492 26 T628 24", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.6" }));
 
         // Gulf caption
         svg.appendChild(svgEl("text", {
           x: 24,
           y: 26,
-          fill: "#4E6B62",
+          fill: "#3E5066",
           "font-size": 10.5,
           "font-weight": 700,
-          "letter-spacing": "0.14em"
+          "letter-spacing": "0.16em"
         }, "ARABIAN GULF"));
 
-        // Dubai travertine landmass coastline
+        // Dubai Warm Ivory landmass coastline
         svg.appendChild(svgEl("path", {
           d: "M0 212 C56 202 108 188 164 166 C220 144 274 128 340 106 C406 84 468 72 528 66 C566 62 624 54 680 48 L680 250 L0 250 Z",
-          fill: "#EFE9DE",
-          stroke: "#D4C9B6",
+          fill: "#F4F1EA",
+          stroke: "#D6CCB9",
           "stroke-width": 1.5
         }));
 
@@ -2812,29 +2843,29 @@
         svg.appendChild(svgEl("path", {
           d: "M104 146 A36 22 0 0 1 168 134",
           fill: "none",
-          stroke: "#EFE9DE",
+          stroke: "#F4F1EA",
           "stroke-width": 7,
           "stroke-linecap": "round"
         }));
-        svg.appendChild(svgEl("circle", { cx: 136, cy: 138, r: 15, fill: "#EFE9DE" }));
+        svg.appendChild(svgEl("circle", { cx: 136, cy: 138, r: 15, fill: "#F4F1EA" }));
 
         // Dubai Creek inlet
         svg.appendChild(svgEl("path", {
           d: "M534 66 C546 92 562 108 594 114 C612 118 628 132 642 152",
           fill: "none",
-          stroke: "#DCE9E4",
+          stroke: "#DCE4EB",
           "stroke-width": 11,
           "stroke-linecap": "round"
         }));
 
-        // Sheikh Zayed Road brushed-brass corridor
+        // Sheikh Zayed Road Champagne Gold corridor
         svg.appendChild(svgEl("path", {
           d: "M58 232 C142 204 246 174 358 134 C446 102 526 88 634 72",
           fill: "none",
-          stroke: "#B5945B",
+          stroke: "#B8965A",
           "stroke-width": 2,
           "stroke-dasharray": "5 4",
-          opacity: "0.75"
+          opacity: "0.85"
         }));
 
         var activeCanonical = state.areaFilter === "all" ? "" : resolveCanonicalArea(state.areaFilter);
@@ -2858,7 +2889,7 @@
             y: hitTop,
             width: 96,
             height: hitBottom - hitTop,
-            rx: 10,
+            rx: 4,
             fill: "transparent"
           }));
 
@@ -2867,8 +2898,8 @@
               cx: d.x,
               cy: d.y,
               r: 17,
-              fill: "#144236",
-              opacity: "0.18"
+              fill: "#B8965A",
+              opacity: "0.28"
             }));
           }
 
@@ -2877,7 +2908,7 @@
             cx: d.x,
             cy: d.y,
             r: isSelected ? 11.5 : 9.5,
-            fill: isSelected ? "#144236" : (count > 0 ? "#24584A" : "#A69E92"),
+            fill: isSelected ? "#B8965A" : (count > 0 ? "#141E2B" : "#9E988E"),
             stroke: "#FAF8F4",
             "stroke-width": 2.2
           }));
@@ -2886,7 +2917,7 @@
             x: d.x,
             y: d.y + 3.8,
             "text-anchor": "middle",
-            fill: "#FAF8F4",
+            fill: isSelected ? "#141E2B" : "#FAF8F4",
             "font-size": 10,
             "font-weight": 700
           }, String(count)));
@@ -2896,9 +2927,9 @@
             y: d.labelY - 12,
             width: 92,
             height: 18,
-            rx: 9,
-            fill: isSelected ? "#144236" : "#FAF8F4",
-            stroke: isSelected ? "#144236" : "#D4C9B6",
+            rx: 3,
+            fill: isSelected ? "#141E2B" : "#FAF8F4",
+            stroke: isSelected ? "#B8965A" : "#D6CCB9",
             "stroke-width": 1
           }));
 
@@ -2906,7 +2937,7 @@
             x: d.x,
             y: d.labelY + 0.5,
             "text-anchor": "middle",
-            fill: isSelected ? "#FAF8F4" : "#1C1A17",
+            fill: isSelected ? "#FAF8F4" : "#141E2B",
             "font-size": 10,
             "font-weight": 700
           }, d.short));

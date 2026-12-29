@@ -284,11 +284,11 @@ test("Redesigned index.html enforces Sunlit Resort Minimalism palette, editorial
   const htmlPath = path.join(__dirname, "..", "public", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
 
-  // Sunlit Resort Minimalism palette & typography
-  assert.ok(html.includes("#F7F3EC"), "Warm travertine #F7F3EC surface required");
-  assert.ok(html.includes("#EFE9DE"), "Sandstone #EFE9DE neutral surface required");
-  assert.ok(html.includes("#144236"), "Botanical emerald #144236 accent required");
-  assert.ok(html.includes("#B5945B"), "Subtle brushed-brass #B5945B hairline required");
+  // Raffles Hotels & Resorts brand palette & typography
+  assert.ok(html.includes("#F4F1EA"), "Raffles Warm Ivory #F4F1EA surface required");
+  assert.ok(html.includes("#FAF8F4"), "Raffles Soft Alabaster #FAF8F4 surface required");
+  assert.ok(html.includes("#141E2B"), "Raffles Heritage Navy #141E2B primary accent required");
+  assert.ok(html.includes("#B8965A"), "Raffles Champagne Gold #B8965A accent required");
   assert.ok(html.includes("Asia/Dubai"), "Live Asia/Dubai date required");
 
   // Two-card Today in Dubai spread, stacked Category + Neighborhood filters, and horizontal carousels

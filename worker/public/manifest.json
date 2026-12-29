@@ -4,8 +4,8 @@
   "description": "Curated daily Dubai dining, beach clubs, culture, seasonal highlights, and practical guest tips.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F3EC",
-  "theme_color": "#F7F3EC",
+  "background_color": "#F4F1EA",
+  "theme_color": "#141E2B",
   "icons": [
     {
       "src": "/icon.svg",

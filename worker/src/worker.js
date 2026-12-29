@@ -796,7 +796,7 @@ async function runMorningFailSafe(env) {
     }));
   }
 }
-var FAVICON_SVG_RAW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#144236"/><rect x="6" y="6" width="88" height="88" rx="17" fill="none" stroke="#D6BA82" stroke-opacity="0.72" stroke-width="2"/><text x="50" y="63" font-size="36" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#F7F3EC" font-family="Georgia,serif">DXB</text></svg>';
+var FAVICON_SVG_RAW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="8" fill="#141E2B"/><rect x="6" y="6" width="88" height="88" rx="4" fill="none" stroke="#B8965A" stroke-opacity="0.82" stroke-width="2"/><text x="50" y="63" font-size="36" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#F4F1EA" font-family="Georgia,serif">DXB</text></svg>';
 function jsonOrHead(request, data, status = 200, extraHeaders = {}) {
   const headers = {
     "content-type": "application/json; charset=utf-8",
