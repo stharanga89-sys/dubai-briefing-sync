@@ -17,6 +17,11 @@ import {
   resolveLanguage,
   translateCuratedPayload
 } from "./i18n.js";
+import {
+  askConcierge,
+  buildGroundedFallbackAnswer,
+  sanitizeGuestQuestion
+} from "./concierge_ai.js";
 
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -1128,6 +1133,66 @@ var worker_default = {
           results
         }));
       }
+      if (url.pathname === "/api/concierge") {
+        if (request.method !== "POST") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } }));
+        }
+        const ipKey = request.headers.get("cf-connecting-ip") || "anon";
+        if (!checkConciergeRateLimit(ipKey)) {
+          return withSecurityHeaders(Response.json(
+            { error: "Too many concierge questions. Please pause a moment or message us directly on WhatsApp." },
+            { status: 429, headers: { "cache-control": "no-store", "retry-after": "30" } }
+          ));
+        }
+        const contentLen = Number(request.headers.get("content-length") || 0);
+        if (Number.isFinite(contentLen) && contentLen > 8192) {
+          return withSecurityHeaders(Response.json({ error: "Request body too large" }, { status: 413 }));
+        }
+        let rawBody = "";
+        try {
+          rawBody = await readTextWithLimit(request, 8193);
+        } catch {
+          rawBody = "";
+        }
+        if (new TextEncoder().encode(rawBody).byteLength > 8192) {
+          return withSecurityHeaders(Response.json({ error: "Request body too large" }, { status: 413 }));
+        }
+        const body = safeJsonParse(rawBody);
+        if (!body || typeof body !== "object") {
+          return withSecurityHeaders(Response.json({ error: "Invalid JSON request body" }, { status: 400 }));
+        }
+        const question = sanitizeGuestQuestion(body.question);
+        if (!question) {
+          return withSecurityHeaders(Response.json({ error: "Please enter a question for the concierge." }, { status: 400 }));
+        }
+        const now = /* @__PURE__ */ new Date();
+        const lang = resolveLanguage(body.lang || url.searchParams.get("lang"), request.headers.get("accept-language"));
+        const defaults = await getBaselineDefaults(env);
+        let parsed = null;
+        if (env.GUEST_UPDATES) {
+          const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+          parsed = safeJsonParse(kvRaw);
+        }
+        const curated = curateGuestPayload(parsed || { meta: {}, advisories: [] }, { now, defaults });
+        const reply = await askConcierge(env, {
+          question,
+          lang,
+          hotelName: body.hotel || "",
+          curatedPayload: curated.payload,
+          now
+        });
+        const waNum = String(curated.payload.meta.whatsappNumber || defaults.whatsappNumber || "97143149511").replace(/[^\d]/g, "") || "97143149511";
+        const whatsappUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(question)}`;
+        return withSecurityHeaders(Response.json({
+          ok: true,
+          answer: reply.answer,
+          recommendations: reply.recommendations,
+          lang: reply.lang,
+          dir: reply.dir,
+          source: reply.source,
+          whatsappUrl
+        }, { status: 200, headers: { "cache-control": "no-store" } }));
+      }
       if (url.pathname === "/api/refresh") {
         if (request.method !== "POST") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } }));
@@ -1162,12 +1227,32 @@ var worker_default = {
     ctx.waitUntil(runMorningFailSafe(env));
   }
 };
+var CONCIERGE_RATE_BUCKETS = new Map();
+function checkConciergeRateLimit(ipKey, nowMs = Date.now()) {
+  const windowMs = 60 * 1000;
+  const maxPerMin = 18;
+  const list = (CONCIERGE_RATE_BUCKETS.get(ipKey) || []).filter((ts) => nowMs - ts < windowMs);
+  if (list.length >= maxPerMin) {
+    CONCIERGE_RATE_BUCKETS.set(ipKey, list);
+    return false;
+  }
+  list.push(nowMs);
+  CONCIERGE_RATE_BUCKETS.set(ipKey, list);
+  if (CONCIERGE_RATE_BUCKETS.size > 500) {
+    for (const [k, v] of CONCIERGE_RATE_BUCKETS.entries()) {
+      if (v.length === 0 || nowMs - v[v.length - 1] >= windowMs) CONCIERGE_RATE_BUCKETS.delete(k);
+    }
+  }
+  return true;
+}
 export {
   PUBLIC_FEEDS,
   EVERGREEN_FALLBACK_CARD,
   GUEST_CATEGORY_LABELS,
   SUPPORTED_LANGUAGES,
   LOCALE_STRINGS,
+  askConcierge,
+  buildGroundedFallbackAnswer,
   computePayloadHash,
   curateGuestPayload,
   decodeXmlEntities,
@@ -1182,6 +1267,7 @@ export {
   normalizeLanguageCode,
   refreshAdvisories,
   resolveLanguage,
+  sanitizeGuestQuestion,
   translateCuratedPayload,
   validateAndNormalizePayload,
   verifyBearerToken

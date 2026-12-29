@@ -50,10 +50,11 @@ jobs:
         run: |
           node --input-type=module --check < src/guest_curation.js
           node --input-type=module --check < src/i18n.js
+          node --input-type=module --check < src/concierge_ai.js
           node --input-type=module --check < src/partner_kit.js
           node --input-type=module --check < src/worker.js
           node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc','utf8')); JSON.parse(require('fs').readFileSync('public/manifest.json','utf8')); JSON.parse(require('fs').readFileSync('../data/curated_advisories.json','utf8'));"
-          node --test test/partner_kit.test.mjs test/guest_curation.test.mjs test/i18n.test.mjs
+          node --test test/partner_kit.test.mjs test/guest_curation.test.mjs test/i18n.test.mjs test/concierge_ai.test.mjs
           python3 ../scripts/test_sync_briefing.py -v
 
       - name: Wrangler production dry-run

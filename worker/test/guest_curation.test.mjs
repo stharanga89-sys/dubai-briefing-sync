@@ -306,6 +306,15 @@ test("Redesigned index.html enforces Sunlit Resort Minimalism palette, editorial
   assert.ok(html.includes("dgg_shortlist_v1"), "localStorage Shortlist persistence key required");
   assert.ok(html.includes('id="floatingConciergeBar"'), "Floating bottom Concierge bar required");
 
+  // Live Guest Guide Upgrades: AI Concierge, Instant Search, Live Dubai Clock, District Art, Interactive Map
+  assert.ok(html.includes('id="askConciergeBtn"'), "Header Ask Concierge button required");
+  assert.ok(html.includes('id="conciergeSheet"'), "Slide-up AI Concierge drawer required");
+  assert.ok(html.includes("/api/concierge"), "AI Concierge endpoint integration required");
+  assert.ok(html.includes('id="dubaiClock"'), "Live Asia/Dubai clock indicator required");
+  assert.ok(html.includes('id="searchInput"'), "Instant search input required");
+  assert.ok(html.includes('id="districtMapPanel"'), "Interactive Dubai neighborhood map panel required");
+  assert.ok(html.includes("card-art"), "Curated district SVG editorial art headers required");
+
   // Evergreen fallback card copy & zero innerHTML XSS sinks
   assert.ok(
     html.includes("Ask Your Concierge Desk for Today's Private Recommendations"),

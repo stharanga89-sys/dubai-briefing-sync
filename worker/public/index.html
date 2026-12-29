@@ -1187,6 +1187,353 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+
+    /* Utility Action Group & Ask Concierge Pill */
+    .utility-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ask-ai-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 1px solid var(--emerald);
+      color: #FAF8F4;
+      font: 600 12.5px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .ask-ai-pill:hover {
+      background: var(--emerald-hover);
+      transform: translateY(-1px);
+    }
+
+    .ask-ai-pill:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .dubai-clock {
+      color: var(--emerald-ink);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Instant Search Bar inside Sticky Filter Bar */
+    .search-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 38px 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 13.5px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    html[dir="rtl"] .search-input {
+      padding: 9px 15px 9px 38px;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(20, 66, 54, 0.1);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--sandstone);
+      color: var(--ink-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    html[dir="rtl"] .search-clear {
+      right: auto;
+      left: 8px;
+    }
+
+    .search-clear[hidden] { display: none; }
+
+    .map-toggle-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--emerald);
+      background: var(--surface);
+      color: var(--emerald-ink);
+      font: 700 12px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .map-toggle-pill.active,
+    .map-toggle-pill:hover {
+      background: var(--emerald);
+      color: #FAF8F4;
+    }
+
+    /* Curated District Editorial SVG Art Headers */
+    .card-art {
+      margin: -22px -24px 2px;
+      height: 78px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: var(--sandstone);
+      position: relative;
+    }
+
+    .card-art svg,
+    .sheet-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sheet-art {
+      height: 104px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--sandstone);
+      margin-bottom: 14px;
+    }
+
+    /* Interactive Dubai Neighborhood Map */
+    .map-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .map-panel[hidden] { display: none; }
+
+    .map-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .map-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    html[dir="rtl"] .map-title {
+      font-family: 'IBM Plex Sans Arabic', Georgia, serif;
+    }
+
+    .map-hint {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .map-canvas {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #E5EEEA;
+    }
+
+    .map-canvas svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-pin {
+      cursor: pointer;
+    }
+
+    .map-pin circle.pin-dot {
+      transition: transform 0.15s ease, fill 0.15s ease;
+    }
+
+    .map-pin:hover circle.pin-dot,
+    .map-pin:focus-visible circle.pin-dot {
+      fill: #1C5647;
+    }
+
+    /* Interactive AI Concierge Drawer */
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 6px 0 14px;
+    }
+
+    .quick-prompt-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink-body);
+      font: 600 12px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-prompt-btn:hover {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald-ink);
+    }
+
+    .concierge-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+      margin-bottom: 12px;
+    }
+
+    .chat-bubble {
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.58;
+      white-space: pre-line;
+      max-width: 92%;
+    }
+
+    .chat-bubble-user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #FAF8F4;
+      border-bottom-right-radius: 5px;
+    }
+
+    .chat-bubble-ai {
+      align-self: flex-start;
+      background: var(--sandstone);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .chat-recs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chat-rec-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 66, 54, 0.35);
+      background: var(--surface);
+      color: var(--emerald-ink);
+      font: 600 12px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      cursor: pointer;
+    }
+
+    .chat-rec-pill:hover {
+      background: var(--emerald-soft);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font: 500 14px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    .chat-send {
+      flex-shrink: 0;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #FAF8F4;
+      font: 600 13px/1.1 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      cursor: pointer;
+    }
+
+    .chat-send:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .chat-handoff-row {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .chat-handoff-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--emerald-ink);
+      font: 600 12.5px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      text-decoration: none;
+    }
+
+    .chat-handoff-link:hover {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
   </style>
 </head>
 <body>
@@ -1200,10 +1547,13 @@
           <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
           <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
         </div>
-        <button id="shortlistBtn" class="shortlist-pill" type="button" aria-haspopup="dialog" aria-controls="shortlistSheet">
-          <span id="shortlistBtnLabel">My Shortlist</span>
-          <span id="shortlistCount" class="shortlist-count" hidden>0</span>
-        </button>
+        <div class="utility-actions">
+          <button id="askConciergeBtn" class="ask-ai-pill" type="button" aria-haspopup="dialog" aria-controls="conciergeSheet">Ask Concierge</button>
+          <button id="shortlistBtn" class="shortlist-pill" type="button" aria-haspopup="dialog" aria-controls="shortlistSheet">
+            <span id="shortlistBtnLabel">My Shortlist</span>
+            <span id="shortlistCount" class="shortlist-count" hidden>0</span>
+          </button>
+        </div>
       </div>
 
       <div class="masthead-hero">
@@ -1213,6 +1563,7 @@
         <div class="live-date-row" aria-live="polite">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="dubaiDateDisplay">Today in Dubai</span>
+          <span id="dubaiClock" class="dubai-clock"></span>
           <span id="syncFlash" class="sync-flash" hidden></span>
         </div>
       </div>
@@ -1228,8 +1579,12 @@
 
   <div id="travelNoteSlot" class="travel-note-wrap"></div>
 
-  <nav class="filter-bar" aria-label="Guide categories and neighborhoods">
+  <nav class="filter-bar" aria-label="Guide search, categories, and neighborhoods">
     <div class="filter-inner">
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" maxlength="80" placeholder="Search dining, beach clubs, DIFC, dress code..." aria-label="Search Dubai highlights" autocomplete="off" />
+        <button id="searchClearBtn" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+      </div>
       <div class="filter-row" role="group" aria-label="Filter highlights by category">
         <button class="filter-pill active" type="button" data-filter="all" aria-pressed="true">All</button>
         <button class="filter-pill" type="button" data-filter="today" aria-pressed="false">Today &amp; Tonight</button>
@@ -1244,6 +1599,14 @@
   </nav>
 
   <main class="main">
+    <section id="districtMapPanel" class="map-panel" aria-label="Interactive Dubai Neighborhood Map" hidden>
+      <div class="map-header">
+        <h2 id="mapTitle" class="map-title">Explore Dubai by District</h2>
+        <span id="mapHint" class="map-hint">Tap any neighborhood pin to filter highlights</span>
+      </div>
+      <div id="districtMapCanvas" class="map-canvas"></div>
+    </section>
+
     <div class="section-meta-bar">
       <span id="tapHintLabel" class="section-subtitle">Tap any highlight to read details or save to your shortlist.</span>
       <span id="countLabel" class="count-label"></span>
@@ -1284,6 +1647,7 @@
         </div>
         <button id="readerClose" class="sheet-close" type="button" aria-label="Close">&times;</button>
       </div>
+      <div id="readerArtSlot" class="sheet-art" aria-hidden="true"></div>
       <h2 id="readerTitle" class="sheet-title"></h2>
       <div id="readerReasonLabel" class="card-reason-label"></div>
       <p id="readerCopy" class="sheet-copy"></p>
@@ -1309,6 +1673,28 @@
       <div id="shortlistFooter" class="sheet-actions">
         <a id="shortlistSendBtn" class="cta-primary" href="https://wa.me/97143149511" target="_blank" rel="noopener noreferrer">Send My Shortlist to Concierge</a>
         <button id="shortlistClearBtn" class="clear-btn" type="button">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conciergeSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="conciergeTitle" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <div id="conciergeKicker" class="area-tag">Live Concierge Assistant</div>
+          <h2 id="conciergeTitle" class="sheet-title">Ask Dubai Concierge</h2>
+        </div>
+        <button id="conciergeClose" class="sheet-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="conciergeQuickPrompts" class="quick-prompts"></div>
+      <div id="conciergeThread" class="concierge-thread" aria-live="polite"></div>
+      <form id="conciergeForm" class="chat-form">
+        <input id="conciergeInput" class="chat-input" type="text" maxlength="280" placeholder="Ask about dinner tonight, DXB timing, dress code..." autocomplete="off" />
+        <button id="conciergeSendBtn" class="chat-send" type="submit">Ask</button>
+      </form>
+      <div class="chat-handoff-row">
+        <a id="conciergeHandoffLink" class="chat-handoff-link" href="https://wa.me/97143149511" target="_blank" rel="noopener noreferrer">Continue with Concierge on WhatsApp</a>
       </div>
     </div>
   </div>
@@ -1385,7 +1771,28 @@
           clearAll: "Clear All",
           closeLabel: "Close",
           footerLead: "Dubai Guest Guide \u2022 Refreshed daily in Dubai time \u2022 ",
-          partnerKit: "Hotel Partner Kit"
+          partnerKit: "Hotel Partner Kit",
+          askConciergeBtn: "Ask Concierge",
+          searchPlaceholder: "Search dining, beach clubs, DIFC, dress code...",
+          searchClear: "Clear search",
+          mapToggle: "District Map",
+          mapToggleClose: "Hide Map",
+          mapTitle: "Explore Dubai by District",
+          mapHint: "Tap any neighborhood pin to filter highlights",
+          aiKicker: "Live Concierge Assistant",
+          aiTitle: "Ask Dubai Concierge",
+          aiWelcome: "Good day — ask me about tonight's dining, sunset beach clubs, weather, dress codes, or airport timing based on today's curated Dubai guide.",
+          aiPlaceholder: "Ask about dinner tonight, DXB timing, dress code...",
+          aiSend: "Ask",
+          aiThinking: "Consulting today's Dubai guide...",
+          aiErrorFallback: "I could not reach the live assistant right now — tap below to message our Concierge Desk directly on WhatsApp.",
+          aiHandoff: "Continue with Concierge on WhatsApp",
+          aiPrompts: [
+            "Best Michelin dinner tonight?",
+            "Sunset beach clubs & weather?",
+            "DXB airport & traffic timing?",
+            "Evening dress code tips?"
+          ]
         },
         ar: {
           dir: "rtl",
@@ -1441,7 +1848,28 @@
           clearAll: "مسح الكل",
           closeLabel: "إغلاق",
           footerLead: "دليل ضيوف دبي \u2022 يُحدّث يومياً بتوقيت دبي \u2022 ",
-          partnerKit: "باقة الفنادق الشريكة"
+          partnerKit: "باقة الفنادق الشريكة",
+          askConciergeBtn: "اسأل الكونسيرج",
+          searchPlaceholder: "ابحث عن مطاعم، شواطئ، DIFC، قواعد اللباس...",
+          searchClear: "مسح البحث",
+          mapToggle: "خريطة المناطق",
+          mapToggleClose: "إخفاء الخريطة",
+          mapTitle: "استكشف دبي حسب المنطقة",
+          mapHint: "اضغط على أي منطقة لتصفية التوصيات",
+          aiKicker: "مساعد الكونسيرج المباشر",
+          aiTitle: "اسأل كونسيرج دبي",
+          aiWelcome: "أهلاً بكم — اسألوني عن مطاعم الليلة، نوادي الشاطئ، الطقس، قواعد اللباس أو أوقات التوجه إلى المطار بناءً على دليل اليوم الموثّق.",
+          aiPlaceholder: "اسأل عن العشاء الليلة، المطار، أو قواعد اللباس...",
+          aiSend: "اسأل",
+          aiThinking: "جارٍ مراجعة دليل دبي اليوم...",
+          aiErrorFallback: "تعذّر الوصول للمساعد المباشر الآن — يمكنك مراسلة مكتب الكونسيرج مباشرة عبر واتساب أدناه.",
+          aiHandoff: "المتابعة مع الكونسيرج عبر واتساب",
+          aiPrompts: [
+            "أفضل مطاعم ميشلان الليلة؟",
+            "نوادي الشاطئ والطقس اليوم؟",
+            "توقيت مطار دبي وحركة المرور؟",
+            "نصائح قواعد اللباس المسائي؟"
+          ]
         },
         ru: {
           dir: "ltr",
@@ -1497,7 +1925,28 @@
           clearAll: "Очистить",
           closeLabel: "Закрыть",
           footerLead: "Гид гостя Дубая \u2022 Обновляется ежедневно по времени Дубая \u2022 ",
-          partnerKit: "Материалы для отелей"
+          partnerKit: "Материалы для отелей",
+          askConciergeBtn: "Спросить консьержа",
+          searchPlaceholder: "Поиск ресторанов, пляжей, DIFC, дресс-кода...",
+          searchClear: "Очистить поиск",
+          mapToggle: "Карта районов",
+          mapToggleClose: "Скрыть карту",
+          mapTitle: "Дубай по районам",
+          mapHint: "Нажмите на район, чтобы отфильтровать подборку",
+          aiKicker: "Онлайн-помощник консьержа",
+          aiTitle: "Спросить консьержа Дубая",
+          aiWelcome: "Добрый день — спросите о ресторанах на вечер, пляжных клубах, погоде, дресс-коде или дороге в аэропорт DXB по сегодняшнему гиду.",
+          aiPlaceholder: "Спросите об ужине, трансфере в DXB или дресс-коде...",
+          aiSend: "Спросить",
+          aiThinking: "Подбираю рекомендации по сегодняшнему гиду...",
+          aiErrorFallback: "Сейчас ассистент недоступен — нажмите ниже, чтобы сразу написать нашему консьержу в WhatsApp.",
+          aiHandoff: "Продолжить с консьержем в WhatsApp",
+          aiPrompts: [
+            "Лучший ужин Мишлен сегодня?",
+            "Пляжные клубы и погода?",
+            "Трафик и время до DXB?",
+            "Советы по вечернему дресс-коду?"
+          ]
         },
         fr: {
           dir: "ltr",
@@ -1553,7 +2002,28 @@
           clearAll: "Tout effacer",
           closeLabel: "Fermer",
           footerLead: "Guide de Dubaï \u2022 Actualisé chaque matin heure de Dubaï \u2022 ",
-          partnerKit: "Kit Hôtels Partenaires"
+          partnerKit: "Kit Hôtels Partenaires",
+          askConciergeBtn: "Conciergerie IA",
+          searchPlaceholder: "Rechercher restaurants, plages, DIFC, tenue...",
+          searchClear: "Effacer la recherche",
+          mapToggle: "Carte des quartiers",
+          mapToggleClose: "Masquer la carte",
+          mapTitle: "Explorer Dubaï par quartier",
+          mapHint: "Touchez un quartier pour filtrer nos adresses",
+          aiKicker: "Assistant Conciergerie en direct",
+          aiTitle: "Demander à la Conciergerie",
+          aiWelcome: "Bonjour — posez-moi vos questions sur nos tables du soir, plages privées, météo, code vestimentaire ou trajets vers l'aéroport DXB.",
+          aiPlaceholder: "Dîner ce soir, aéroport DXB, tenue...",
+          aiSend: "Envoyer",
+          aiThinking: "Consultation du guide du jour...",
+          aiErrorFallback: "L'assistant est momentanément indisponible — écrivez directement à notre conciergerie sur WhatsApp ci-dessous.",
+          aiHandoff: "Poursuivre avec la conciergerie sur WhatsApp",
+          aiPrompts: [
+            "Meilleur dîner Michelin ce soir ?",
+            "Plages au coucher du soleil et météo ?",
+            "Trafic et trajet vers DXB ?",
+            "Conseils de tenue pour le soir ?"
+          ]
         },
         zh: {
           dir: "ltr",
@@ -1609,7 +2079,28 @@
           clearAll: "清空",
           closeLabel: "关闭",
           footerLead: "迪拜宾客指南 \u2022 按迪拜时间每日更新 \u2022 ",
-          partnerKit: "酒店合作工具包"
+          partnerKit: "酒店合作工具包",
+          askConciergeBtn: "咨询礼宾",
+          searchPlaceholder: "搜索餐厅、海滩俱乐部、DIFC、着装建议...",
+          searchClear: "清除搜索",
+          mapToggle: "区域地图",
+          mapToggleClose: "收起地图",
+          mapTitle: "按区域探索迪拜",
+          mapHint: "轻触任意区域标记即可筛选精选推荐",
+          aiKicker: "实时礼宾助手",
+          aiTitle: "咨询迪拜礼宾",
+          aiWelcome: "您好 — 欢迎根据今日迪拜精选指南，向我询问今夜晚餐、日落海滩俱乐部、天气、着装礼仪或机场出行时间。",
+          aiPlaceholder: "询问今夜晚餐、DXB 机场时间、着装建议...",
+          aiSend: "发送",
+          aiThinking: "正在查阅今日迪拜礼宾指南...",
+          aiErrorFallback: "暂时无法连接实时助手 — 请轻触下方按钮通过 WhatsApp 直接联系礼宾台。",
+          aiHandoff: "通过 WhatsApp 联系礼宾台",
+          aiPrompts: [
+            "今晚推荐哪些米其林餐厅？",
+            "今天天气和海滩俱乐部推荐？",
+            "前往 DXB 机场路况与预留时间？",
+            "晚间精致餐厅着装要求？"
+          ]
         }
       };
 
@@ -1626,7 +2117,12 @@
         items: [],
         filter: "all",
         areaFilter: "all",
+        searchQuery: "",
+        mapOpen: false,
         shortlist: [],
+        chatMessages: [],
+        chatBusy: false,
+        lastQuestion: "",
         activeItem: null,
         lastFocusEl: null,
         etag: "",
@@ -1759,6 +2255,26 @@
         }
       }
 
+      function formatLiveDubaiClock() {
+        try {
+          return new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Dubai",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).format(new Date()) + " GST";
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      function updateDubaiClock() {
+        var el = document.getElementById("dubaiClock");
+        if (!el) return;
+        var clock = formatLiveDubaiClock();
+        el.textContent = clock ? ("\u2022 " + clock) : "";
+      }
+
       function parseHotelPersonalization() {
         var params = new URLSearchParams(window.location.search);
         var slug = String(params.get("hotel") || "")
@@ -1824,10 +2340,29 @@
         document.getElementById("readerClose").setAttribute("aria-label", copy.closeLabel);
         document.getElementById("shortlistClose").setAttribute("aria-label", copy.closeLabel);
 
+        document.getElementById("askConciergeBtn").textContent = copy.askConciergeBtn;
+        var searchInput = document.getElementById("searchInput");
+        searchInput.placeholder = copy.searchPlaceholder;
+        searchInput.setAttribute("aria-label", copy.searchPlaceholder);
+        document.getElementById("searchClearBtn").setAttribute("aria-label", copy.searchClear);
+        document.getElementById("mapTitle").textContent = copy.mapTitle;
+        document.getElementById("mapHint").textContent = copy.mapHint;
+        document.getElementById("conciergeKicker").textContent = copy.aiKicker;
+        document.getElementById("conciergeTitle").textContent = copy.aiTitle;
+        document.getElementById("conciergeClose").setAttribute("aria-label", copy.closeLabel);
+        document.getElementById("conciergeInput").placeholder = copy.aiPlaceholder;
+        document.getElementById("conciergeSendBtn").textContent = copy.aiSend;
+        var handoff = document.getElementById("conciergeHandoffLink");
+        handoff.textContent = copy.aiHandoff;
+        if (!state.lastQuestion) {
+          handoff.href = buildWhatsappUrl(copy.waPrefill);
+        }
+
         var dateText = (state.meta && state.meta.lang === state.lang && state.meta.dateDisplay)
           ? state.meta.dateDisplay
           : formatLiveDubaiDate(state.lang);
         document.getElementById("dubaiDateDisplay").textContent = dateText + " \u2022 " + copy.citySuffix;
+        updateDubaiClock();
 
         var filterButtons = document.querySelectorAll(".filter-pill");
         for (var i = 0; i < filterButtons.length; i++) {
@@ -1847,6 +2382,7 @@
 
         updateShortlistBadge();
         updateContactLinks();
+        renderConciergeQuickPrompts();
         if (state.activeItem) {
           populateReaderSheet(state.activeItem);
         }
@@ -2057,10 +2593,338 @@
         slot.appendChild(box);
       }
 
+      var SVG_NS = "http://www.w3.org/2000/svg";
+
+      function svgEl(tag, attrs, text) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          var keys = Object.keys(attrs);
+          for (var i = 0; i < keys.length; i++) {
+            el.setAttribute(keys[i], String(attrs[keys[i]]));
+          }
+        }
+        if (text !== undefined && text !== null) {
+          el.textContent = String(text);
+        }
+        return el;
+      }
+
+      function resolveCanonicalArea(areaText) {
+        var s = String(areaText || "").toLowerCase();
+        if (!s) return "Dubai";
+        if (s.indexOf("downtown") !== -1 || s.indexOf("burj") !== -1 || s.indexOf("وسط") !== -1 || s.indexOf("даунтаун") !== -1 || s.indexOf("市中心") !== -1) return "Downtown Dubai";
+        if (s.indexOf("difc") !== -1 || s.indexOf("مركز دبي المالي") !== -1) return "DIFC";
+        if (s.indexOf("palm") !== -1 || s.indexOf("نخلة") !== -1 || s.indexOf("пальм") !== -1 || s.indexOf("棕榈") !== -1) return "Palm Jumeirah";
+        if (s.indexOf("jbr") !== -1 || s.indexOf("bluewaters") !== -1 || s.indexOf("marina") !== -1 || s.indexOf("بلوواترز") !== -1 || s.indexOf("марина") !== -1 || s.indexOf("蓝水") !== -1) return "JBR & Bluewaters";
+        if (s.indexOf("jumeirah") !== -1 || s.indexOf("جميرا") !== -1 || s.indexOf("джумейр") !== -1 || s.indexOf("朱美拉") !== -1) return "Jumeirah";
+        if (s.indexOf("za'abeel") !== -1 || s.indexOf("zabeel") !== -1 || s.indexOf("oud metha") !== -1 || s.indexOf("زعبيل") !== -1 || s.indexOf("забиль") !== -1 || s.indexOf("扎比尔") !== -1) return "Za'abeel & Oud Metha";
+        if (s.indexOf("creek") !== -1 || s.indexOf("خور") !== -1 || s.indexOf("крик") !== -1 || s.indexOf("迪拜湾") !== -1) return "Dubai Creek";
+        return "Dubai";
+      }
+
+      function buildDistrictArtSvg(areaText) {
+        var district = resolveCanonicalArea(areaText);
+        var svg = svgEl("svg", {
+          viewBox: "0 0 360 96",
+          preserveAspectRatio: "xMidYMid slice",
+          "aria-hidden": "true"
+        });
+
+        // Warm sunlit sky wash
+        var skyColors = {
+          "Downtown Dubai": "#F3EDE2",
+          "DIFC": "#EFE9DE",
+          "Palm Jumeirah": "#EAF1EE",
+          "Jumeirah": "#EDF2EF",
+          "JBR & Bluewaters": "#ECEFE9",
+          "Za'abeel & Oud Metha": "#F2ECE0",
+          "Dubai Creek": "#F1EAD9",
+          "Dubai": "#F2ECE1"
+        };
+        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 360, height: 96, fill: skyColors[district] || "#F2ECE1" }));
+
+        // Soft sunlit brass orb
+        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 16, fill: "#DFC99F", opacity: "0.55" }));
+        svg.appendChild(svgEl("circle", { cx: 292, cy: 26, r: 10, fill: "#B5945B", opacity: "0.42" }));
+
+        if (district === "Downtown Dubai") {
+          // Distant dunes + Burj Khalifa spire + fountain arcs
+          svg.appendChild(svgEl("path", { d: "M0 78 Q90 68 180 76 T360 72 L360 96 L0 96 Z", fill: "#E6DDCE" }));
+          svg.appendChild(svgEl("rect", { x: 74, y: 54, width: 16, height: 32, rx: 1, fill: "#C9BDA8" }));
+          svg.appendChild(svgEl("rect", { x: 102, y: 46, width: 18, height: 40, rx: 1, fill: "#BDB09A" }));
+          svg.appendChild(svgEl("polygon", { points: "176,10 180,10 185,42 190,62 196,86 160,86 166,62 171,42", fill: "#144236" }));
+          svg.appendChild(svgEl("line", { x1: 178, y1: 4, x2: 178, y2: 12, stroke: "#B5945B", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("rect", { x: 214, y: 52, width: 20, height: 34, rx: 1, fill: "#C9BDA8" }));
+          svg.appendChild(svgEl("path", { d: "M126 86 Q152 64 178 86 Q204 64 230 86", fill: "none", stroke: "#B5945B", "stroke-width": 1.6, opacity: "0.8" }));
+          svg.appendChild(svgEl("rect", { x: 0, y: 84, width: 360, height: 12, fill: "#CFE1DA" }));
+        } else if (district === "DIFC") {
+          // DIFC Gate monumental arch + gallery colonnade
+          svg.appendChild(svgEl("path", { d: "M0 80 L360 80 L360 96 L0 96 Z", fill: "#E3DAC9" }));
+          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 124, height: 60, rx: 2, fill: "#144236" }));
+          svg.appendChild(svgEl("rect", { x: 146, y: 38, width: 68, height: 42, fill: "#EFE9DE" }));
+          svg.appendChild(svgEl("line", { x1: 118, y1: 28, x2: 242, y2: 28, stroke: "#B5945B", "stroke-width": 1.8 }));
+          svg.appendChild(svgEl("rect", { x: 54, y: 42, width: 34, height: 38, fill: "#D4C9B6" }));
+          svg.appendChild(svgEl("rect", { x: 272, y: 46, width: 30, height: 34, fill: "#D4C9B6" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 62, r: 9, fill: "#B5945B", opacity: "0.7" }));
+        } else if (district === "Palm Jumeirah") {
+          // Gulf waters + sunlit crescent + stylized palm fronds
+          svg.appendChild(svgEl("rect", { x: 0, y: 58, width: 360, height: 38, fill: "#CFE1DA" }));
+          svg.appendChild(svgEl("path", { d: "M82 74 A98 34 0 0 1 278 74", fill: "none", stroke: "#B5945B", "stroke-width": 3.5, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 180, y2: 88, stroke: "#144236", "stroke-width": 3 }));
+          var frondY = [54, 63, 72];
+          for (var f = 0; f < frondY.length; f++) {
+            var y = frondY[f];
+            var span = 30 + f * 14;
+            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 - span * 0.5) + " " + (y - 6) + " " + (180 - span) + " " + (y + 3), fill: "none", stroke: "#144236", "stroke-width": 2.4, "stroke-linecap": "round" }));
+            svg.appendChild(svgEl("path", { d: "M180 " + y + " Q" + (180 + span * 0.5) + " " + (y - 6) + " " + (180 + span) + " " + (y + 3), fill: "none", stroke: "#144236", "stroke-width": 2.4, "stroke-linecap": "round" }));
+          }
+          svg.appendChild(svgEl("path", { d: "M18 82 Q52 76 86 82 T154 82", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.7" }));
+        } else if (district === "Jumeirah") {
+          // Iconic sail silhouette + serene Gulf coast
+          svg.appendChild(svgEl("rect", { x: 0, y: 66, width: 360, height: 30, fill: "#CFE1DA" }));
+          svg.appendChild(svgEl("path", { d: "M168 18 C206 32 212 58 202 74 L168 74 Z", fill: "#144236" }));
+          svg.appendChild(svgEl("line", { x1: 168, y1: 14, x2: 168, y2: 76, stroke: "#B5945B", "stroke-width": 2 }));
+          svg.appendChild(svgEl("path", { d: "M168 28 Q196 42 198 66", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.3, opacity: "0.75" }));
+          svg.appendChild(svgEl("path", { d: "M0 76 Q85 70 175 76 T360 74 L360 96 L0 96 Z", fill: "#BDD6CC", opacity: "0.7" }));
+        } else if (district === "JBR & Bluewaters") {
+          // Ain Dubai observation wheel + marina promenade
+          svg.appendChild(svgEl("rect", { x: 0, y: 72, width: 360, height: 24, fill: "#CFE1DA" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 26, fill: "none", stroke: "#144236", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 19, fill: "none", stroke: "#B5945B", "stroke-width": 1.2, "stroke-dasharray": "3 3" }));
+          svg.appendChild(svgEl("circle", { cx: 180, cy: 48, r: 3.5, fill: "#144236" }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 166, y2: 78, stroke: "#144236", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 48, x2: 194, y2: 78, stroke: "#144236", "stroke-width": 2.4 }));
+          svg.appendChild(svgEl("rect", { x: 76, y: 42, width: 16, height: 34, fill: "#D4C9B6" }));
+          svg.appendChild(svgEl("rect", { x: 96, y: 34, width: 14, height: 42, fill: "#C4B7A0" }));
+          svg.appendChild(svgEl("rect", { x: 246, y: 44, width: 18, height: 32, fill: "#D4C9B6" }));
+        } else if (district === "Za'abeel & Oud Metha") {
+          // Golden Dubai Frame + botanical park arches
+          svg.appendChild(svgEl("path", { d: "M0 78 Q90 66 180 76 T360 72 L360 96 L0 96 Z", fill: "#D7E3DC" }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#B5945B", "stroke-width": 6 }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 16, width: 60, height: 66, rx: 2, fill: "none", stroke: "#144236", "stroke-width": 1.2, opacity: "0.45" }));
+          svg.appendChild(svgEl("circle", { cx: 102, cy: 74, r: 12, fill: "#144236", opacity: "0.8" }));
+          svg.appendChild(svgEl("circle", { cx: 256, cy: 74, r: 11, fill: "#1C5647", opacity: "0.75" }));
+        } else if (district === "Dubai Creek") {
+          // Heritage windtower (Barjeel) + Abra over calm creek
+          svg.appendChild(svgEl("rect", { x: 0, y: 68, width: 360, height: 28, fill: "#CFE1DA" }));
+          svg.appendChild(svgEl("rect", { x: 108, y: 36, width: 42, height: 36, fill: "#DFD4C2" }));
+          svg.appendChild(svgEl("rect", { x: 118, y: 20, width: 22, height: 20, fill: "#C9BDA8" }));
+          svg.appendChild(svgEl("line", { x1: 116, y1: 24, x2: 142, y2: 24, stroke: "#B5945B", "stroke-width": 1.8 }));
+          svg.appendChild(svgEl("path", { d: "M194 74 Q224 84 254 74 L248 68 L200 68 Z", fill: "#144236" }));
+          svg.appendChild(svgEl("line", { x1: 206, y1: 68, x2: 242, y2: 68, stroke: "#B5945B", "stroke-width": 2 }));
+        } else {
+          // Default Dubai sunlit dunes + subtle skyline
+          svg.appendChild(svgEl("path", { d: "M0 68 Q95 46 190 64 T360 56 L360 96 L0 96 Z", fill: "#E7DEC9" }));
+          svg.appendChild(svgEl("path", { d: "M0 80 Q115 62 230 78 T360 72 L360 96 L0 96 Z", fill: "#D9CEB8" }));
+          svg.appendChild(svgEl("line", { x1: 0, y1: 86, x2: 360, y2: 86, stroke: "#B5945B", "stroke-width": 1.2, opacity: "0.55" }));
+        }
+
+        return svg;
+      }
+
+      var MAP_DISTRICTS = [
+        { key: "JBR & Bluewaters", short: "JBR / Bluewaters", x: 92, y: 196, labelY: 224 },
+        { key: "Palm Jumeirah", short: "Palm Jumeirah", x: 136, y: 132, labelY: 106 },
+        { key: "Jumeirah", short: "Jumeirah", x: 236, y: 146, labelY: 120 },
+        { key: "Downtown Dubai", short: "Downtown", x: 332, y: 158, labelY: 186 },
+        { key: "DIFC", short: "DIFC", x: 388, y: 112, labelY: 86 },
+        { key: "Za'abeel & Oud Metha", short: "Za'abeel", x: 468, y: 138, labelY: 166 },
+        { key: "Dubai Creek", short: "Dubai Creek", x: 576, y: 98, labelY: 72 }
+      ];
+
+      function findMatchingAreaValue(canonicalKey) {
+        for (var i = 0; i < state.items.length; i++) {
+          var a = String(state.items[i].area || "").trim();
+          if (a && (a === canonicalKey || resolveCanonicalArea(a) === canonicalKey)) {
+            return a;
+          }
+        }
+        return canonicalKey;
+      }
+
+      function countItemsForDistrict(canonicalKey) {
+        var count = 0;
+        for (var i = 0; i < state.items.length; i++) {
+          if (resolveCanonicalArea(state.items[i].area) === canonicalKey) {
+            count += 1;
+          }
+        }
+        return count;
+      }
+
+      function renderDistrictMap() {
+        var panel = document.getElementById("districtMapPanel");
+        var canvas = document.getElementById("districtMapCanvas");
+        if (!panel || !canvas) return;
+
+        panel.hidden = !state.mapOpen;
+        if (!state.mapOpen) return;
+
+        canvas.textContent = "";
+        var copy = getCopy();
+        var svg = svgEl("svg", {
+          viewBox: "0 0 680 250",
+          role: "img",
+          "aria-label": copy.mapTitle
+        });
+
+        // Arabian Gulf water
+        svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 680, height: 250, fill: "#DCE9E4" }));
+        svg.appendChild(svgEl("path", { d: "M24 38 Q92 30 160 38 T296 36", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.65" }));
+        svg.appendChild(svgEl("path", { d: "M356 26 Q424 18 492 26 T628 24", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.4, opacity: "0.55" }));
+
+        // Gulf caption
+        svg.appendChild(svgEl("text", {
+          x: 24,
+          y: 26,
+          fill: "#4E6B62",
+          "font-size": 10.5,
+          "font-weight": 700,
+          "letter-spacing": "0.14em"
+        }, "ARABIAN GULF"));
+
+        // Dubai travertine landmass coastline
+        svg.appendChild(svgEl("path", {
+          d: "M0 212 C56 202 108 188 164 166 C220 144 274 128 340 106 C406 84 468 72 528 66 C566 62 624 54 680 48 L680 250 L0 250 Z",
+          fill: "#EFE9DE",
+          stroke: "#D4C9B6",
+          "stroke-width": 1.5
+        }));
+
+        // Stylized Palm Jumeirah crescent in water
+        svg.appendChild(svgEl("path", {
+          d: "M104 146 A36 22 0 0 1 168 134",
+          fill: "none",
+          stroke: "#EFE9DE",
+          "stroke-width": 7,
+          "stroke-linecap": "round"
+        }));
+        svg.appendChild(svgEl("circle", { cx: 136, cy: 138, r: 15, fill: "#EFE9DE" }));
+
+        // Dubai Creek inlet
+        svg.appendChild(svgEl("path", {
+          d: "M534 66 C546 92 562 108 594 114 C612 118 628 132 642 152",
+          fill: "none",
+          stroke: "#DCE9E4",
+          "stroke-width": 11,
+          "stroke-linecap": "round"
+        }));
+
+        // Sheikh Zayed Road brushed-brass corridor
+        svg.appendChild(svgEl("path", {
+          d: "M58 232 C142 204 246 174 358 134 C446 102 526 88 634 72",
+          fill: "none",
+          stroke: "#B5945B",
+          "stroke-width": 2,
+          "stroke-dasharray": "5 4",
+          opacity: "0.75"
+        }));
+
+        var activeCanonical = state.areaFilter === "all" ? "" : resolveCanonicalArea(state.areaFilter);
+
+        MAP_DISTRICTS.forEach(function (d) {
+          var count = countItemsForDistrict(d.key);
+          var isSelected = activeCanonical === d.key;
+          var g = svgEl("g", {
+            class: "map-pin",
+            role: "button",
+            tabindex: "0",
+            "aria-pressed": isSelected ? "true" : "false",
+            "aria-label": d.key + " (" + count + ")"
+          });
+
+          if (isSelected) {
+            g.appendChild(svgEl("circle", {
+              cx: d.x,
+              cy: d.y,
+              r: 17,
+              fill: "#144236",
+              opacity: "0.18"
+            }));
+          }
+
+          g.appendChild(svgEl("circle", {
+            class: "pin-dot",
+            cx: d.x,
+            cy: d.y,
+            r: isSelected ? 11.5 : 9.5,
+            fill: isSelected ? "#144236" : (count > 0 ? "#24584A" : "#A69E92"),
+            stroke: "#FAF8F4",
+            "stroke-width": 2.2
+          }));
+
+          g.appendChild(svgEl("text", {
+            x: d.x,
+            y: d.y + 3.8,
+            "text-anchor": "middle",
+            fill: "#FAF8F4",
+            "font-size": 10,
+            "font-weight": 700
+          }, String(count)));
+
+          g.appendChild(svgEl("rect", {
+            x: d.x - 46,
+            y: d.labelY - 12,
+            width: 92,
+            height: 18,
+            rx: 9,
+            fill: isSelected ? "#144236" : "#FAF8F4",
+            stroke: isSelected ? "#144236" : "#D4C9B6",
+            "stroke-width": 1
+          }));
+
+          g.appendChild(svgEl("text", {
+            x: d.x,
+            y: d.labelY + 0.5,
+            "text-anchor": "middle",
+            fill: isSelected ? "#FAF8F4" : "#1C1A17",
+            "font-size": 10,
+            "font-weight": 700
+          }, d.short));
+
+          function togglePin() {
+            if (activeCanonical === d.key) {
+              state.areaFilter = "all";
+            } else {
+              state.areaFilter = findMatchingAreaValue(d.key);
+            }
+            renderAreaFilters();
+            renderDistrictMap();
+            renderFeed();
+          }
+
+          g.addEventListener("click", togglePin);
+          g.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              togglePin();
+            }
+          });
+
+          svg.appendChild(g);
+        });
+
+        canvas.appendChild(svg);
+      }
+
       function renderAreaFilters() {
         var copy = getCopy();
         var row = document.getElementById("areaFilterRow");
         row.textContent = "";
+
+        var mapBtn = document.createElement("button");
+        mapBtn.id = "mapToggleBtn";
+        mapBtn.type = "button";
+        mapBtn.className = "map-toggle-pill" + (state.mapOpen ? " active" : "");
+        mapBtn.setAttribute("aria-expanded", state.mapOpen ? "true" : "false");
+        mapBtn.setAttribute("aria-controls", "districtMapPanel");
+        mapBtn.textContent = state.mapOpen ? copy.mapToggleClose : copy.mapToggle;
+        mapBtn.addEventListener("click", function () {
+          state.mapOpen = !state.mapOpen;
+          renderAreaFilters();
+          renderDistrictMap();
+        });
+        row.appendChild(mapBtn);
 
         var seen = {};
         var areas = [];
@@ -2081,7 +2945,11 @@
         });
 
         if (state.areaFilter !== "all" && !seen[state.areaFilter]) {
-          state.areaFilter = "all";
+          // Allow canonical map selection even if area has 0 items today
+          var isMapDistrict = MAP_DISTRICTS.some(function (d) { return d.key === state.areaFilter; });
+          if (!isMapDistrict) {
+            state.areaFilter = "all";
+          }
         }
 
         function makeAreaPill(value, label) {
@@ -2095,6 +2963,7 @@
           btn.addEventListener("click", function () {
             state.areaFilter = value;
             renderAreaFilters();
+            renderDistrictMap();
             renderFeed();
           });
           return btn;
@@ -2172,6 +3041,12 @@
         var copy = getCopy();
         var article = document.createElement("article");
         article.className = "card" + (isItemSaved(item.id) ? " is-saved" : "");
+
+        var art = document.createElement("div");
+        art.className = "card-art";
+        art.setAttribute("aria-hidden", "true");
+        art.appendChild(buildDistrictArtSvg(item.area));
+        article.appendChild(art);
 
         var top = document.createElement("div");
         top.className = "card-top";
@@ -2294,10 +3169,22 @@
           return;
         }
 
+        var q = String(state.searchQuery || "").trim().toLowerCase();
         var visible = state.items.filter(function (it) {
           var catOk = state.filter === "all" || it.category === state.filter;
-          var areaOk = state.areaFilter === "all" || it.area === state.areaFilter;
-          return catOk && areaOk;
+          var areaOk = state.areaFilter === "all" || it.area === state.areaFilter || resolveCanonicalArea(it.area) === state.areaFilter;
+          if (!catOk || !areaOk) return false;
+          if (!q) return true;
+          var blob = [
+            it.title || "",
+            it.area || "",
+            it.whyWorthVisiting || "",
+            it.description || "",
+            it.timing || "",
+            it.badge || "",
+            Array.isArray(it.chips) ? it.chips.join(" ") : ""
+          ].join(" ").toLowerCase();
+          return blob.indexOf(q) !== -1;
         });
 
         if (visible.length === 0) {
@@ -2315,6 +3202,14 @@
           var label = (group[0] && group[0].categoryLabel) || copy.filters[secKey] || secKey;
           feed.appendChild(buildCarouselSection(label, group));
         });
+      }
+
+      function syncBodySheetLock() {
+        var anyOpen =
+          !document.getElementById("readerSheet").hidden ||
+          !document.getElementById("shortlistSheet").hidden ||
+          !document.getElementById("conciergeSheet").hidden;
+        document.body.classList.toggle("sheet-open", anyOpen);
       }
 
       /* Editorial Reader Sheet */
@@ -2336,6 +3231,12 @@
         timingEl.className = "timing-pill" + tone;
         timingEl.textContent = item.timing || item.badge || "";
         timingEl.hidden = !timingEl.textContent;
+
+        var artSlot = document.getElementById("readerArtSlot");
+        if (artSlot) {
+          artSlot.textContent = "";
+          artSlot.appendChild(buildDistrictArtSvg(item.area));
+        }
 
         document.getElementById("readerTitle").textContent = item.title || "";
         document.getElementById("readerReasonLabel").textContent = item.category === "tips" ? copy.tipLabel : copy.whyLabel;
@@ -2364,7 +3265,7 @@
         populateReaderSheet(item);
         var sheet = document.getElementById("readerSheet");
         sheet.hidden = false;
-        document.body.classList.add("sheet-open");
+        syncBodySheetLock();
         requestAnimationFrame(function () {
           sheet.classList.add("open");
         });
@@ -2377,9 +3278,7 @@
         sheet.classList.remove("open");
         sheet.hidden = true;
         state.activeItem = null;
-        if (document.getElementById("shortlistSheet").hidden) {
-          document.body.classList.remove("sheet-open");
-        }
+        syncBodySheetLock();
         if (state.lastFocusEl && typeof state.lastFocusEl.focus === "function") {
           state.lastFocusEl.focus();
         }
@@ -2475,7 +3374,7 @@
         renderShortlistSheetBody();
         var sheet = document.getElementById("shortlistSheet");
         sheet.hidden = false;
-        document.body.classList.add("sheet-open");
+        syncBodySheetLock();
         requestAnimationFrame(function () {
           sheet.classList.add("open");
         });
@@ -2487,11 +3386,173 @@
         if (sheet.hidden) return;
         sheet.classList.remove("open");
         sheet.hidden = true;
-        if (document.getElementById("readerSheet").hidden) {
-          document.body.classList.remove("sheet-open");
-        }
+        syncBodySheetLock();
         if (state.lastFocusEl && typeof state.lastFocusEl.focus === "function") {
           state.lastFocusEl.focus();
+        }
+      }
+
+      /* Interactive AI Concierge Drawer */
+      function renderConciergeQuickPrompts() {
+        var wrap = document.getElementById("conciergeQuickPrompts");
+        if (!wrap) return;
+        wrap.textContent = "";
+        var copy = getCopy();
+        var prompts = Array.isArray(copy.aiPrompts) ? copy.aiPrompts : [];
+        prompts.forEach(function (promptText) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-prompt-btn";
+          btn.textContent = promptText;
+          btn.addEventListener("click", function () {
+            submitConciergeQuestion(promptText);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function findLiveItemByRec(rec) {
+        if (!rec) return null;
+        for (var i = 0; i < state.items.length; i++) {
+          if (rec.id && state.items[i].id === rec.id) return state.items[i];
+        }
+        var lower = String(rec.title || "").toLowerCase();
+        if (!lower) return null;
+        for (var j = 0; j < state.items.length; j++) {
+          if (String(state.items[j].title || "").toLowerCase() === lower) return state.items[j];
+        }
+        return null;
+      }
+
+      function renderConciergeThread() {
+        var thread = document.getElementById("conciergeThread");
+        if (!thread) return;
+        thread.textContent = "";
+        var copy = getCopy();
+
+        if (state.chatMessages.length === 0) {
+          var welcome = document.createElement("div");
+          welcome.className = "chat-bubble chat-bubble-ai";
+          welcome.textContent = copy.aiWelcome;
+          thread.appendChild(welcome);
+          return;
+        }
+
+        state.chatMessages.forEach(function (msg) {
+          var bubble = document.createElement("div");
+          bubble.className = "chat-bubble " + (msg.role === "user" ? "chat-bubble-user" : "chat-bubble-ai");
+
+          var txt = document.createElement("div");
+          txt.textContent = msg.text || "";
+          bubble.appendChild(txt);
+
+          if (msg.role === "ai" && Array.isArray(msg.recommendations) && msg.recommendations.length > 0) {
+            var recsRow = document.createElement("div");
+            recsRow.className = "chat-recs";
+            msg.recommendations.forEach(function (rec) {
+              var pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "chat-rec-pill";
+              pill.textContent = rec.title + (rec.area ? " \u2022 " + rec.area : "");
+              pill.addEventListener("click", function () {
+                var live = findLiveItemByRec(rec);
+                closeConciergeSheet();
+                if (live) {
+                  openReaderSheet(live, document.getElementById("askConciergeBtn"));
+                }
+              });
+              recsRow.appendChild(pill);
+            });
+            bubble.appendChild(recsRow);
+          }
+
+          thread.appendChild(bubble);
+        });
+
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      function openConciergeSheet() {
+        state.lastFocusEl = document.activeElement;
+        renderConciergeQuickPrompts();
+        renderConciergeThread();
+        var sheet = document.getElementById("conciergeSheet");
+        sheet.hidden = false;
+        syncBodySheetLock();
+        requestAnimationFrame(function () {
+          sheet.classList.add("open");
+        });
+        document.getElementById("conciergeInput").focus();
+      }
+
+      function closeConciergeSheet() {
+        var sheet = document.getElementById("conciergeSheet");
+        if (sheet.hidden) return;
+        sheet.classList.remove("open");
+        sheet.hidden = true;
+        syncBodySheetLock();
+        if (state.lastFocusEl && typeof state.lastFocusEl.focus === "function") {
+          state.lastFocusEl.focus();
+        }
+      }
+
+      async function submitConciergeQuestion(rawText) {
+        var question = String(rawText || "").trim().slice(0, 280);
+        if (!question || state.chatBusy) return;
+
+        var copy = getCopy();
+        var inputEl = document.getElementById("conciergeInput");
+        var sendBtn = document.getElementById("conciergeSendBtn");
+        var handoff = document.getElementById("conciergeHandoffLink");
+
+        state.chatBusy = true;
+        state.lastQuestion = question;
+        if (inputEl) inputEl.value = "";
+        if (sendBtn) sendBtn.disabled = true;
+
+        state.chatMessages.push({ role: "user", text: question });
+        var pendingIdx = state.chatMessages.push({ role: "ai", text: copy.aiThinking, recommendations: [] }) - 1;
+        renderConciergeThread();
+
+        try {
+          var res = await fetch("/api/concierge", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              question: question,
+              lang: state.lang,
+              hotel: state.hotelPretty
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data || !data.answer) {
+            throw new Error("Assistant unavailable");
+          }
+          state.chatMessages[pendingIdx] = {
+            role: "ai",
+            text: data.answer,
+            recommendations: Array.isArray(data.recommendations) ? data.recommendations : []
+          };
+          if (handoff) {
+            if (typeof data.whatsappUrl === "string" && data.whatsappUrl.indexOf("https://wa.me/") === 0) {
+              handoff.href = data.whatsappUrl;
+            } else {
+              handoff.href = buildWhatsappUrl(copy.waPrefill + " (" + question + ")");
+            }
+          }
+        } catch (_err) {
+          state.chatMessages[pendingIdx] = {
+            role: "ai",
+            text: copy.aiErrorFallback,
+            recommendations: []
+          };
+          if (handoff) {
+            handoff.href = buildWhatsappUrl(copy.waPrefill + " (" + question + ")");
+          }
+        } finally {
+          state.chatBusy = false;
+          if (sendBtn) sendBtn.disabled = false;
+          renderConciergeThread();
         }
       }
 
@@ -2534,6 +3595,7 @@
           renderTodaySpread();
           renderTravelNote();
           renderAreaFilters();
+          renderDistrictMap();
           renderFeed();
           if (silent && changed) {
             showSyncFlash();
@@ -2544,6 +3606,7 @@
             renderTodaySpread();
             renderTravelNote();
             renderAreaFilters();
+            renderDistrictMap();
             renderFeed();
           }
         } finally {
@@ -2597,6 +3660,31 @@
         });
       }
 
+      var searchInputEl = document.getElementById("searchInput");
+      var searchClearEl = document.getElementById("searchClearBtn");
+      searchInputEl.addEventListener("input", function () {
+        state.searchQuery = searchInputEl.value || "";
+        searchClearEl.hidden = !state.searchQuery;
+        renderFeed();
+      });
+      searchClearEl.addEventListener("click", function () {
+        searchInputEl.value = "";
+        state.searchQuery = "";
+        searchClearEl.hidden = true;
+        renderFeed();
+        searchInputEl.focus();
+      });
+
+      document.getElementById("askConciergeBtn").addEventListener("click", openConciergeSheet);
+      document.getElementById("conciergeClose").addEventListener("click", closeConciergeSheet);
+      document.getElementById("conciergeSheet").addEventListener("click", function (ev) {
+        if (ev.target === ev.currentTarget) closeConciergeSheet();
+      });
+      document.getElementById("conciergeForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        submitConciergeQuestion(document.getElementById("conciergeInput").value);
+      });
+
       document.getElementById("shortlistBtn").addEventListener("click", openShortlistSheet);
       document.getElementById("readerClose").addEventListener("click", closeReaderSheet);
       document.getElementById("shortlistClose").addEventListener("click", closeShortlistSheet);
@@ -2615,6 +3703,7 @@
         if (ev.key === "Escape") {
           closeReaderSheet();
           closeShortlistSheet();
+          closeConciergeSheet();
         }
       });
 
@@ -2634,6 +3723,8 @@
         }
       }, AUTO_REFRESH_MS);
 
+      setInterval(updateDubaiClock, 30000);
+
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(function () {});
       }
@@ -2641,6 +3732,7 @@
       parseHotelPersonalization();
       state.shortlist = loadShortlist();
       state.lang = detectInitialLang();
+      updateDubaiClock();
       loadGuide({ silent: false });
     })();
   </script>
