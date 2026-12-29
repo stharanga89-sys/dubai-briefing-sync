@@ -280,7 +280,7 @@ test("Empty or fully expired KV never falls back to stale static samples and ren
   assert.match(postErr.error, /no fresh, guest-useful items/i);
 });
 
-test("Redesigned index.html enforces Sunlit Resort Minimalism palette, editorial spread, 2-row filters, horizontal carousels, reader/shortlist sheets, and zero jargon", () => {
+test("Redesigned index.html enforces Raffles Editorial Magazine palette, centered masthead, editorial spread, 2-row filters, asymmetric magazine grid, reader/shortlist sheets, and zero jargon", () => {
   const htmlPath = path.join(__dirname, "..", "public", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
 
@@ -291,13 +291,16 @@ test("Redesigned index.html enforces Sunlit Resort Minimalism palette, editorial
   assert.ok(html.includes("#B8965A"), "Raffles Champagne Gold #B8965A accent required");
   assert.ok(html.includes("Asia/Dubai"), "Live Asia/Dubai date required");
 
-  // Two-card Today in Dubai spread, stacked Category + Neighborhood filters, and horizontal carousels
-  assert.ok(html.includes('id="todaySpread"'), "Two-card Today in Dubai spread required");
+  // Asymmetric Today in Dubai spread, stacked Category + Neighborhood filters, and asymmetric 2-column magazine grid (no carousels)
+  assert.ok(html.includes('id="todaySpread"'), "Today in Dubai editorial spread required");
   for (const label of ["All", "Today &amp; Tonight", "Dining &amp; Beach", "Culture", "Practical Tips"]) {
     assert.ok(html.includes(label), `Missing category pill '${label}'`);
   }
   assert.ok(html.includes('id="areaFilterRow"'), "Second stacked Neighborhood filter row required");
-  assert.ok(html.includes("scroll-snap-type: x mandatory"), "Horizontal snap-scroll carousels required");
+  assert.ok(html.includes(".magazine-grid"), "Asymmetric editorial magazine grid required");
+  assert.ok(html.includes("grid-template-columns: repeat(12"), "12-column asymmetric magazine grid layout required");
+  assert.ok(html.includes("card-discover"), "Understated uppercase DISCOVER editorial cue required");
+  assert.ok(!html.includes("scroll-snap-type: x mandatory"), "Horizontal snap-scroll carousels must be removed");
 
   // Pure editorial cards + slide-up Reader Sheet + Header Shortlist + Floating Concierge Bar
   assert.ok(html.includes('id="readerSheet"'), "Slide-up Editorial Reader Sheet required");

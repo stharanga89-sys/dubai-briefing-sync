@@ -348,7 +348,7 @@ test("Guest index.html inline script parses cleanly and includes 5-language swit
   assert.ok(html.includes("If-None-Match"), "Missing conditional ETag silent auto-refresh");
   assert.ok(html.includes("visibilitychange"), "Missing tab-focus live refresh hook");
   assert.ok(!html.includes("innerHTML"), "index.html must never use innerHTML");
-  for (const key of ["shortlistBtn:", "saveToShortlist:", "askAboutThis:", "sendShortlistWa:", "allAreas:", "askConciergeBtn:", "searchPlaceholder:", "mapToggle:", "aiTitle:"]) {
+  for (const key of ["shortlistBtn:", "saveToShortlist:", "askAboutThis:", "sendShortlistWa:", "allAreas:", "askConciergeBtn:", "searchPlaceholder:", "mapToggle:", "aiTitle:", "discoverCta:"]) {
     const matches = html.split(key).length - 1;
     assert.equal(matches, 5, `Expected '${key}' localized across all 5 languages, found ${matches}`);
   }
