@@ -440,6 +440,8 @@
       display: flex;
       flex-wrap: nowrap;
       gap: 8px;
+      padding-inline-end: 14px;
+      scroll-padding-inline: 12px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -1459,17 +1461,32 @@
     }
 
     .chat-rec-pill {
-      padding: 6px 11px;
-      border-radius: 999px;
+      padding: 7px 12px;
+      border-radius: 14px;
       border: 1px solid rgba(20, 66, 54, 0.35);
       background: var(--surface);
       color: var(--emerald-ink);
-      font: 600 12px/1.2 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      font: 600 12px/1.35 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+      text-align: start;
       cursor: pointer;
     }
 
     .chat-rec-pill:hover {
       background: var(--emerald-soft);
+    }
+
+    /* Keep mixed-direction fallback copy punctuation natural in Arabic RTL */
+    .travel-note-title,
+    .travel-note-copy,
+    .travel-note-tip,
+    .spread-title,
+    .spread-copy,
+    .card-title,
+    .card-copy,
+    .sheet-title,
+    .sheet-copy,
+    .chat-bubble {
+      unicode-bidi: plaintext;
     }
 
     .chat-form {
@@ -2832,6 +2849,18 @@
             "aria-pressed": isSelected ? "true" : "false",
             "aria-label": d.key + " (" + count + ")"
           });
+
+          var hitTop = Math.min(d.y - 14, d.labelY - 14);
+          var hitBottom = Math.max(d.y + 14, d.labelY + 10);
+          g.appendChild(svgEl("rect", {
+            class: "pin-hit",
+            x: d.x - 48,
+            y: hitTop,
+            width: 96,
+            height: hitBottom - hitTop,
+            rx: 10,
+            fill: "transparent"
+          }));
 
           if (isSelected) {
             g.appendChild(svgEl("circle", {
