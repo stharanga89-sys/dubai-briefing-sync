@@ -7,7 +7,7 @@ export const NYE_CUTOFF_DUBAI_ISO = "2026-12-31";
 export const EVERGREEN_FALLBACK_CARD = Object.freeze({
   title: "Ask Your Concierge Desk for Today's Private Recommendations",
   subtitle:
-    "Our concierge team is standing by with tailored dining reservations, sunset beach clubs, private chauffeurs, and same-day invitations across Dubai."
+    "With gracious service that anticipates your every need, our concierge team is standing by for handpicked gastronomy, art & culture, sunlit retreats, and private chauffeurs across Dubai."
 });
 
 export const GUEST_CATEGORY_LABELS = Object.freeze({

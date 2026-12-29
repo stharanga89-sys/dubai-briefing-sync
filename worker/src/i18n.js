@@ -71,7 +71,7 @@ export const LOCALE_STRINGS = Object.freeze({
     evergreenFallback: Object.freeze({
       title: "Ask Your Concierge Desk for Today's Private Recommendations",
       subtitle:
-        "Our concierge team is standing by with tailored dining reservations, sunset beach clubs, private chauffeurs, and same-day invitations across Dubai."
+        "With gracious service that anticipates your every need, our concierge team is standing by for handpicked gastronomy, art & culture, sunlit retreats, and private chauffeurs across Dubai."
     })
   }),
   ar: Object.freeze({
@@ -86,7 +86,7 @@ export const LOCALE_STRINGS = Object.freeze({
     evergreenFallback: Object.freeze({
       title: "تواصل مع مكتب الكونسيرج لتوصيات اليوم الخاصة",
       subtitle:
-        "فريق الكونسيرج جاهز لترتيب حجوزات المطاعم الفاخرة، نوادي الشاطئ، السيارات الخاصة مع سائق، والدعوات الحصرية اليوم في دبي."
+        "بخدمة راقية تستبق كل احتياجاتكم، يقف فريق الكونسيرج على أتم الاستعداد لترتيب فن الطهي الرفيع، الفن والثقافة، الملاذات المشمسة، والسيارات الخاصة مع سائق في دبي."
     })
   }),
   ru: Object.freeze({
@@ -101,7 +101,7 @@ export const LOCALE_STRINGS = Object.freeze({
     evergreenFallback: Object.freeze({
       title: "Обратитесь к консьержу за персональными рекомендациями на сегодня",
       subtitle:
-        "Наша команда консьержей готова организовать для вас бронирование ресторанов, пляжных клубов, персонального трансфера и закрытых мероприятий в Дубае."
+        "С чутким сервисом, предвосхищающим каждое желание, наша команда консьержей организует избранную гастрономию, искусство и культуру, солнечные курорты и персональный трансфер в Дубае."
     })
   }),
   fr: Object.freeze({
@@ -116,7 +116,7 @@ export const LOCALE_STRINGS = Object.freeze({
     evergreenFallback: Object.freeze({
       title: "Sollicitez votre conciergerie pour nos recommandations privées du jour",
       subtitle:
-        "Notre équipe de conciergerie se tient à votre disposition pour vos réservations gastronomiques, plages privées, chauffeurs dédiés et invitations du jour à Dubaï."
+        "Avec un service attentionné qui anticipe chacun de vos désirs, notre conciergerie orchestre gastronomie choisie, art et culture, retraites ensoleillées et chauffeurs privés à Dubaï."
     })
   }),
   zh: Object.freeze({
@@ -131,7 +131,7 @@ export const LOCALE_STRINGS = Object.freeze({
     evergreenFallback: Object.freeze({
       title: "欢迎咨询礼宾部获取今日专属私享推荐",
       subtitle:
-        "我们的礼宾团队随时为您安排迪拜精致餐厅预订、日落海滩俱乐部、专车接送及当日特别活动。"
+        "以悉心周到、洞见未言的礼宾服务，我们的团队随时为您安排迪拜甄选美食、艺术与文化、阳光隐逸之境与私人专车接送。"
     })
   })
 });

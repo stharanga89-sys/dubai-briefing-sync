@@ -278,10 +278,10 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
 <body>
   <main class="wrap">
     <header class="hero">
-      <div class="eyebrow">Dubai Hospitality Partner Kit</div>
+      <div class="eyebrow">Places of Authentic Culture &bull; Hospitality Partner Kit</div>
       <h1>Share Your Live Dubai Concierge Guide</h1>
       <p class="subtitle">
-        Personalize your hotel name and signature brand color below, then copy a ready-made pre-arrival email block or website button for your guests in one click.
+        Personalize your hotel name and signature brand color below, then copy a ready-made pre-arrival email block or website button featuring handpicked gastronomy, art &amp; culture, sunlit retreats, and gracious local guidance.
       </p>
     </header>
 
@@ -334,16 +334,16 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
     <section class="card" aria-labelledby="email-heading">
       <h2 id="email-heading">2. Pre-Arrival Email Block</h2>
       <p class="card-lead">
-        Designed for Gmail, Outlook, and Apple Mail. Paste directly into your pre-arrival welcome email template so guests arrive informed on Dubai dining, transfers, and local highlights.
+        Designed for Gmail, Outlook, and Apple Mail. Paste directly into your pre-arrival welcome email template so guests arrive informed on Dubai gastronomy, art &amp; culture, sunlit retreats, and gracious local guidance.
       </p>
 
       <div class="preview-shell">
         <div class="preview-caption">Live Email Preview</div>
         <div id="emailPreviewCard" class="email-card-preview">
-          <div id="previewKicker" class="email-kicker">COMPLIMENTARY GUEST SERVICE</div>
+          <div id="previewKicker" class="email-kicker">PLACES OF AUTHENTIC CULTURE</div>
           <div id="previewHeading" class="email-heading">Your Live Dubai Concierge Guide</div>
           <p id="previewCopy" class="email-copy">
-            Ahead of your arrival in Dubai, explore our daily verified concierge briefing featuring airport transfer updates, Michelin dining picks, and curated city highlights.
+            Ahead of your arrival in Dubai, discover handpicked gastronomy, art &amp; culture, sunlit retreats, and gracious local guidance crafted for the curious traveller.
           </p>
           <a id="previewEmailCta" class="email-cta" href="https://dubai-guest-guide.stharanga89.workers.dev/" target="_blank" rel="noopener noreferrer">Open Live Concierge Guide</a>
           <div id="previewFoot" class="email-foot">Updated every morning at 07:00 Dubai time &bull; Opens cleanly on mobile</div>
@@ -422,50 +422,50 @@ export const PARTNER_KIT_HTML = `<!DOCTYPE html>
         en: {
           dir: "ltr",
           defaultLabel: "Live Concierge Guide",
-          kicker: "COMPLIMENTARY GUEST SERVICE",
+          kicker: "PLACES OF AUTHENTIC CULTURE",
           heading: "Your Live Dubai Concierge Guide",
-          introGeneric: "Ahead of your arrival in Dubai, explore our daily verified concierge briefing featuring airport transfer updates, Michelin dining picks, and curated city highlights.",
-          introHotel: function (h) { return "Ahead of your stay at " + h + ", explore our daily verified Dubai concierge briefing featuring airport transfer updates, Michelin dining picks, and curated city highlights."; },
+          introGeneric: "Ahead of your arrival in Dubai, discover handpicked gastronomy, art & culture, sunlit retreats, and gracious local guidance crafted for the curious traveller.",
+          introHotel: function (h) { return "Ahead of your stay at " + h + ", discover handpicked gastronomy, art & culture, sunlit retreats, and gracious local guidance crafted for the curious traveller."; },
           ctaPrefix: "Open ",
           foot: "Updated every morning at 07:00 Dubai time • Opens cleanly on mobile"
         },
         ar: {
           dir: "rtl",
           defaultLabel: "دليل الكونسيرج المباشر",
-          kicker: "خدمة ضيافة مجانية للضيوف",
+          kicker: "أماكن الثقافة الأصيلة",
           heading: "دليلك المباشر من الكونسيرج في دبي",
-          introGeneric: "قبل وصولك إلى دبي، استكشف دليل الكونسيرج اليومي المحدّث الذي يضم أبرز المطاعم الفاخرة، نوادي الشاطئ، الفعاليات الثقافية، وإرشادات التنقل.",
-          introHotel: function (h) { return "قبل إقامتك في " + h + "، استكشف دليل الكونسيرج اليومي المحدّث لدبي مع أبرز المطاعم الفاخرة، نوادي الشاطئ، الفعاليات الثقافية، وإرشادات التنقل."; },
+          introGeneric: "قبل وصولك إلى دبي، اكتشف فن الطهي المختار بعناية، الفن والثقافة، الملاذات المشمسة، وإرشادات محلية راقية صُممت للمسافر الشغوف بالاستكشاف.",
+          introHotel: function (h) { return "قبل إقامتك في " + h + "، اكتشف فن الطهي المختار بعناية، الفن والثقافة، الملاذات المشمسة، وإرشادات محلية راقية صُممت للمسافر الشغوف بالاستكشاف."; },
           ctaPrefix: "افتح ",
           foot: "يتم التحديث يومياً الساعة 07:00 صباحاً بتوقيت دبي • يعمل بسلاسة على الجوال"
         },
         ru: {
           dir: "ltr",
           defaultLabel: "Гид консьержа",
-          kicker: "КОМПЛИМЕНТАРНЫЙ СЕРВИС ДЛЯ ГОСТЕЙ",
+          kicker: "МЕСТА ПОДЛИННОЙ КУЛЬТУРЫ",
           heading: "Ваш актуальный консьерж-гид по Дубаю",
-          introGeneric: "Перед прибытием в Дубай ознакомьтесь с нашим ежедневным гидом: лучшие рестораны, пляжные клубы, культурные события и советы по трансферу.",
-          introHotel: function (h) { return "В преддверии вашего отдыха в " + h + " ознакомьтесь с ежедневным консьерж-гидом по Дубаю: лучшие рестораны, пляжные клубы и советы по трансферу."; },
+          introGeneric: "Перед прибытием в Дубай откройте избранную гастрономию, искусство и культуру, солнечные курорты и чуткие местные рекомендации для любознательного путешественника.",
+          introHotel: function (h) { return "В преддверии отдыха в " + h + " откройте избранную гастрономию, искусство и культуру, солнечные курорты и чуткие местные рекомендации по Дубаю."; },
           ctaPrefix: "Открыть ",
           foot: "Обновляется ежедневно в 07:00 по времени Дубая • Удобно на смартфоне"
         },
         fr: {
           dir: "ltr",
           defaultLabel: "Guide Conciergerie",
-          kicker: "SERVICE OFFERT À NOS HÔTES",
+          kicker: "LIEUX DE CULTURE AUTHENTIQUE",
           heading: "Votre guide conciergerie en direct à Dubaï",
-          introGeneric: "Avant votre arrivée à Dubaï, découvrez notre sélection quotidienne vérifiée : tables gastronomiques, plages privées, culture et conseils de déplacement.",
-          introHotel: function (h) { return "Avant votre séjour à " + h + ", découvrez notre guide conciergerie quotidien à Dubaï : tables gastronomiques, plages privées, culture et conseils pratiques."; },
+          introGeneric: "Avant votre arrivée à Dubaï, découvrez notre gastronomie choisie, l'art et la culture, nos retraites ensoleillées et nos conseils locaux attentifs pour le voyageur curieux.",
+          introHotel: function (h) { return "Avant votre séjour à " + h + ", découvrez gastronomie choisie, art et culture, retraites ensoleillées et conseils locaux attentifs pensés pour le voyageur curieux."; },
           ctaPrefix: "Ouvrir ",
           foot: "Mis à jour chaque matin à 07h00 heure de Dubaï • Lecture fluide sur mobile"
         },
         zh: {
           dir: "ltr",
           defaultLabel: "礼宾实时指南",
-          kicker: "尊享宾客礼遇服务",
+          kicker: "纯正文化之地",
           heading: "您的迪拜礼宾实时指南",
-          introGeneric: "在抵达迪拜前，浏览我们每日精选的礼宾指南，涵盖米其林美食、日落海滩俱乐部、艺术文化活动及机场出行贴士。",
-          introHotel: function (h) { return "在您下榻 " + h + " 之前，欢迎浏览每日精选迪拜礼宾指南，涵盖精致餐饮、海滩俱乐部、文化体验与实用出行建议。"; },
+          introGeneric: "在抵达迪拜前，探索甄选精致美食、艺术与文化、阳光隐逸之境与优雅当地礼宾指引，专为热衷探索的旅者匠心呈献。",
+          introHotel: function (h) { return "在您下榻 " + h + " 之前，欢迎探索甄选精致美食、艺术与文化、阳光隐逸之境与专为热衷探索的旅者呈献的迪拜礼宾指引。"; },
           ctaPrefix: "打开",
           foot: "每日迪拜时间 07:00 更新 • 完美适配手机浏览"
         }

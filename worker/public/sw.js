@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dubai-guest-guide-v13';
+const CACHE_NAME = 'dubai-guest-guide-v14';
 const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/apple-touch-icon.png'];
 const BYPASS_PREFIXES = ['/api/', '/data/', '/healthz', '/readyz', '/embed.js', '/partner-kit'];
 
