@@ -963,7 +963,27 @@
       content: "";
       position: absolute;
       inset: 7px;
-      border: 1px solid rgba(184, 150, 90, 0.34);
+      border: 1px solid rgba(184, 150, 90, 0.36);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-art-caption {
+      position: absolute;
+      top: 14px;
+      inset-inline-start: 16px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #7D6438;
+      background: rgba(250, 248, 244, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 2px 7px;
+      border-radius: 2px;
+      line-height: 1.35;
       pointer-events: none;
     }
 
@@ -2807,7 +2827,7 @@
           var sArt = document.createElement("div");
           sArt.className = "card-art";
           sArt.setAttribute("aria-hidden", "true");
-          sArt.appendChild(buildDistrictArtSvg(spotlightItem.area));
+          mountArtPlate(sArt, buildDistrictArtSvg(spotlightItem.area), getDistrictPlateCaption(spotlightItem.area));
           spotCard.appendChild(sArt);
 
           var sBody = document.createElement("div");
@@ -2862,7 +2882,7 @@
         var wArt = document.createElement("div");
         wArt.className = "card-art";
         wArt.setAttribute("aria-hidden", "true");
-        wArt.appendChild(buildWeatherArtSvg());
+        mountArtPlate(wArt, buildWeatherArtSvg(), "DUBAI HORIZON");
         weatherCard.appendChild(wArt);
 
         var wBody = document.createElement("div");
@@ -2995,16 +3015,31 @@
         defs.appendChild(rg);
       }
 
-      function appendPlateCaption(svg, text, darkBg) {
-        svg.appendChild(svgEl("text", {
-          x: 16,
-          y: 22,
-          fill: darkBg ? "#E4CFA2" : "#7D6438",
-          "font-size": 7.5,
-          "font-weight": 700,
-          "letter-spacing": "0.22em",
-          opacity: "0.86"
-        }, text));
+      var DISTRICT_CAPTIONS = {
+        "Downtown Dubai": "DOWNTOWN DUBAI",
+        "DIFC": "DIFC",
+        "Palm Jumeirah": "PALM JUMEIRAH",
+        "Jumeirah": "JUMEIRAH COAST",
+        "JBR & Bluewaters": "JBR & BLUEWATERS",
+        "Za'abeel & Oud Metha": "ZA'ABEEL",
+        "Dubai Creek": "DUBAI CREEK",
+        "Dubai": "DUBAI"
+      };
+
+      function getDistrictPlateCaption(areaText) {
+        var district = resolveCanonicalArea(areaText);
+        return DISTRICT_CAPTIONS[district] || "DUBAI";
+      }
+
+      function mountArtPlate(container, svgNode, captionText) {
+        container.textContent = "";
+        container.appendChild(svgNode);
+        if (captionText) {
+          var cap = document.createElement("span");
+          cap.className = "card-art-caption";
+          cap.textContent = captionText;
+          container.appendChild(cap);
+        }
       }
 
       function resolveCanonicalArea(areaText) {
@@ -3048,12 +3083,12 @@
         // Golden-hour Arabian sky wash
         svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 360, height: 112, fill: "url(#wsky_" + gid + ")" }));
         // Radiant sun halo & brass disc
-        svg.appendChild(svgEl("circle", { cx: 256, cy: 40, r: 46, fill: "url(#wsun_" + gid + ")" }));
-        svg.appendChild(svgEl("circle", { cx: 256, cy: 40, r: 16, fill: "#D4B475", opacity: "0.75" }));
-        svg.appendChild(svgEl("circle", { cx: 256, cy: 40, r: 22, fill: "none", stroke: "#B8965A", "stroke-width": 0.75, opacity: "0.45" }));
+        svg.appendChild(svgEl("circle", { cx: 256, cy: 42, r: 46, fill: "url(#wsun_" + gid + ")" }));
+        svg.appendChild(svgEl("circle", { cx: 256, cy: 42, r: 16, fill: "#D4B475", opacity: "0.75" }));
+        svg.appendChild(svgEl("circle", { cx: 256, cy: 42, r: 22, fill: "none", stroke: "#B8965A", "stroke-width": 0.75, opacity: "0.45" }));
         // Soft coastal breeze ribbons
-        svg.appendChild(svgEl("path", { d: "M34 38 Q92 28 156 38 T242 36", fill: "none", stroke: "#FFFFFF", "stroke-width": 1.2, opacity: "0.55" }));
-        svg.appendChild(svgEl("path", { d: "M58 52 Q122 44 190 52", fill: "none", stroke: "#B8965A", "stroke-width": 0.85, opacity: "0.35" }));
+        svg.appendChild(svgEl("path", { d: "M34 40 Q92 30 156 40 T242 38", fill: "none", stroke: "#FFFFFF", "stroke-width": 1.2, opacity: "0.55" }));
+        svg.appendChild(svgEl("path", { d: "M58 54 Q122 46 190 54", fill: "none", stroke: "#B8965A", "stroke-width": 0.85, opacity: "0.35" }));
         // Layered desert dunes & calm Gulf sea
         svg.appendChild(svgEl("path", { d: "M0 78 Q88 60 184 74 T360 66 L360 112 L0 112 Z", fill: "#E3DAC7" }));
         svg.appendChild(svgEl("path", { d: "M0 86 Q116 74 228 84 T360 78 L360 112 L0 112 Z", fill: "url(#wsea_" + gid + ")" }));
@@ -3061,7 +3096,6 @@
         svg.appendChild(svgEl("line", { x1: 230, y1: 91, x2: 282, y2: 91, stroke: "#B8965A", "stroke-width": 1.2, opacity: "0.65" }));
         svg.appendChild(svgEl("line", { x1: 240, y1: 97, x2: 272, y2: 97, stroke: "#B8965A", "stroke-width": 1, opacity: "0.45" }));
         svg.appendChild(svgEl("line", { x1: 248, y1: 103, x2: 264, y2: 103, stroke: "#B8965A", "stroke-width": 0.85, opacity: "0.35" }));
-        appendPlateCaption(svg, "DUBAI HORIZON", false);
         return svg;
       }
 
@@ -3076,14 +3110,14 @@
         var defs = svgEl("defs");
 
         var palettes = {
-          "Downtown Dubai":   { top: "#E6DEC9", mid: "#F5F0E4", bot: "#E9E1CF", sunX: 286, sunY: 32, caption: "DOWNTOWN DUBAI" },
-          "DIFC":             { top: "#E3DCCB", mid: "#F4EFE4", bot: "#E8E0D0", sunX: 294, sunY: 30, caption: "DIFC" },
-          "Palm Jumeirah":    { top: "#E2EAEF", mid: "#F4F1EA", bot: "#DFE8EE", sunX: 282, sunY: 30, caption: "PALM JUMEIRAH" },
-          "Jumeirah":         { top: "#E1E9F0", mid: "#F4F1EA", bot: "#DDE6EE", sunX: 286, sunY: 30, caption: "JUMEIRAH COAST" },
-          "JBR & Bluewaters": { top: "#E7DFCD", mid: "#F5F0E5", bot: "#E4EBF0", sunX: 288, sunY: 32, caption: "JBR & BLUEWATERS" },
-          "Za'abeel & Oud Metha": { top: "#E7DFCC", mid: "#F6F1E6", bot: "#EAE2D0", sunX: 290, sunY: 30, caption: "ZA'ABEEL" },
-          "Dubai Creek":      { top: "#E9DEC7", mid: "#F5EFE1", bot: "#E5DBC5", sunX: 284, sunY: 30, caption: "DUBAI CREEK" },
-          "Dubai":            { top: "#E7DFCC", mid: "#F5F1E7", bot: "#E8E0CE", sunX: 288, sunY: 32, caption: "DUBAI" }
+          "Downtown Dubai":   { top: "#E6DEC9", mid: "#F5F0E4", bot: "#E9E1CF", sunX: 286, sunY: 34 },
+          "DIFC":             { top: "#E3DCCB", mid: "#F4EFE4", bot: "#E8E0D0", sunX: 294, sunY: 32 },
+          "Palm Jumeirah":    { top: "#E2EAEF", mid: "#F4F1EA", bot: "#DFE8EE", sunX: 282, sunY: 32 },
+          "Jumeirah":         { top: "#E1E9F0", mid: "#F4F1EA", bot: "#DDE6EE", sunX: 286, sunY: 32 },
+          "JBR & Bluewaters": { top: "#E7DFCD", mid: "#F5F0E5", bot: "#E4EBF0", sunX: 288, sunY: 34 },
+          "Za'abeel & Oud Metha": { top: "#E7DFCC", mid: "#F6F1E6", bot: "#EAE2D0", sunX: 290, sunY: 32 },
+          "Dubai Creek":      { top: "#E9DEC7", mid: "#F5EFE1", bot: "#E5DBC5", sunX: 284, sunY: 32 },
+          "Dubai":            { top: "#E7DFCC", mid: "#F5F1E7", bot: "#E8E0CE", sunX: 288, sunY: 34 }
         };
         var p = palettes[district] || palettes.Dubai;
 
@@ -3112,10 +3146,10 @@
         svg.appendChild(svgEl("circle", { cx: p.sunX, cy: p.sunY, r: 17.5, fill: "none", stroke: "#B8965A", "stroke-width": 0.7, opacity: "0.42" }));
 
         // Subtle high atmospheric horizon wisps
-        svg.appendChild(svgEl("path", { d: "M18 42 Q88 35 162 42", fill: "none", stroke: "#FFFFFF", "stroke-width": 1, opacity: "0.5" }));
+        svg.appendChild(svgEl("path", { d: "M18 44 Q88 37 162 44", fill: "none", stroke: "#FFFFFF", "stroke-width": 1, opacity: "0.5" }));
 
         if (district === "Downtown Dubai") {
-          // Layered skyline mist + Burj Khalifa iconic spire + golden fountain arcs
+          // Layered skyline mist + Burj Khalifa iconic spire (framed cleanly inside gold mat) + golden fountain arcs
           svg.appendChild(svgEl("path", { d: "M0 84 Q96 74 180 82 T360 78 L360 112 L0 112 Z", fill: "#E5DEC9" }));
           svg.appendChild(svgEl("rect", { x: 52, y: 66, width: 15, height: 32, fill: "#D4CBB7" }));
           svg.appendChild(svgEl("rect", { x: 74, y: 56, width: 18, height: 42, fill: "#C7BDA8" }));
@@ -3123,11 +3157,11 @@
           svg.appendChild(svgEl("rect", { x: 224, y: 54, width: 19, height: 44, fill: "#C7BDA8" }));
           svg.appendChild(svgEl("rect", { x: 250, y: 64, width: 16, height: 34, fill: "#D4CBB7" }));
           // Burj Khalifa stepped spire in Heritage Navy with Champagne Gold vertical highlights
-          svg.appendChild(svgEl("polygon", { points: "178,10 182,10 185,36 189,54 194,72 200,98 160,98 166,72 171,54 175,36", fill: "#141E2B" }));
-          svg.appendChild(svgEl("line", { x1: 180, y1: 4, x2: 180, y2: 13, stroke: "#B8965A", "stroke-width": 1.6 }));
-          svg.appendChild(svgEl("line", { x1: 180, y1: 16, x2: 180, y2: 96, stroke: "#C9A96E", "stroke-width": 0.9, opacity: "0.7" }));
-          svg.appendChild(svgEl("line", { x1: 173, y1: 56, x2: 187, y2: 56, stroke: "#C9A96E", "stroke-width": 0.7, opacity: "0.55" }));
-          svg.appendChild(svgEl("line", { x1: 168, y1: 74, x2: 192, y2: 74, stroke: "#C9A96E", "stroke-width": 0.7, opacity: "0.55" }));
+          svg.appendChild(svgEl("polygon", { points: "178,20 182,20 185,43 189,59 194,75 200,98 160,98 166,75 171,59 175,43", fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 14, x2: 180, y2: 22, stroke: "#B8965A", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("line", { x1: 180, y1: 24, x2: 180, y2: 96, stroke: "#C9A96E", "stroke-width": 0.9, opacity: "0.7" }));
+          svg.appendChild(svgEl("line", { x1: 173, y1: 60, x2: 187, y2: 60, stroke: "#C9A96E", "stroke-width": 0.7, opacity: "0.55" }));
+          svg.appendChild(svgEl("line", { x1: 168, y1: 76, x2: 192, y2: 76, stroke: "#C9A96E", "stroke-width": 0.7, opacity: "0.55" }));
           // Fountain lake & arcs
           svg.appendChild(svgEl("rect", { x: 0, y: 95, width: 360, height: 17, fill: "url(#sea_" + gid + ")" }));
           svg.appendChild(svgEl("path", { d: "M118 96 Q149 68 180 96 Q211 68 242 96", fill: "none", stroke: "#B8965A", "stroke-width": 1.5, opacity: "0.85" }));
@@ -3168,10 +3202,10 @@
         } else if (district === "Jumeirah") {
           // Iconic sail silhouette + layered coastal waves + sunlit golden shimmer
           svg.appendChild(svgEl("rect", { x: 0, y: 74, width: 360, height: 38, fill: "url(#sea_" + gid + ")" }));
-          svg.appendChild(svgEl("path", { d: "M166 18 C210 34 216 64 205 84 L166 84 Z", fill: "#141E2B" }));
-          svg.appendChild(svgEl("line", { x1: 166, y1: 12, x2: 166, y2: 86, stroke: "#B8965A", "stroke-width": 2.2 }));
-          svg.appendChild(svgEl("path", { d: "M166 28 Q199 44 201 74", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.2, opacity: "0.8" }));
-          svg.appendChild(svgEl("line", { x1: 166, y1: 42, x2: 196, y2: 42, stroke: "#C9A96E", "stroke-width": 0.8, opacity: "0.6" }));
+          svg.appendChild(svgEl("path", { d: "M166 20 C210 35 216 64 205 84 L166 84 Z", fill: "#141E2B" }));
+          svg.appendChild(svgEl("line", { x1: 166, y1: 15, x2: 166, y2: 86, stroke: "#B8965A", "stroke-width": 2.2 }));
+          svg.appendChild(svgEl("path", { d: "M166 29 Q199 45 201 74", fill: "none", stroke: "#FAF8F4", "stroke-width": 1.2, opacity: "0.8" }));
+          svg.appendChild(svgEl("line", { x1: 166, y1: 43, x2: 196, y2: 43, stroke: "#C9A96E", "stroke-width": 0.8, opacity: "0.6" }));
           svg.appendChild(svgEl("line", { x1: 166, y1: 58, x2: 204, y2: 58, stroke: "#C9A96E", "stroke-width": 0.8, opacity: "0.6" }));
           svg.appendChild(svgEl("line", { x1: 166, y1: 72, x2: 206, y2: 72, stroke: "#C9A96E", "stroke-width": 0.8, opacity: "0.6" }));
           svg.appendChild(svgEl("path", { d: "M0 84 Q92 77 184 84 T360 82 L360 112 L0 112 Z", fill: "#BFD0DE", opacity: "0.65" }));
@@ -3215,9 +3249,9 @@
           svg.appendChild(svgEl("polygon", { points: "88,52 124,90 52,90", fill: "#CFC4AE" }));
           svg.appendChild(svgEl("line", { x1: 88, y1: 52, x2: 88, y2: 90, stroke: "#B8965A", "stroke-width": 0.9, opacity: "0.6" }));
           // Dubai Frame monumental gold portal
-          svg.appendChild(svgEl("rect", { x: 150, y: 18, width: 62, height: 74, rx: 1.5, fill: "none", stroke: "#B8965A", "stroke-width": 6.5 }));
-          svg.appendChild(svgEl("rect", { x: 150, y: 18, width: 62, height: 74, rx: 1.5, fill: "none", stroke: "#141E2B", "stroke-width": 1.1, opacity: "0.55" }));
-          svg.appendChild(svgEl("rect", { x: 155, y: 23, width: 52, height: 64, fill: "none", stroke: "#FAF8F4", "stroke-width": 0.7, opacity: "0.65" }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 20, width: 62, height: 72, rx: 1.5, fill: "none", stroke: "#B8965A", "stroke-width": 6.5 }));
+          svg.appendChild(svgEl("rect", { x: 150, y: 20, width: 62, height: 72, rx: 1.5, fill: "none", stroke: "#141E2B", "stroke-width": 1.1, opacity: "0.55" }));
+          svg.appendChild(svgEl("rect", { x: 155, y: 25, width: 52, height: 62, fill: "none", stroke: "#FAF8F4", "stroke-width": 0.7, opacity: "0.65" }));
           // Heritage park palms
           svg.appendChild(svgEl("circle", { cx: 254, cy: 82, r: 12, fill: "#141E2B", opacity: "0.82" }));
           svg.appendChild(svgEl("circle", { cx: 274, cy: 86, r: 9, fill: "#283B52", opacity: "0.75" }));
@@ -3244,7 +3278,6 @@
           svg.appendChild(svgEl("line", { x1: 0, y1: 96, x2: 360, y2: 96, stroke: "#B8965A", "stroke-width": 1, opacity: "0.55" }));
         }
 
-        appendPlateCaption(svg, p.caption, false);
         return svg;
       }
 
@@ -3606,7 +3639,7 @@
         var art = document.createElement("div");
         art.className = "card-art";
         art.setAttribute("aria-hidden", "true");
-        art.appendChild(buildDistrictArtSvg(item.area));
+        mountArtPlate(art, buildDistrictArtSvg(item.area), getDistrictPlateCaption(item.area));
         article.appendChild(art);
 
         var body = document.createElement("div");
@@ -3797,8 +3830,7 @@
 
         var artSlot = document.getElementById("readerArtSlot");
         if (artSlot) {
-          artSlot.textContent = "";
-          artSlot.appendChild(buildDistrictArtSvg(item.area));
+          mountArtPlate(artSlot, buildDistrictArtSvg(item.area), getDistrictPlateCaption(item.area));
         }
 
         document.getElementById("readerTitle").textContent = item.title || "";
