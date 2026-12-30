@@ -16,7 +16,7 @@ import worker, {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE = "https://dubai-guest-guide.stharanga89.workers.dev";
 
-function createFreshPayload(nowIso = "2026-12-21T07:00:00+04:00") {
+function createFreshPayload(nowIso = new Date().toISOString()) {
   return {
     meta: {
       updatedAt: nowIso,
@@ -321,7 +321,7 @@ test("POST /api/advisories persists syncHealth for /readyz without leaking opera
   assert.equal(ready.syncHealth.sourcesOk, 5);
   assert.equal(ready.syncHealth.sourcesTotal, 6);
   assert.deepEqual(ready.syncHealth.degradedSources, ["Dubai Media Office"]);
-  assert.equal(ready.syncHealth.triggerSource, "workflow_dispatch");
+  assert.equal(ready.syncHealth.triggerSource, "workflow_dispatched");
 
   // Guest /data/advisories.json does NOT leak syncMeta
   const guestRes = await worker.fetch(new Request(`${BASE}/data/advisories.json`), mock.env);
@@ -348,6 +348,10 @@ test("Guest index.html inline script parses cleanly and includes 5-language swit
   assert.ok(html.includes("If-None-Match"), "Missing conditional ETag silent auto-refresh");
   assert.ok(html.includes("visibilitychange"), "Missing tab-focus live refresh hook");
   assert.ok(!html.includes("innerHTML"), "index.html must never use innerHTML");
+  for (const key of ["shortlistBtn:", "saveToShortlist:", "askAboutThis:", "sendShortlistWa:", "allAreas:", "askConciergeBtn:", "searchPlaceholder:", "mapToggle:", "aiTitle:", "discoverCta:"]) {
+    const matches = html.split(key).length - 1;
+    assert.equal(matches, 5, `Expected '${key}' localized across all 5 languages, found ${matches}`);
+  }
 });
 
 test("computePayloadHash changes deterministically when advisory content changes", async () => {

@@ -17,6 +17,19 @@ import {
   resolveLanguage,
   translateCuratedPayload
 } from "./i18n.js";
+import {
+  askConcierge,
+  buildGroundedFallbackAnswer,
+  sanitizeGuestQuestion
+} from "./concierge_ai.js";
+import {
+  EVENT_CATALOG,
+  TRIGGER_CATALOG,
+  WEBHOOK_CATALOG,
+  formatStructuredEvent,
+  isValidObjectActionName,
+  normalizeTriggerName
+} from "./event_catalog.js";
 
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -116,8 +129,7 @@ function recordTranslationEvent(env, ctx, lang, cacheStatus, latencyMs, error, p
   else if (cacheStatus === "fallback-no-ai") t.fallbackNoAi += 1;
   t.totalLatencyMs += Math.max(0, Math.round(latencyMs || 0));
   t.nonNativeCount += 1;
-  console.log(JSON.stringify({
-    event: "translation_metric",
+  console.log(formatStructuredEvent(EVENT_CATALOG.TRANSLATION_RECORDED, {
     lang,
     cacheStatus,
     latencyMs: Math.round(latencyMs || 0),
@@ -316,7 +328,7 @@ async function fetchPublicHeadlines() {
     }
   });
   if (warnings.length > 0) {
-    console.warn(JSON.stringify({ message: "feed fetch warnings", warnings }));
+    console.warn(formatStructuredEvent(EVENT_CATALOG.FEED_WARNED, { message: "feed fetch warnings", warnings }));
   }
   return { headlines, warnings };
 }
@@ -547,7 +559,7 @@ async function refreshAdvisories(env) {
     source = baseSource;
   }
   if (!payload) {
-    console.error(JSON.stringify({ message: "refresh failed: no source payload available", warnings }));
+    console.error(formatStructuredEvent(EVENT_CATALOG.ADVISORY_REFRESH_FAILED, { message: "refresh failed: no source payload available", warnings }));
     return { updated: false, source: "none", reason: "No source payload available", warnings };
   }
   if (source === "upstream" || source === "workers-ai") {
@@ -567,7 +579,7 @@ async function refreshAdvisories(env) {
     expiresAt: ttlInfo.expiresAt,
     warnings
   };
-  console.log(JSON.stringify({ message: "advisories refresh completed", ...summary }));
+  console.log(formatStructuredEvent(EVENT_CATALOG.ADVISORY_REFRESHED, { message: "advisories refresh completed", ...summary }));
   return summary;
 }
 __name(refreshAdvisories, "refreshAdvisories");
@@ -599,7 +611,7 @@ async function putAdvisoriesWithTtl(env, payload, syncMeta = null) {
         expirationTtl: SYNC_STATUS_TTL_SECONDS
       });
     } catch (err) {
-      console.warn(JSON.stringify({ message: "sync_status_json write failed", error: err instanceof Error ? err.message : String(err) }));
+      console.warn(formatStructuredEvent(EVENT_CATALOG.ADVISORY_STATUS_FAILED, { message: "sync_status_json write failed", error: err instanceof Error ? err.message : String(err) }));
     }
   }
   return { ttlSeconds: ADVISORIES_KV_TTL_SECONDS, expiresAt, contentHash };
@@ -627,7 +639,7 @@ function extractSafeSyncMeta(rawBody) {
     out.durationMs = Math.max(0, Math.round(incoming.durationMs));
   }
   if (typeof incoming.triggerSource === "string" && incoming.triggerSource.trim()) {
-    out.triggerSource = incoming.triggerSource.trim().slice(0, 40);
+    out.triggerSource = normalizeTriggerName(incoming.triggerSource);
   }
   return out;
 }
@@ -661,7 +673,8 @@ async function triggerGithubWorkflowDispatch(env) {
   try {
     const token = String(env?.GITHUB_DISPATCH_TOKEN || "").trim();
     if (!token) {
-      console.warn(JSON.stringify({
+      console.warn(formatStructuredEvent(EVENT_CATALOG.WORKFLOW_DISPATCH_SKIPPED, {
+        webhook: WEBHOOK_CATALOG.GITHUB_WORKFLOW_DISPATCHED,
         message: "github dispatch skipped: GITHUB_DISPATCH_TOKEN secret not configured",
         cron: GITHUB_DISPATCH_CRON
       }));
@@ -683,7 +696,8 @@ async function triggerGithubWorkflowDispatch(env) {
       signal: AbortSignal.timeout(1e4)
     });
     if (res.status === 204 || res.ok) {
-      console.log(JSON.stringify({
+      console.log(formatStructuredEvent(EVENT_CATALOG.WORKFLOW_DISPATCHED, {
+        webhook: WEBHOOK_CATALOG.GITHUB_WORKFLOW_DISPATCHED,
         message: "github workflow_dispatch triggered",
         cron: GITHUB_DISPATCH_CRON,
         status: res.status
@@ -694,7 +708,8 @@ async function triggerGithubWorkflowDispatch(env) {
     const hint = res.status === 403
       ? "Ensure GITHUB_DISPATCH_TOKEN has repository Actions: Read and write permission"
       : undefined;
-    console.error(JSON.stringify({
+    console.error(formatStructuredEvent(EVENT_CATALOG.WORKFLOW_DISPATCH_FAILED, {
+      webhook: WEBHOOK_CATALOG.GITHUB_WORKFLOW_DISPATCHED,
       message: "github workflow_dispatch failed",
       cron: GITHUB_DISPATCH_CRON,
       status: res.status,
@@ -703,7 +718,8 @@ async function triggerGithubWorkflowDispatch(env) {
     }));
     return { dispatched: false, status: res.status, error: errText, ...(hint ? { hint } : {}) };
   } catch (err) {
-    console.error(JSON.stringify({
+    console.error(formatStructuredEvent(EVENT_CATALOG.WORKFLOW_DISPATCH_FAILED, {
+      webhook: WEBHOOK_CATALOG.GITHUB_WORKFLOW_DISPATCHED,
       message: "github workflow_dispatch crashed",
       cron: GITHUB_DISPATCH_CRON,
       error: err instanceof Error ? err.message : String(err)
@@ -719,7 +735,7 @@ async function runMorningFailSafe(env) {
     const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
     const existing = safeJsonParse(kvRaw);
     if (existing?.meta?.dateDisplay === todayDisplay) {
-      console.log(JSON.stringify({
+      console.log(formatStructuredEvent(EVENT_CATALOG.FAILSAFE_SKIPPED, {
         message: "scheduled fail-safe skipped: already fresh for today",
         cron: FAILSAFE_CRON,
         dateDisplay: todayDisplay
@@ -762,25 +778,25 @@ async function runMorningFailSafe(env) {
         }
       }
     } catch {}
-    const ttlInfo = await putAdvisoriesWithTtl(env, cleanPayload, { triggerSource: "edge-failsafe" });
+    const ttlInfo = await putAdvisoriesWithTtl(env, cleanPayload, { triggerSource: TRIGGER_CATALOG.FAILSAFE_EXECUTED });
     if (env.AI) {
       await translateCuratedPayload(env, cleanPayload, "ar", { now }).catch(() => {});
     }
-    console.log(JSON.stringify({
+    console.log(formatStructuredEvent(EVENT_CATALOG.FAILSAFE_EXECUTED, {
       message: "scheduled fail-safe rolled dateDisplay forward",
       cron: FAILSAFE_CRON,
       dateDisplay: todayDisplay,
       ...ttlInfo
     }));
   } catch (err) {
-    console.error(JSON.stringify({
+    console.error(formatStructuredEvent(EVENT_CATALOG.FAILSAFE_FAILED, {
       message: "scheduled fail-safe crashed",
       cron: FAILSAFE_CRON,
       error: err instanceof Error ? err.message : String(err)
     }));
   }
 }
-var FAVICON_SVG_RAW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0C1018"/><rect x="6" y="6" width="88" height="88" rx="17" fill="none" stroke="#C8A45D" stroke-opacity="0.65" stroke-width="2"/><text x="50" y="63" font-size="36" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#C8A45D" font-family="Georgia,serif">DXB</text></svg>';
+var FAVICON_SVG_RAW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="8" fill="#141E2B"/><rect x="6" y="6" width="88" height="88" rx="4" fill="none" stroke="#B8965A" stroke-opacity="0.82" stroke-width="2"/><text x="50" y="63" font-size="36" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#F4F1EA" font-family="Georgia,serif">DXB</text></svg>';
 function jsonOrHead(request, data, status = 200, extraHeaders = {}) {
   const headers = {
     "content-type": "application/json; charset=utf-8",
@@ -804,8 +820,7 @@ var worker_default = {
       const latencyMs = Date.now() - startedMs;
       const errorMessage = err instanceof Error ? err.message : String(err);
       ISOLATE_METRICS.errors5xx += 1;
-      console.error(JSON.stringify({
-        event: "worker_error",
+      console.error(formatStructuredEvent(EVENT_CATALOG.WORKER_FAILED, {
         message: "unhandled worker error",
         path: url.pathname,
         requestId,
@@ -995,7 +1010,7 @@ var worker_default = {
           const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
           parsed = safeJsonParse(kvRaw);
           if (kvRaw && !parsed) {
-            console.warn(JSON.stringify({ message: "corrupted KV advisories_json ignored, serving evergreen concierge fallback" }));
+            console.warn(formatStructuredEvent(EVENT_CATALOG.ADVISORY_CACHE_REJECTED, { message: "corrupted KV advisories_json ignored, serving evergreen concierge fallback" }));
           }
         }
         // Always apply strict Asia/Dubai freshness gate & 100% guest-useful filter on read BEFORE translation;
@@ -1128,6 +1143,72 @@ var worker_default = {
           results
         }));
       }
+      if (url.pathname === "/api/concierge") {
+        if (request.method !== "POST") {
+          return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } }));
+        }
+        const ipKey = request.headers.get("cf-connecting-ip") || "anon";
+        if (!checkConciergeRateLimit(ipKey)) {
+          return withSecurityHeaders(Response.json(
+            { error: "Too many concierge questions. Please pause a moment or message us directly on WhatsApp." },
+            { status: 429, headers: { "cache-control": "no-store", "retry-after": "30" } }
+          ));
+        }
+        const contentLen = Number(request.headers.get("content-length") || 0);
+        if (Number.isFinite(contentLen) && contentLen > 8192) {
+          return withSecurityHeaders(Response.json({ error: "Request body too large" }, { status: 413 }));
+        }
+        let rawBody = "";
+        try {
+          rawBody = await readTextWithLimit(request, 8193);
+        } catch {
+          rawBody = "";
+        }
+        if (new TextEncoder().encode(rawBody).byteLength > 8192) {
+          return withSecurityHeaders(Response.json({ error: "Request body too large" }, { status: 413 }));
+        }
+        const body = safeJsonParse(rawBody);
+        if (!body || typeof body !== "object") {
+          return withSecurityHeaders(Response.json({ error: "Invalid JSON request body" }, { status: 400 }));
+        }
+        const question = sanitizeGuestQuestion(body.question);
+        if (!question) {
+          return withSecurityHeaders(Response.json({ error: "Please enter a question for the concierge." }, { status: 400 }));
+        }
+        const now = /* @__PURE__ */ new Date();
+        const lang = resolveLanguage(body.lang || url.searchParams.get("lang"), request.headers.get("accept-language"));
+        const defaults = await getBaselineDefaults(env);
+        let parsed = null;
+        if (env.GUEST_UPDATES) {
+          const kvRaw = await env.GUEST_UPDATES.get("advisories_json", "text");
+          parsed = safeJsonParse(kvRaw);
+        }
+        const curated = curateGuestPayload(parsed || { meta: {}, advisories: [] }, { now, defaults });
+        const reply = await askConcierge(env, {
+          question,
+          lang,
+          hotelName: body.hotel || "",
+          curatedPayload: curated.payload,
+          now
+        });
+        console.log(formatStructuredEvent(EVENT_CATALOG.CONCIERGE_REPLIED, {
+          lang: reply.lang,
+          source: reply.source,
+          recommendationCount: Array.isArray(reply.recommendations) ? reply.recommendations.length : 0,
+          requestId
+        }));
+        const waNum = String(curated.payload.meta.whatsappNumber || defaults.whatsappNumber || "97143149511").replace(/[^\d]/g, "") || "97143149511";
+        const whatsappUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(question)}`;
+        return withSecurityHeaders(Response.json({
+          ok: true,
+          answer: reply.answer,
+          recommendations: reply.recommendations,
+          lang: reply.lang,
+          dir: reply.dir,
+          source: reply.source,
+          whatsappUrl
+        }, { status: 200, headers: { "cache-control": "no-store" } }));
+      }
       if (url.pathname === "/api/refresh") {
         if (request.method !== "POST") {
           return withSecurityHeaders(Response.json({ error: "Method not allowed" }, { status: 405, headers: { Allow: "POST" } }));
@@ -1146,7 +1227,7 @@ var worker_default = {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       ISOLATE_METRICS.errors5xx += 1;
-      console.error(JSON.stringify({ event: "worker_error", message: "unhandled worker error", path: url.pathname, requestId, error: errorMessage }));
+      console.error(formatStructuredEvent(EVENT_CATALOG.WORKER_FAILED, { message: "unhandled worker error", path: url.pathname, requestId, error: errorMessage }));
       const errTask = persistWorkerError(env, url.pathname, 0, requestId, errorMessage);
       if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(errTask);
       else errTask.catch(() => {});
@@ -1162,12 +1243,35 @@ var worker_default = {
     ctx.waitUntil(runMorningFailSafe(env));
   }
 };
+var CONCIERGE_RATE_BUCKETS = new Map();
+function checkConciergeRateLimit(ipKey, nowMs = Date.now()) {
+  const windowMs = 60 * 1000;
+  const maxPerMin = 18;
+  const list = (CONCIERGE_RATE_BUCKETS.get(ipKey) || []).filter((ts) => nowMs - ts < windowMs);
+  if (list.length >= maxPerMin) {
+    CONCIERGE_RATE_BUCKETS.set(ipKey, list);
+    return false;
+  }
+  list.push(nowMs);
+  CONCIERGE_RATE_BUCKETS.set(ipKey, list);
+  if (CONCIERGE_RATE_BUCKETS.size > 500) {
+    for (const [k, v] of CONCIERGE_RATE_BUCKETS.entries()) {
+      if (v.length === 0 || nowMs - v[v.length - 1] >= windowMs) CONCIERGE_RATE_BUCKETS.delete(k);
+    }
+  }
+  return true;
+}
 export {
   PUBLIC_FEEDS,
   EVERGREEN_FALLBACK_CARD,
   GUEST_CATEGORY_LABELS,
   SUPPORTED_LANGUAGES,
   LOCALE_STRINGS,
+  EVENT_CATALOG,
+  TRIGGER_CATALOG,
+  WEBHOOK_CATALOG,
+  askConcierge,
+  buildGroundedFallbackAnswer,
   computePayloadHash,
   curateGuestPayload,
   decodeXmlEntities,
@@ -1178,10 +1282,14 @@ export {
   formatDubaiDate,
   formatDubaiTime,
   formatLocalizedDubaiDate,
+  formatStructuredEvent,
   generateWithWorkersAI,
+  isValidObjectActionName,
   normalizeLanguageCode,
+  normalizeTriggerName,
   refreshAdvisories,
   resolveLanguage,
+  sanitizeGuestQuestion,
   translateCuratedPayload,
   validateAndNormalizePayload,
   verifyBearerToken

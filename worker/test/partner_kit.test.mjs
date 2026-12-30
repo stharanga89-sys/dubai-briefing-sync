@@ -165,7 +165,7 @@ test("GET /embed.js runtime honors valid attributes and neutralizes XSS payloads
   assert.equal(hostile.linkEl.href, `${BASE}/?hotel=script-alert-1-script`);
   assert.match(hostile.host.style.cssText, /right:20px/);
   assert.ok(!hostile.styleEl.textContent.includes("javascript:"), "CSS injection leaked into Shadow style");
-  assert.match(hostile.styleEl.textContent, /background:#A9864B/, "Invalid hex must fall back to #A9864B");
+  assert.match(hostile.styleEl.textContent, /background:#141E2B/, "Invalid hex must fall back to #141E2B");
   assert.equal(hostile.linkEl.children[1].textContent, "<img src=x onerror=alert(1)>");
 
   // 3. Multi-language data-lang support (Arabic RTL default label + safe query encoding + hostile lang rejection)

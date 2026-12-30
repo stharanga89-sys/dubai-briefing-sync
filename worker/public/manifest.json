@@ -1,11 +1,11 @@
 {
   "name": "Dubai Guest Guide — Live Concierge Edition",
   "short_name": "Dubai Guide",
-  "description": "Curated daily Dubai dining, beach clubs, culture, seasonal highlights, and practical guest tips.",
+  "description": "Places of Authentic Culture — Handpicked gastronomy, art & culture, sunlit retreats, and gracious local guidance crafted for the curious traveller.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF8F4",
-  "theme_color": "#0C1018",
+  "background_color": "#F4F1EA",
+  "theme_color": "#141E2B",
   "icons": [
     {
       "src": "/icon.svg",

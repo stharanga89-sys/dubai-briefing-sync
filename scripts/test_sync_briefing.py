@@ -157,7 +157,10 @@ class SyncBriefingTests(unittest.TestCase):
         self.assertEqual(sm["sourcesTotal"], 2)
         self.assertEqual(sm["degradedSources"], ["Dubai Media Office"])
         self.assertEqual(sm["durationMs"], 2450)
-        self.assertEqual(sm["triggerSource"], "workflow_dispatch")
+        self.assertEqual(sm["triggerSource"], "workflow_dispatched")
+        self.assertEqual(p2["meta"]["syncMeta"]["triggerSource"], "schedule_triggered")
+        self.assertEqual(sb.normalize_trigger_name("edge-failsafe"), "failsafe_executed")
+        self.assertEqual(sb.normalize_trigger_name("cli"), "cli_invoked")
         self.assertEqual(len(sm["contentHash"]), 16)
         self.assertEqual(sm["contentHash"], p2["meta"]["syncMeta"]["contentHash"])
         p2["advisories"][0]["title"] = "Changed Title"

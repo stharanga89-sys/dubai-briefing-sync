@@ -280,20 +280,43 @@ test("Empty or fully expired KV never falls back to stale static samples and ren
   assert.match(postErr.error, /no fresh, guest-useful items/i);
 });
 
-test("Redesigned index.html enforces five-star editorial palette, single-row filter pills, evergreen card, and zero jargon", () => {
+test("Redesigned index.html enforces Raffles Editorial Magazine palette, centered masthead, editorial spread, 2-row filters, asymmetric magazine grid, reader/shortlist sheets, and zero jargon", () => {
   const htmlPath = path.join(__dirname, "..", "public", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
 
-  // Palette & typography
-  assert.ok(html.includes("#FAF8F4"), "Warm ivory #FAF8F4 surface required");
-  assert.ok(html.includes("#0C1018"), "Obsidian #0C1018 header required");
-  assert.ok(html.includes("#C8A45D"), "Champagne gold #C8A45D accent required");
+  // Raffles Hotels & Resorts brand palette & typography
+  assert.ok(html.includes("#F4F1EA"), "Raffles Warm Ivory #F4F1EA surface required");
+  assert.ok(html.includes("#FAF8F4"), "Raffles Soft Alabaster #FAF8F4 surface required");
+  assert.ok(html.includes("#141E2B"), "Raffles Heritage Navy #141E2B primary accent required");
+  assert.ok(html.includes("#B8965A"), "Raffles Champagne Gold #B8965A accent required");
   assert.ok(html.includes("Asia/Dubai"), "Live Asia/Dubai date required");
 
-  // Exact single-row filter pills
+  // Asymmetric Today in Dubai spread, stacked Category + Neighborhood filters, and asymmetric 2-column magazine grid (no carousels)
+  assert.ok(html.includes('id="todaySpread"'), "Today in Dubai editorial spread required");
   for (const label of ["All", "Today &amp; Tonight", "Dining &amp; Beach", "Culture", "Practical Tips"]) {
     assert.ok(html.includes(label), `Missing category pill '${label}'`);
   }
+  assert.ok(html.includes('id="areaFilterRow"'), "Second stacked Neighborhood filter row required");
+  assert.ok(html.includes(".magazine-grid"), "Asymmetric editorial magazine grid required");
+  assert.ok(html.includes("grid-template-columns: repeat(12"), "12-column asymmetric magazine grid layout required");
+  assert.ok(html.includes("card-discover"), "Understated uppercase DISCOVER editorial cue required");
+  assert.ok(!html.includes("scroll-snap-type: x mandatory"), "Horizontal snap-scroll carousels must be removed");
+
+  // Pure editorial cards + slide-up Reader Sheet + Header Shortlist + Floating Concierge Bar
+  assert.ok(html.includes('id="readerSheet"'), "Slide-up Editorial Reader Sheet required");
+  assert.ok(html.includes('id="shortlistBtn"'), "Header Shortlist pill required");
+  assert.ok(html.includes('id="shortlistSheet"'), "Slide-up My Dubai Shortlist sheet required");
+  assert.ok(html.includes("dgg_shortlist_v1"), "localStorage Shortlist persistence key required");
+  assert.ok(html.includes('id="floatingConciergeBar"'), "Floating bottom Concierge bar required");
+
+  // Live Guest Guide Upgrades: AI Concierge, Instant Search, Live Dubai Clock, District Art, Interactive Map
+  assert.ok(html.includes('id="askConciergeBtn"'), "Header Ask Concierge button required");
+  assert.ok(html.includes('id="conciergeSheet"'), "Slide-up AI Concierge drawer required");
+  assert.ok(html.includes("/api/concierge"), "AI Concierge endpoint integration required");
+  assert.ok(html.includes('id="dubaiClock"'), "Live Asia/Dubai clock indicator required");
+  assert.ok(html.includes('id="searchInput"'), "Instant search input required");
+  assert.ok(html.includes('id="districtMapPanel"'), "Interactive Dubai neighborhood map panel required");
+  assert.ok(html.includes("card-art"), "Curated district SVG editorial art headers required");
 
   // Evergreen fallback card copy & zero innerHTML XSS sinks
   assert.ok(
