@@ -197,6 +197,40 @@ class SyncBriefingTests(unittest.TestCase):
             self.assertTrue(pw_ok)
             self.assertIn("ar=ai-translated", pw_note)
 
+    def test_advisory_candidate_optional_image_fields(self) -> None:
+        local_cand = AdvisoryCandidate(
+            id="ishq-dining",
+            category="dining",
+            category_label="Dining & Highlights",
+            badge="Open Tonight",
+            badge_tone="emerald",
+            title="ISHQ Tasting Menu",
+            chips=["Za'abeel"],
+            description="Contemporary Indian tasting menu.",
+            image_url="/images/dining-michelin.webp",
+            image_alt="Candlelit fine dining table",
+        )
+        local_card = local_cand.to_card()
+        self.assertEqual(local_card["imageUrl"], "/images/dining-michelin.webp")
+        self.assertEqual(local_card["imageAlt"], "Candlelit fine dining table")
+
+        for unsafe_url in ("javascript:alert(1)", "http://example.com/photo.jpg", "data:image/png;base64,AAAA"):
+            bad_cand = AdvisoryCandidate(
+                id="bad-img",
+                category="dining",
+                category_label="Dining & Highlights",
+                badge="Open Tonight",
+                badge_tone="neutral",
+                title="Unsafe Image Test",
+                chips=["Dubai"],
+                description="Test unsafe image filtering.",
+                image_url=unsafe_url,
+                image_alt="Should not emit",
+            )
+            bad_card = bad_cand.to_card()
+            self.assertNotIn("imageUrl", bad_card)
+            self.assertNotIn("imageAlt", bad_card)
+
 
 if __name__ == "__main__":
     unittest.main()

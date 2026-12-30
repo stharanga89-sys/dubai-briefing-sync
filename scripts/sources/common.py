@@ -413,6 +413,8 @@ class AdvisoryCandidate:
     is_urgent_banner: bool = False
     urgent_label: str = ""
     urgent_detour: str = ""
+    image_url: str = ""
+    image_alt: str = ""
 
     def to_card(self) -> dict[str, Any]:
         card: dict[str, Any] = {
@@ -427,6 +429,11 @@ class AdvisoryCandidate:
         }
         if self.pub_date is not None:
             card["publishedAt"] = f"{self.pub_date.isoformat()}T07:00:00+04:00"
+        img_url = str(self.image_url or "").strip()
+        if img_url and (img_url.startswith("/images/") or img_url.lower().startswith("https://")):
+            card["imageUrl"] = img_url[:512]
+            if self.image_alt:
+                card["imageAlt"] = safe_plain_text(self.image_alt)[:160]
         return card
 
 
