@@ -13,6 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="preload" as="image" href="/images/hero-dubai-dusk.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -125,21 +126,46 @@
       border-bottom-left-radius: 2px;
     }
 
-    /* Full-Bleed Heritage Navy Editorial Masthead & Centered Grand Serif Hero */
+    /* Full-Bleed Heritage Navy Editorial Masthead with Blended Twilight Skyline Photography */
     .masthead {
-      background:
-        radial-gradient(ellipse 68% 58% at 50% 6%, rgba(201, 169, 110, 0.16) 0%, rgba(20, 30, 43, 0) 72%),
-        linear-gradient(180deg, #172333 0%, #141E2B 58%, #101824 100%);
+      background-color: #141E2B;
       border-bottom: 1px solid rgba(184, 150, 90, 0.62);
-      box-shadow: inset 0 -5px 0 -4px rgba(201, 169, 110, 0.24), 0 10px 30px rgba(20, 30, 43, 0.14);
+      box-shadow: inset 0 -5px 0 -4px rgba(201, 169, 110, 0.24), 0 10px 30px rgba(20, 30, 43, 0.16);
       color: #FAF8F4;
       position: relative;
+      overflow: hidden;
+    }
+
+    .masthead::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url('/images/hero-dubai-dusk.webp');
+      background-size: cover;
+      background-position: center 46%;
+      opacity: 0.34;
+      filter: saturate(0.88) contrast(1.04);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .masthead::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 72% 62% at 50% 8%, rgba(201, 169, 110, 0.14) 0%, rgba(20, 30, 43, 0) 68%),
+        linear-gradient(180deg, rgba(20, 30, 43, 0.72) 0%, rgba(20, 30, 43, 0.56) 52%, rgba(16, 24, 36, 0.84) 100%);
+      pointer-events: none;
+      z-index: 1;
     }
 
     .masthead-inner {
       max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
+      position: relative;
+      z-index: 2;
     }
 
     .masthead-utility {
@@ -488,7 +514,7 @@
 
     .spread-card-spotlight .card-art,
     .spread-card-weather .card-art {
-      height: 146px;
+      height: 176px;
     }
 
     .spread-card-spotlight .spread-title {
@@ -898,7 +924,7 @@
 
       .magazine-grid > .card-wide .card-art {
         height: 100%;
-        min-height: 230px;
+        min-height: 256px;
         border-bottom: 0;
         border-inline-end: 1px solid var(--border);
       }
@@ -950,12 +976,32 @@
     }
 
     .card-art {
-      height: 118px;
+      height: 148px;
       overflow: hidden;
       border-bottom: 1px solid var(--border);
-      background: var(--sandstone);
+      background: #1B2533;
       position: relative;
       flex-shrink: 0;
+    }
+
+    .card-art.is-svg-fallback,
+    .sheet-art.is-svg-fallback {
+      background: var(--sandstone);
+    }
+
+    .card-art::before,
+    .sheet-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 30, 43, 0.36) 0%, rgba(20, 30, 43, 0.04) 44%, rgba(20, 30, 43, 0.26) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-art.is-svg-fallback::before,
+    .sheet-art.is-svg-fallback::before {
+      display: none;
     }
 
     .card-art::after,
@@ -963,32 +1009,61 @@
       content: "";
       position: absolute;
       inset: 7px;
-      border: 1px solid rgba(184, 150, 90, 0.36);
+      border: 1px solid rgba(235, 214, 168, 0.54);
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
+    }
+
+    .card-art.is-svg-fallback::after,
+    .sheet-art.is-svg-fallback::after {
+      border-color: rgba(184, 150, 90, 0.36);
     }
 
     .card-art-caption {
       position: absolute;
       top: 14px;
       inset-inline-start: 16px;
-      z-index: 2;
+      z-index: 3;
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #7D6438;
-      background: rgba(250, 248, 244, 0.78);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      padding: 2px 7px;
+      color: #F4E4C1;
+      background: rgba(20, 30, 43, 0.72);
+      border: 1px solid rgba(201, 169, 110, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 3px 8px;
       border-radius: 2px;
       line-height: 1.35;
       pointer-events: none;
     }
 
+    .card-art.is-svg-fallback .card-art-caption,
+    .sheet-art.is-svg-fallback .card-art-caption {
+      color: #7D6438;
+      background: rgba(250, 248, 244, 0.8);
+      border-color: transparent;
+    }
+
     .card-feature .card-art {
-      height: 146px;
+      height: 176px;
+    }
+
+    .card-art img,
+    .sheet-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: contrast(1.03) saturate(0.96);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-art img,
+    .spread-card[role="button"]:hover .card-art img {
+      transform: scale(1.045);
     }
 
     .card-art svg,
@@ -1005,11 +1080,11 @@
     }
 
     .sheet-art {
-      height: 124px;
+      height: 184px;
       border-radius: var(--radius-sm);
       overflow: hidden;
       border: 1px solid var(--border);
-      background: var(--sandstone);
+      background: #1B2533;
       margin-bottom: 16px;
       position: relative;
     }
@@ -2819,6 +2894,8 @@
           }
         }
 
+        var spreadUsed = { "weather-dubai-horizon": true };
+
         // Feature Lead Card: Tonight's Highlight (Asymmetric 1.42fr Column)
         if (spotlightItem) {
           var spotCard = document.createElement("article");
@@ -2827,7 +2904,13 @@
           var sArt = document.createElement("div");
           sArt.className = "card-art";
           sArt.setAttribute("aria-hidden", "true");
-          mountArtPlate(sArt, buildDistrictArtSvg(spotlightItem.area), getDistrictPlateCaption(spotlightItem.area));
+          mountPhotoPlate(
+            sArt,
+            selectEditorialPhoto(spotlightItem, spreadUsed),
+            getDistrictPlateCaption(spotlightItem.area),
+            function () { return buildDistrictArtSvg(spotlightItem.area); },
+            true
+          );
           spotCard.appendChild(sArt);
 
           var sBody = document.createElement("div");
@@ -2882,7 +2965,19 @@
         var wArt = document.createElement("div");
         wArt.className = "card-art";
         wArt.setAttribute("aria-hidden", "true");
-        mountArtPlate(wArt, buildWeatherArtSvg(), "DUBAI HORIZON");
+        var wOverride = weatherItem ? sanitizeClientImageUrl(weatherItem.imageUrl) : "";
+        mountPhotoPlate(
+          wArt,
+          {
+            key: "weather-dubai-horizon",
+            primaryUrl: wOverride || "/images/weather-dubai-horizon.webp",
+            fallbackUrl: "/images/weather-dubai-horizon.webp",
+            alt: (weatherItem && weatherItem.imageAlt) || EDITORIAL_PHOTOS["weather-dubai-horizon"].alt
+          },
+          "DUBAI HORIZON",
+          buildWeatherArtSvg,
+          true
+        );
         weatherCard.appendChild(wArt);
 
         var wBody = document.createElement("div");
@@ -3034,6 +3129,250 @@
       function mountArtPlate(container, svgNode, captionText) {
         container.textContent = "";
         container.appendChild(svgNode);
+        if (captionText) {
+          var cap = document.createElement("span");
+          cap.className = "card-art-caption";
+          cap.textContent = captionText;
+          container.appendChild(cap);
+        }
+      }
+
+      var EDITORIAL_PHOTOS = {
+        "hero-dubai-dusk": {
+          src: "/images/hero-dubai-dusk.webp",
+          alt: "Twilight skyline of Dubai overlooking the Arabian Gulf"
+        },
+        "weather-dubai-horizon": {
+          src: "/images/weather-dubai-horizon.webp",
+          alt: "Golden-hour Dubai coastline and calm Arabian Gulf horizon"
+        },
+        "downtown-dubai": {
+          src: "/images/downtown-dubai.webp",
+          alt: "Downtown Dubai promenade and Burj Khalifa at golden hour"
+        },
+        "difc-gate": {
+          src: "/images/difc-gate.webp",
+          alt: "DIFC Gate Village limestone arch and twilight colonnade"
+        },
+        "palm-jumeirah": {
+          src: "/images/palm-jumeirah.webp",
+          alt: "Sunlit Palm Jumeirah crescent waterfront and coastal resort"
+        },
+        "jumeirah-coast": {
+          src: "/images/jumeirah-coast.webp",
+          alt: "Golden morning shoreline along Jumeirah Coast and Burj Al Arab"
+        },
+        "jbr-bluewaters": {
+          src: "/images/jbr-bluewaters.webp",
+          alt: "Twilight waterfront promenade at JBR and Bluewaters Island"
+        },
+        "zaabeel-raffles": {
+          src: "/images/zaabeel-raffles.webp",
+          alt: "Sandstone sanctuary courtyard, reflecting pool and lanterns in Za'abeel"
+        },
+        "dubai-creek": {
+          src: "/images/dubai-creek.webp",
+          alt: "Al Fahidi windtowers and wooden abra along Dubai Creek at sunset"
+        },
+        "dining-michelin": {
+          src: "/images/dining-michelin.webp",
+          alt: "Candlelit fine dining table set for an evening tasting menu in Dubai"
+        },
+        "dining-underwater": {
+          src: "/images/dining-underwater.webp",
+          alt: "Submerged sapphire lagoon dining room at Atlantis The Palm"
+        },
+        "beach-club-retreat": {
+          src: "/images/beach-club-retreat.webp",
+          alt: "Sunlit travertine infinity pool and ivory cabanas overlooking the Gulf"
+        },
+        "culture-art-gallery": {
+          src: "/images/culture-art-gallery.webp",
+          alt: "Twilight open-air bronze and travertine sculpture gallery promenade"
+        }
+      };
+
+      var DISTRICT_PHOTO_KEYS = {
+        "Downtown Dubai": "downtown-dubai",
+        "DIFC": "difc-gate",
+        "Palm Jumeirah": "palm-jumeirah",
+        "Jumeirah": "jumeirah-coast",
+        "JBR & Bluewaters": "jbr-bluewaters",
+        "Za'abeel & Oud Metha": "zaabeel-raffles",
+        "Dubai Creek": "dubai-creek",
+        "Dubai": "hero-dubai-dusk"
+      };
+
+      var EDITORIAL_FALLBACK_ORDER = [
+        "downtown-dubai",
+        "difc-gate",
+        "palm-jumeirah",
+        "jumeirah-coast",
+        "zaabeel-raffles",
+        "dubai-creek",
+        "hero-dubai-dusk",
+        "jbr-bluewaters",
+        "beach-club-retreat",
+        "dining-michelin",
+        "culture-art-gallery",
+        "dining-underwater"
+      ];
+
+      function sanitizeClientImageUrl(rawUrl) {
+        if (typeof rawUrl !== "string") return "";
+        var trimmed = rawUrl.trim();
+        if (!trimmed || trimmed.length > 512) return "";
+        if (/[\s<>"']/.test(trimmed)) return "";
+        if (/^\/images\/[a-z0-9][a-z0-9-]*\.(?:webp|jpg|jpeg|png)$/i.test(trimmed)) {
+          return trimmed;
+        }
+        try {
+          var parsed = new URL(trimmed);
+          if (parsed.protocol !== "https:") return "";
+          if (parsed.username || parsed.password) return "";
+          var host = parsed.hostname.toLowerCase();
+          if (
+            !host ||
+            host === "localhost" ||
+            host.endsWith(".local") ||
+            host === "0.0.0.0" ||
+            host === "[::1]" ||
+            /^127\./.test(host) ||
+            /^10\./.test(host) ||
+            /^192\.168\./.test(host) ||
+            /^169\.254\./.test(host) ||
+            /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+          ) {
+            return "";
+          }
+          return parsed.toString();
+        } catch (_e) {
+          return "";
+        }
+      }
+
+      function selectEditorialPhoto(item, usedKeys) {
+        var safeItem = item || {};
+        var titleAndArea = [safeItem.id || "", safeItem.title || "", safeItem.area || ""].join(" ").toLowerCase();
+        var blob = [
+          titleAndArea,
+          safeItem.category || "",
+          safeItem.whyWorthVisiting || "",
+          safeItem.description || "",
+          Array.isArray(safeItem.chips) ? safeItem.chips.join(" ") : ""
+        ].join(" ").toLowerCase();
+
+        var candidates = [];
+        function addKey(k) {
+          if (k && EDITORIAL_PHOTOS[k] && candidates.indexOf(k) === -1) {
+            candidates.push(k);
+          }
+        }
+
+        // 1. High-precision venue, scene, and corridor matches (title/area first, then full copy)
+        if (/ossiano|underwater|aquarium|submerged/.test(blob)) addKey("dining-underwater");
+        if (/weather|forecast|temperature|breeze|clear skies|sunshine|humidity|horizon/.test(blob)) addKey("weather-dubai-horizon");
+        if (/beach club|daybed|sunbed|cabana|j1 beach|sunlit retreat|coastal sanctuary|infinity pool/.test(blob)) addKey("beach-club-retreat");
+        if (/dress code|smart elegant/.test(titleAndArea)) addKey("difc-gate");
+        if (/roofline|\bgallery\b|sculpture|\bopera\b|exhibition|museum|symphony|ballet|recital|\bart\b/.test(blob)) addKey("culture-art-gallery");
+        if (/michelin|fzn|tasting|chef|brunch|gastronomy|ishq|omakase|sommelier|fine dining/.test(blob)) addKey("dining-michelin");
+        if (/al wasl|al urouba|burj al arab|umm suqeim/.test(titleAndArea)) addKey("jumeirah-coast");
+        if (/maktoum|creek|abra|fahidi|deira/.test(titleAndArea)) addKey("dubai-creek");
+        if (/burj khalifa/.test(titleAndArea)) addKey("downtown-dubai");
+        if (/palm jumeirah|\bthe palm\b|atlantis/.test(titleAndArea)) addKey("palm-jumeirah");
+        if (/drone|bluewaters|ain dubai|\bjbr\b/.test(titleAndArea)) addKey("jbr-bluewaters");
+        if (/\bdxb\b|airport|metro|tram|service hours|bus e100/.test(titleAndArea)) {
+          addKey("hero-dubai-dusk");
+          addKey("jbr-bluewaters");
+        }
+        if (/raffles|wafi|za'abeel|zabeel|oud metha|curfew|lounge/.test(blob)) addKey("zaabeel-raffles");
+        if (/\bdifc\b|gate avenue|gate village/.test(blob)) addKey("difc-gate");
+
+        // 2. Card's own canonical district before secondary copy mentions
+        var canonicalArea = resolveCanonicalArea(safeItem.area);
+        var districtKey = DISTRICT_PHOTO_KEYS[canonicalArea];
+        if (districtKey && canonicalArea !== "Dubai") {
+          addKey(districtKey);
+        }
+
+        // 3. Secondary body-copy landmark hints
+        if (/maktoum|creek|abra|fahidi|deira/.test(blob)) addKey("dubai-creek");
+        if (/palm jumeirah|\bthe palm\b|atlantis|crescent/.test(blob)) addKey("palm-jumeirah");
+        if (/jumeirah|burj al arab|umm suqeim/.test(blob)) addKey("jumeirah-coast");
+        if (/drone|bluewaters|ain dubai|\bjbr\b|marina/.test(blob)) addKey("jbr-bluewaters");
+        if (/burj khalifa|downtown|boulevard|fireworks/.test(blob)) addKey("downtown-dubai");
+        if (/\bdxb\b|airport|metro|tram|service hours|chauffeur|transfer/.test(blob)) addKey("hero-dubai-dusk");
+
+        if (districtKey) addKey(districtKey);
+
+        if (safeItem.category === "dining") {
+          addKey("dining-michelin");
+          addKey("beach-club-retreat");
+        } else if (safeItem.category === "culture") {
+          addKey("culture-art-gallery");
+          addKey("dubai-creek");
+        } else if (safeItem.category === "tips") {
+          addKey("hero-dubai-dusk");
+          addKey("difc-gate");
+        }
+
+        for (var i = 0; i < EDITORIAL_FALLBACK_ORDER.length; i++) {
+          addKey(EDITORIAL_FALLBACK_ORDER[i]);
+        }
+
+        var chosenKey = candidates[0] || "hero-dubai-dusk";
+        if (usedKeys) {
+          for (var j = 0; j < candidates.length; j++) {
+            if (!usedKeys[candidates[j]]) {
+              chosenKey = candidates[j];
+              break;
+            }
+          }
+          usedKeys[chosenKey] = true;
+        }
+
+        var photo = EDITORIAL_PHOTOS[chosenKey] || EDITORIAL_PHOTOS["hero-dubai-dusk"];
+        var overrideUrl = sanitizeClientImageUrl(safeItem.imageUrl);
+        return {
+          key: chosenKey,
+          primaryUrl: overrideUrl || photo.src,
+          fallbackUrl: photo.src,
+          alt: safeItem.imageAlt ? String(safeItem.imageAlt) : photo.alt
+        };
+      }
+
+      function mountPhotoPlate(container, photoSpec, captionText, fallbackSvgFactory, isHero) {
+        container.textContent = "";
+        container.classList.remove("is-svg-fallback");
+
+        var fallbackUrl = (photoSpec && photoSpec.fallbackUrl) || "/images/hero-dubai-dusk.webp";
+        var primaryUrl = (photoSpec && photoSpec.primaryUrl) || fallbackUrl;
+
+        var img = document.createElement("img");
+        img.alt = (photoSpec && photoSpec.alt) || captionText || "Dubai";
+        img.decoding = "async";
+        img.loading = isHero ? "eager" : "lazy";
+        if (isHero) {
+          try { img.fetchPriority = "high"; } catch (_e) {}
+        }
+
+        var triedFallback = false;
+        img.addEventListener("error", function () {
+          if (!triedFallback && fallbackUrl && img.getAttribute("src") !== fallbackUrl) {
+            triedFallback = true;
+            img.src = fallbackUrl;
+            return;
+          }
+          container.classList.add("is-svg-fallback");
+          var svgNode = typeof fallbackSvgFactory === "function"
+            ? fallbackSvgFactory()
+            : buildDistrictArtSvg("Dubai");
+          mountArtPlate(container, svgNode, captionText);
+        });
+
+        img.src = primaryUrl;
+        container.appendChild(img);
+
         if (captionText) {
           var cap = document.createElement("span");
           cap.className = "card-art-caption";
@@ -3631,7 +3970,7 @@
         });
       }
 
-      function buildItemCard(item, layoutClass) {
+      function buildItemCard(item, layoutClass, usedKeys) {
         var copy = getCopy();
         var article = document.createElement("article");
         article.className = "card" + (layoutClass ? " " + layoutClass : "") + (isItemSaved(item.id) ? " is-saved" : "");
@@ -3639,7 +3978,19 @@
         var art = document.createElement("div");
         art.className = "card-art";
         art.setAttribute("aria-hidden", "true");
-        mountArtPlate(art, buildDistrictArtSvg(item.area), getDistrictPlateCaption(item.area));
+        var photoSpec = selectEditorialPhoto(item, usedKeys);
+        if (item && item.id) {
+          state.photoMap = state.photoMap || Object.create(null);
+          state.photoMap[item.id] = photoSpec;
+        }
+        var cardCaption = isWeatherItem(item) ? "DUBAI HORIZON" : getDistrictPlateCaption(item.area);
+        mountPhotoPlate(
+          art,
+          photoSpec,
+          cardCaption,
+          function () { return isWeatherItem(item) ? buildWeatherArtSvg() : buildDistrictArtSvg(item.area); },
+          false
+        );
         article.appendChild(art);
 
         var body = document.createElement("div");
@@ -3732,6 +4083,7 @@
         var grid = document.createElement("div");
         grid.className = "magazine-grid";
 
+        var usedKeys = Object.create(null);
         items.forEach(function (it, idx) {
           var layoutClass = "card-pair";
           if (items.length === 1) {
@@ -3743,7 +4095,7 @@
           } else if (items.length % 2 === 1 && idx === items.length - 1) {
             layoutClass = "card-wide";
           }
-          grid.appendChild(buildItemCard(it, layoutClass));
+          grid.appendChild(buildItemCard(it, layoutClass, usedKeys));
         });
 
         section.appendChild(header);
@@ -3830,7 +4182,16 @@
 
         var artSlot = document.getElementById("readerArtSlot");
         if (artSlot) {
-          mountArtPlate(artSlot, buildDistrictArtSvg(item.area), getDistrictPlateCaption(item.area));
+          var sheetPhoto = (item && item.id && state.photoMap && state.photoMap[item.id])
+            || selectEditorialPhoto(item, null);
+          var sheetCaption = isWeatherItem(item) ? "DUBAI HORIZON" : getDistrictPlateCaption(item.area);
+          mountPhotoPlate(
+            artSlot,
+            sheetPhoto,
+            sheetCaption,
+            function () { return isWeatherItem(item) ? buildWeatherArtSvg() : buildDistrictArtSvg(item.area); },
+            true
+          );
         }
 
         document.getElementById("readerTitle").textContent = item.title || "";

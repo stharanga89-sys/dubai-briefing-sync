@@ -421,6 +421,31 @@ function cleanGuestChips(chips) {
     .slice(0, 3);
 }
 
+const LOCAL_IMAGE_PATH_RE = /^\/images\/[a-z0-9][a-z0-9-]*\.(?:webp|jpg|jpeg|png)$/i;
+const PRIVATE_HOST_RE = /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?|172\.(?:1[6-9]|2\d|3[01])\.)/i;
+
+/**
+ * Validates optional editorial photo overrides: allows safe local /images/*.webp paths
+ * or public https:// URLs without embedded credentials, control chars, or angle brackets.
+ */
+export function sanitizeImageUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 512) return "";
+  if (/[\s<>"'`\\]/.test(trimmed)) return "";
+  if (LOCAL_IMAGE_PATH_RE.test(trimmed)) return trimmed;
+  if (!/^https:\/\//i.test(trimmed)) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return "";
+    if (parsed.username || parsed.password) return "";
+    if (!parsed.hostname || PRIVATE_HOST_RE.test(parsed.hostname)) return "";
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Curates an incoming or stored advisories payload for five-star guest consumption.
  * Strips expired, >72h stale, post-NYE, and non-guest/internal items.
@@ -500,6 +525,13 @@ export function curateGuestPayload(rawPayload, options = {}) {
       description: prose.slice(0, 420),
       chips: cleanGuestChips(item.chips)
     };
+
+    const safeImg = sanitizeImageUrl(item.imageUrl);
+    if (safeImg) {
+      curated.imageUrl = safeImg;
+      const safeAlt = String(item.imageAlt || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
+      if (safeAlt) curated.imageAlt = safeAlt;
+    }
 
     if (item.endDate) curated.endDate = String(item.endDate).trim();
     if (item.eventDate) curated.eventDate = String(item.eventDate).trim();

@@ -481,3 +481,181 @@ test("Regression: HEAD /healthz, HEAD /readyz return empty 200 and GET /favicon.
   assert.equal(prRes.payload.advisories.length, 0);
 });
 
+test("Editorial photography: curateGuestPayload preserves safe imageUrl/imageAlt and strips unsafe schemes or private hosts", () => {
+  const now = new Date("2026-12-30T10:00:00+04:00");
+  const { payload } = curateGuestPayload(
+    {
+      meta: { updatedAt: "2026-12-30T07:00:00+04:00" },
+      advisories: [
+        {
+          id: "safe-local-webp",
+          category: "dining",
+          title: "ISHQ Tasting Menu at Raffles Dubai",
+          description: "Intimate 22-seat tasting menu celebrating modern Indian gastronomy.",
+          imageUrl: "/images/dining-michelin.webp",
+          imageAlt: "Candlelit tasting table at ISHQ"
+        },
+        {
+          id: "safe-https-override",
+          category: "culture",
+          title: "ROOFLINE Sculpture Exhibition at DIFC",
+          description: "Open-air contemporary sculptures along Gate Avenue.",
+          imageUrl: "https://cdn.example.com/editorial/roofline.webp",
+          imageAlt: "Open-air bronze sculptures at twilight"
+        },
+        {
+          id: "unsafe-js-scheme",
+          category: "dining",
+          title: "Ossiano Underwater Tasting",
+          description: "Submerged fine dining overlooking Ambassador Lagoon.",
+          imageUrl: "javascript:alert(1)",
+          imageAlt: "Should be dropped"
+        },
+        {
+          id: "unsafe-data-uri",
+          category: "dining",
+          title: "J1 Beach Sunlit Afternoon",
+          description: "Relaxed coastal cabanas and Mediterranean cuisine.",
+          imageUrl: "data:image/svg+xml,<svg/>"
+        },
+        {
+          id: "unsafe-http-loopback",
+          category: "tips",
+          title: "Evening Dress Code: Smart Elegant",
+          description: "Fine dining and DIFC lounges welcome smart elegant attire from 18:00.",
+          imageUrl: "https://127.0.0.1/internal.webp"
+        },
+        {
+          id: "unsafe-plain-http",
+          category: "tips",
+          title: "Dubai Metro & Tram Timings",
+          description: "Plan evening departures along Sheikh Zayed Road with ease.",
+          imageUrl: "http://example.com/insecure.jpg"
+        }
+      ]
+    },
+    { now }
+  );
+
+  const byId = new Map(payload.advisories.map((a) => [a.id, a]));
+  assert.equal(byId.get("safe-local-webp").imageUrl, "/images/dining-michelin.webp");
+  assert.equal(byId.get("safe-local-webp").imageAlt, "Candlelit tasting table at ISHQ");
+  assert.equal(byId.get("safe-https-override").imageUrl, "https://cdn.example.com/editorial/roofline.webp");
+  assert.equal(byId.get("safe-https-override").imageAlt, "Open-air bronze sculptures at twilight");
+  assert.equal(byId.get("unsafe-js-scheme").imageUrl, undefined);
+  assert.equal(byId.get("unsafe-js-scheme").imageAlt, undefined);
+  assert.equal(byId.get("unsafe-data-uri").imageUrl, undefined);
+  assert.equal(byId.get("unsafe-http-loopback").imageUrl, undefined);
+  assert.equal(byId.get("unsafe-plain-http").imageUrl, undefined);
+});
+
+test("Editorial photography: all 13 curated WebP plates exist, have valid RIFF/WEBP headers under 150KB, and index.html wires mountPhotoPlate", () => {
+  const imagesDir = path.join(__dirname, "..", "public", "images");
+  const expectedFiles = [
+    "hero-dubai-dusk.webp",
+    "weather-dubai-horizon.webp",
+    "downtown-dubai.webp",
+    "difc-gate.webp",
+    "palm-jumeirah.webp",
+    "jumeirah-coast.webp",
+    "jbr-bluewaters.webp",
+    "zaabeel-raffles.webp",
+    "dubai-creek.webp",
+    "dining-michelin.webp",
+    "dining-underwater.webp",
+    "beach-club-retreat.webp",
+    "culture-art-gallery.webp"
+  ];
+
+  for (const filename of expectedFiles) {
+    const filePath = path.join(imagesDir, filename);
+    assert.ok(fs.existsSync(filePath), `Missing WebP asset: ${filename}`);
+    const buf = fs.readFileSync(filePath);
+    assert.ok(buf.length > 1000 && buf.length < 150 * 1024, `${filename} size ${buf.length}B out of expected bounds`);
+    assert.equal(buf.subarray(0, 4).toString("ascii"), "RIFF", `${filename} missing RIFF header`);
+    assert.equal(buf.subarray(8, 12).toString("ascii"), "WEBP", `${filename} missing WEBP signature`);
+  }
+
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  assert.ok(html.includes("function mountPhotoPlate("), "mountPhotoPlate helper required");
+  assert.ok(html.includes("function selectEditorialPhoto("), "selectEditorialPhoto helper required");
+  assert.ok(html.includes("/images/hero-dubai-dusk.webp"), "Masthead hero photography required");
+  assert.ok(html.includes("/images/weather-dubai-horizon.webp"), "Weather spread photography required");
+  assert.ok(!html.includes("innerHTML"), "Must maintain zero innerHTML sinks");
+});
+
+test("Editorial photography: selectEditorialPhoto respects word boundaries and pairs landmarks accurately without chapter duplicates", async () => {
+  const vm = await import("node:vm");
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  const m = html.match(/var EDITORIAL_PHOTOS =[\s\S]*?function resolveCanonicalArea\(areaText\)[\s\S]*?\n      \}/);
+  assert.ok(m, "Editorial photo helpers block must exist in index.html");
+  const ctx = { URL };
+  vm.runInNewContext(m[0], ctx);
+
+  // Al Maktoum Bridge mentioning "operates" / "starting" must map to dubai-creek, never culture-art-gallery
+  const bridge = ctx.selectEditorialPhoto({
+    id: "al-maktoum-bridge-schedule",
+    category: "tips",
+    area: "Dubai Creek",
+    title: "Al Maktoum Bridge Overnight Closures",
+    description: "Floating Bridge operates nearby starting at 01:00."
+  }, Object.create(null));
+  assert.equal(bridge.key, "dubai-creek");
+
+  // Dining chapter: FZN -> dining-michelin, DIFC Michelin -> difc-gate, St. Regis The Palm NYE -> palm-jumeirah
+  const diningUsed = Object.create(null);
+  const fzn = ctx.selectEditorialPhoto({
+    id: "fzn-michelin-reopens",
+    category: "dining",
+    area: "Palm Jumeirah",
+    title: "FZN by Björn Frantzén (3★ MICHELIN)",
+    description: "Smart elegant dress code for this 27-seat tasting menu."
+  }, diningUsed);
+  const difcSlate = ctx.selectEditorialPhoto({
+    id: "tuesday-michelin-dark-day",
+    category: "dining",
+    area: "DIFC",
+    title: "MICHELIN 2026 Full Starred Slate Open Tonight",
+    description: "All Michelin restaurants operate normally tonight across DIFC."
+  }, diningUsed);
+  const stRegisPalm = ctx.selectEditorialPhoto({
+    id: "st-regis-palm-nye",
+    category: "dining",
+    area: "Palm Jumeirah",
+    title: "The St. Regis Dubai, The Palm New Year's Eve staycation",
+    description: "Celebrate New Year's Eve overlooking the Palm."
+  }, diningUsed);
+  assert.equal(fzn.key, "dining-michelin");
+  assert.equal(difcSlate.key, "difc-gate");
+  assert.equal(stRegisPalm.key, "palm-jumeirah");
+
+  // Burj Khalifa NYE road closures -> downtown-dubai; Dress Code -> difc-gate
+  const tipsUsed = Object.create(null);
+  const alWasl = ctx.selectEditorialPhoto({
+    id: "al-wasl-diversion",
+    category: "tips",
+    area: "Downtown Dubai",
+    title: "Al Wasl Road & Al Urouba Street Corridor Bottleneck",
+    description: "Route via E11 or Jumeirah Beach Road."
+  }, tipsUsed);
+  const nyeBurj = ctx.selectEditorialPhoto({
+    id: "kt-nye-burj",
+    category: "tips",
+    area: "Downtown Dubai",
+    title: "Dubai New Year's Eve 2027: How to get to and from Burj Khalifa",
+    description: "Downtown roads close from 4pm."
+  }, tipsUsed);
+  const dressCode = ctx.selectEditorialPhoto({
+    id: "dress-code-mandates",
+    category: "tips",
+    area: "DIFC",
+    title: "Evening Dress Code: Smart Elegant & Cocktail",
+    description: "Fine dining and DIFC lounges welcome smart elegant attire."
+  }, tipsUsed);
+  assert.equal(alWasl.key, "jumeirah-coast");
+  assert.equal(nyeBurj.key, "downtown-dubai");
+  assert.equal(dressCode.key, "difc-gate");
+});
+
+
+

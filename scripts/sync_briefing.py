@@ -382,6 +382,11 @@ def _strip_curated_fields(item: dict[str, Any], today: dt.date | None = None) ->
         card["deskAction"] = safe_plain_text(str(item["deskAction"]))
     if raw_booking:
         card["bookingPrompt"] = safe_plain_text(raw_booking)[:300]
+    raw_img = str(item.get("imageUrl") or "").strip()
+    if raw_img and (raw_img.startswith("/images/") or raw_img.lower().startswith("https://")):
+        card["imageUrl"] = raw_img[:512]
+        if item.get("imageAlt"):
+            card["imageAlt"] = safe_plain_text(str(item["imageAlt"]))[:160]
     return card
 
 
