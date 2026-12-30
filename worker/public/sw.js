@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dubai-guest-guide-v18';
+const CACHE_NAME = 'dubai-guest-guide-v19';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

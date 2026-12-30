@@ -584,4 +584,78 @@ test("Editorial photography: all 13 curated WebP plates exist, have valid RIFF/W
   assert.ok(!html.includes("innerHTML"), "Must maintain zero innerHTML sinks");
 });
 
+test("Editorial photography: selectEditorialPhoto respects word boundaries and pairs landmarks accurately without chapter duplicates", async () => {
+  const vm = await import("node:vm");
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+  const m = html.match(/var EDITORIAL_PHOTOS =[\s\S]*?function resolveCanonicalArea\(areaText\)[\s\S]*?\n      \}/);
+  assert.ok(m, "Editorial photo helpers block must exist in index.html");
+  const ctx = { URL };
+  vm.runInNewContext(m[0], ctx);
+
+  // Al Maktoum Bridge mentioning "operates" / "starting" must map to dubai-creek, never culture-art-gallery
+  const bridge = ctx.selectEditorialPhoto({
+    id: "al-maktoum-bridge-schedule",
+    category: "tips",
+    area: "Dubai Creek",
+    title: "Al Maktoum Bridge Overnight Closures",
+    description: "Floating Bridge operates nearby starting at 01:00."
+  }, Object.create(null));
+  assert.equal(bridge.key, "dubai-creek");
+
+  // Dining chapter: FZN -> dining-michelin, DIFC Michelin -> difc-gate, St. Regis The Palm NYE -> palm-jumeirah
+  const diningUsed = Object.create(null);
+  const fzn = ctx.selectEditorialPhoto({
+    id: "fzn-michelin-reopens",
+    category: "dining",
+    area: "Palm Jumeirah",
+    title: "FZN by Björn Frantzén (3★ MICHELIN)",
+    description: "Smart elegant dress code for this 27-seat tasting menu."
+  }, diningUsed);
+  const difcSlate = ctx.selectEditorialPhoto({
+    id: "tuesday-michelin-dark-day",
+    category: "dining",
+    area: "DIFC",
+    title: "MICHELIN 2026 Full Starred Slate Open Tonight",
+    description: "All Michelin restaurants operate normally tonight across DIFC."
+  }, diningUsed);
+  const stRegisPalm = ctx.selectEditorialPhoto({
+    id: "st-regis-palm-nye",
+    category: "dining",
+    area: "Palm Jumeirah",
+    title: "The St. Regis Dubai, The Palm New Year's Eve staycation",
+    description: "Celebrate New Year's Eve overlooking the Palm."
+  }, diningUsed);
+  assert.equal(fzn.key, "dining-michelin");
+  assert.equal(difcSlate.key, "difc-gate");
+  assert.equal(stRegisPalm.key, "palm-jumeirah");
+
+  // Burj Khalifa NYE road closures -> downtown-dubai; Dress Code -> difc-gate
+  const tipsUsed = Object.create(null);
+  const alWasl = ctx.selectEditorialPhoto({
+    id: "al-wasl-diversion",
+    category: "tips",
+    area: "Downtown Dubai",
+    title: "Al Wasl Road & Al Urouba Street Corridor Bottleneck",
+    description: "Route via E11 or Jumeirah Beach Road."
+  }, tipsUsed);
+  const nyeBurj = ctx.selectEditorialPhoto({
+    id: "kt-nye-burj",
+    category: "tips",
+    area: "Downtown Dubai",
+    title: "Dubai New Year's Eve 2027: How to get to and from Burj Khalifa",
+    description: "Downtown roads close from 4pm."
+  }, tipsUsed);
+  const dressCode = ctx.selectEditorialPhoto({
+    id: "dress-code-mandates",
+    category: "tips",
+    area: "DIFC",
+    title: "Evening Dress Code: Smart Elegant & Cocktail",
+    description: "Fine dining and DIFC lounges welcome smart elegant attire."
+  }, tipsUsed);
+  assert.equal(alWasl.key, "jumeirah-coast");
+  assert.equal(nyeBurj.key, "downtown-dubai");
+  assert.equal(dressCode.key, "difc-gate");
+});
+
+
 

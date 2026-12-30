@@ -3253,10 +3253,9 @@
 
       function selectEditorialPhoto(item, usedKeys) {
         var safeItem = item || {};
+        var titleAndArea = [safeItem.id || "", safeItem.title || "", safeItem.area || ""].join(" ").toLowerCase();
         var blob = [
-          safeItem.id || "",
-          safeItem.title || "",
-          safeItem.area || "",
+          titleAndArea,
           safeItem.category || "",
           safeItem.whyWorthVisiting || "",
           safeItem.description || "",
@@ -3270,22 +3269,41 @@
           }
         }
 
+        // 1. High-precision venue, scene, and corridor matches (title/area first, then full copy)
         if (/ossiano|underwater|aquarium|submerged/.test(blob)) addKey("dining-underwater");
         if (/weather|forecast|temperature|breeze|clear skies|sunshine|humidity|horizon/.test(blob)) addKey("weather-dubai-horizon");
         if (/beach club|daybed|sunbed|cabana|j1 beach|sunlit retreat|coastal sanctuary|infinity pool/.test(blob)) addKey("beach-club-retreat");
-        if (/michelin|fzn|tasting|chef|brunch|gastronomy|ishq|omakase|sommelier|fine dining|restaurant/.test(blob)) addKey("dining-michelin");
-        if (/roofline|gallery|sculpture|opera|exhibition|museum|symphony|ballet|recital|art\b/.test(blob)) addKey("culture-art-gallery");
-        if (/drone|bluewaters|ain dubai|\bjbr\b|marina/.test(blob)) addKey("jbr-bluewaters");
+        if (/dress code|smart elegant/.test(titleAndArea)) addKey("difc-gate");
+        if (/roofline|\bgallery\b|sculpture|\bopera\b|exhibition|museum|symphony|ballet|recital|\bart\b/.test(blob)) addKey("culture-art-gallery");
+        if (/michelin|fzn|tasting|chef|brunch|gastronomy|ishq|omakase|sommelier|fine dining/.test(blob)) addKey("dining-michelin");
+        if (/al wasl|al urouba|burj al arab|umm suqeim/.test(titleAndArea)) addKey("jumeirah-coast");
+        if (/maktoum|creek|abra|fahidi|deira/.test(titleAndArea)) addKey("dubai-creek");
+        if (/burj khalifa/.test(titleAndArea)) addKey("downtown-dubai");
+        if (/palm jumeirah|\bthe palm\b|atlantis/.test(titleAndArea)) addKey("palm-jumeirah");
+        if (/drone|bluewaters|ain dubai|\bjbr\b/.test(titleAndArea)) addKey("jbr-bluewaters");
+        if (/\bdxb\b|airport|metro|tram|service hours|bus e100/.test(titleAndArea)) {
+          addKey("hero-dubai-dusk");
+          addKey("jbr-bluewaters");
+        }
         if (/raffles|wafi|za'abeel|zabeel|oud metha|curfew|lounge/.test(blob)) addKey("zaabeel-raffles");
-        if (/creek|maktoum|abra|fahidi|deira/.test(blob)) addKey("dubai-creek");
-        if (/\bdxb\b|airport|metro|tram|service hours|holiday|chauffeur|transfer/.test(blob)) addKey("hero-dubai-dusk");
-        if (/dress code|smart elegant|\bdifc\b|gate avenue|gate village/.test(blob)) addKey("difc-gate");
-        if (/burj khalifa|downtown|al wasl|boulevard|fireworks|new year/.test(blob)) addKey("downtown-dubai");
-        if (/palm jumeirah|atlantis|crescent/.test(blob)) addKey("palm-jumeirah");
-        if (/jumeirah|burj al arab|umm suqeim/.test(blob)) addKey("jumeirah-coast");
+        if (/\bdifc\b|gate avenue|gate village/.test(blob)) addKey("difc-gate");
 
-        var districtKey = DISTRICT_PHOTO_KEYS[resolveCanonicalArea(safeItem.area)] || "hero-dubai-dusk";
-        addKey(districtKey);
+        // 2. Card's own canonical district before secondary copy mentions
+        var canonicalArea = resolveCanonicalArea(safeItem.area);
+        var districtKey = DISTRICT_PHOTO_KEYS[canonicalArea];
+        if (districtKey && canonicalArea !== "Dubai") {
+          addKey(districtKey);
+        }
+
+        // 3. Secondary body-copy landmark hints
+        if (/maktoum|creek|abra|fahidi|deira/.test(blob)) addKey("dubai-creek");
+        if (/palm jumeirah|\bthe palm\b|atlantis|crescent/.test(blob)) addKey("palm-jumeirah");
+        if (/jumeirah|burj al arab|umm suqeim/.test(blob)) addKey("jumeirah-coast");
+        if (/drone|bluewaters|ain dubai|\bjbr\b|marina/.test(blob)) addKey("jbr-bluewaters");
+        if (/burj khalifa|downtown|boulevard|fireworks/.test(blob)) addKey("downtown-dubai");
+        if (/\bdxb\b|airport|metro|tram|service hours|chauffeur|transfer/.test(blob)) addKey("hero-dubai-dusk");
+
+        if (districtKey) addKey(districtKey);
 
         if (safeItem.category === "dining") {
           addKey("dining-michelin");
@@ -3294,8 +3312,8 @@
           addKey("culture-art-gallery");
           addKey("dubai-creek");
         } else if (safeItem.category === "tips") {
-          addKey("difc-gate");
           addKey("hero-dubai-dusk");
+          addKey("difc-gate");
         }
 
         for (var i = 0; i < EDITORIAL_FALLBACK_ORDER.length; i++) {
